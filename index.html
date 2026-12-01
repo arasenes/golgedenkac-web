@@ -1845,11 +1845,21 @@
         const vg = c.createRadialGradient(cx, cy, Math.min(W, H) * 0.35, cx, cy, Math.max(W, H) * 0.78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.38)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
       }
 
+      // Gemini ile üretilmiş bölge zeminleri (yüklenemezse koddan çizilen kullanılır)
+      const REALM_IMG = [];
+      for (let k = 1; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.jpg'; REALM_IMG[k] = im; }
+      function drawRealmImage(c, im, W, H) {
+        c.save(); c.translate(W / 2, H / 2);
+        const land = W > H; if (land) c.rotate(Math.PI / 2);
+        const bw = land ? H : W, bh = land ? W : H, sc = Math.max(bw / im.naturalWidth, bh / im.naturalHeight), dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+        c.drawImage(im, -dw / 2, -dh / 2, dw, dh); c.restore();
+        const vg = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.3)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+      }
       { // bölge rengi: arka plan bölgeye göre renk değiştirir
         const _paintForestBase = paintForestEnvironment;
         paintForestEnvironment = function () {
           const bi0 = currentBiome % BIOMES.length;
-          if (bi0 > 0) { forestCanvas.width = W; forestCanvas.height = H; paintRealm(fctx, bi0, W, H); return; }
+          if (bi0 > 0) { forestCanvas.width = W; forestCanvas.height = H; const rim = REALM_IMG[bi0]; if (rim && rim.complete && rim.naturalWidth) drawRealmImage(fctx, rim, W, H); else paintRealm(fctx, bi0, W, H); return; }
           _paintForestBase();
           const bm = BIOMES[bi0];
           if (bm.tint) { fctx.save(); fctx.globalCompositeOperation = 'color'; fctx.fillStyle = bm.tint; fctx.fillRect(0, 0, W, H); fctx.restore(); }
