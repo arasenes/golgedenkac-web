@@ -941,6 +941,13 @@
     #mapGoBtn { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(env(safe-area-inset-bottom, 0px), 28px); min-width: 220px; flex: none; }
     #mapGoBtn:hover { transform: translateX(-50%) translateY(-1px); }
     #mapGoBtn:active { transform: translateX(-50%) translateY(1px); }
+
+    #mapStars { margin-top: 8px; }
+    #mapStars .msRow { display: flex; justify-content: center; gap: 6px; }
+    #mapStars .ms { width: 32px; height: 32px; fill: #2c3350; stroke: #556089; stroke-width: 1; stroke-linejoin: round; transform: scale(0); animation: msPop .55s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+    #mapStars .ms.on { fill: #fde047; stroke: #b45309; filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.7)); }
+    #mapStars .msTxt { margin-top: 4px; font-weight: 800; font-size: 11px; letter-spacing: 1.2px; color: #ffe9a8; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+    @keyframes msPop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
   </style>
 </head>
 <body>
@@ -1156,7 +1163,7 @@
   <!-- Bölüm haritası -->
   <div class="overlay hidden" id="mapScreen">
     <canvas id="mapCanvas"></canvas>
-    <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div></div>
+    <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapStars"></div></div>
     <button class="btn-primary" id="mapGoBtn">Devam</button>
   </div>
 
@@ -1331,6 +1338,7 @@
         quests: { flies: 0, kills: 0, lanterns: 0, maxLv: 1, bosses: 0, claimed: [] },
         profile: { name: 'Gezgin' },
         stats: { runs: 0, kills: 0, flies: 0, bosses: 0 },
+        levelStars: {},
         settings: { darkness: 'normal', shake: true, music: true, lang: 'tr', hand: 'right', ctrl: 'pad' }
       };
       let save = JSON.parse(JSON.stringify(DEFAULT_SAVE));
@@ -1350,6 +1358,7 @@
         }
       } catch {}
       selectedCharId = save.selectedChar || 'lumi';
+      if (!save.levelStars || typeof save.levelStars !== 'object') save.levelStars = {};
       function persistSave() {
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
         hudEssence.textContent = save.essence;
@@ -2119,6 +2128,173 @@
         { id: 'golem',  name: 'Golem',   nameEn: 'Golem',      r: 26, speed: 56,  hp: 2, pts: 60, eye: '#38bdf8', glow: '#0284c7' }
       ];
       const SHADOW_MAP = Object.fromEntries(SHADOW_TYPES.map(s => [s.id, s]));
+      // ===== Bölgeye özel canavarlar =====
+      const REALM_MON = [
+        null,
+        { id: 'bog',      r: 24, speed: 48,  hp: 1, pts: 45, eye: '#bef264', glow: '#65a30d' },
+        { id: 'ember',    r: 15, speed: 98,  hp: 1, pts: 40, eye: '#fde047', glow: '#f97316' },
+        { id: 'frost',    r: 19, speed: 70,  hp: 1, pts: 45, eye: '#e0f2fe', glow: '#38bdf8' },
+        { id: 'phantom',  r: 17, speed: 84,  hp: 1, pts: 50, eye: '#f5d0fe', glow: '#a855f7' },
+        { id: 'scarab',   r: 17, speed: 96,  hp: 2, pts: 55, eye: '#fef08a', glow: '#eab308' },
+        { id: 'skeleton', r: 20, speed: 74,  hp: 1, pts: 50, eye: '#e2e8f0', glow: '#94a3b8' },
+        { id: 'comet',    r: 14, speed: 260, hp: 1, pts: 55, eye: '#c7d2fe', glow: '#818cf8' }
+      ];
+      const REALM_MAP = {};
+      REALM_MON.filter(Boolean).concat([{ id: 'bonelet', r: 11, speed: 130, hp: 1, pts: 15, eye: '#e2e8f0', glow: '#94a3b8' }]).forEach(m => { REALM_MAP[m.id] = m; });
+
+      // Bölgeye göre Boss'lar (5. bölüm: ara boss, 10. bölüm: bölge boss'u)
+      const BOSS_BY_BIOME = [
+        { tr: ['GÖLGE ALFA KURDU', 'GECE ORMANI HÜKÜMDARI'], en: ['SHADOW ALPHA WOLF', 'LORD OF THE NIGHT FOREST'], glow: '#f43f5e', eye: '#fda4af', hTr: 'Atılıyor! Hareket halinde kal.', hEn: 'It lunges! Keep moving.' },
+        { tr: ['ÇAMUR DEVİ', 'BATAKLIK ANASI'], en: ['MUD GIANT', 'MOTHER OF THE MARSH'], glow: '#84cc16', eye: '#d9f99d', hTr: 'Yeşil zehir birikintilerine basma!', hEn: 'Do not step in the green poison!' },
+        { tr: ['KOR EJDERİ', 'VADİ ALEV LORDU'], en: ['EMBER DRAKE', 'FLAME LORD OF THE VALLEY'], glow: '#f97316', eye: '#fde047', hTr: 'Ateş toplarından kaç!', hEn: 'Dodge the fireballs!' },
+        { tr: ['BUZ ÖRÜMCEĞİ', 'DONMUŞ KRAL'], en: ['FROST SPIDER', 'THE FROZEN KING'], glow: '#38bdf8', eye: '#e0f2fe', hTr: 'Buz halkasının boşluğundan geç!', hEn: 'Slip through the gaps in the ice ring!' },
+        { tr: ['RÜYA BÜYÜCÜSÜ', 'KABUS KRALİÇESİ'], en: ['DREAM SORCERER', 'QUEEN OF NIGHTMARES'], glow: '#a855f7', eye: '#f5d0fe', hTr: 'Yanına ışınlanıp ateş eder!', hEn: 'It blinks next to you and fires!' },
+        { tr: ['KUM AKREBİ', 'ÇÖL FİRAVUNU'], en: ['SAND SCORPION', 'PHARAOH OF THE DUNES'], glow: '#eab308', eye: '#fef9c3', hTr: 'Scarab sürüsü çağırıyor!', hEn: 'It summons scarab swarms!' },
+        { tr: ['KEMİK ŞÖVALYE', 'ÖLÜLER LORDU'], en: ['BONE KNIGHT', 'LORD OF THE DEAD'], glow: '#cbd5e1', eye: '#f1f5f9', hTr: 'İskelet yavruları çağırıyor!', hEn: 'It calls bone minions!' },
+        { tr: ['YILDIZ AVCISI', 'GECE GÖKYÜZÜ TANRISI'], en: ['STAR HUNTER', 'GOD OF THE NIGHT SKY'], glow: '#818cf8', eye: '#e0e7ff', hTr: 'Yıldız yağmuruna dikkat!', hEn: 'Beware the star rain!' }
+      ];
+
+      function addHazard(x, y, r, life, kind, arm) { if (hazards.length > 80) hazards.shift(); hazards.push({ x, y, r, life, kind, arm: arm || 0 }); }
+      function addShot(x, y, ang, sp, color, r) { projectiles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: r || 8, color, life: 7 }); }
+      function noteHit() { levelHits++; updateLevelBadge(); }
+      function hurtPlayer(sx, sy) {
+        if (invulnTimer > 0) return false;
+        if (player.shield) {
+          player.shield = false; invulnTimer = 1.4; shake = 10; playChime(6, true);
+          addBurst(player.x, player.y, '#fef08a', 22, 190, 'star'); addFloat(player.x, player.y - 24, 'KALKAN KORUDU!', '#fef08a'); renderLives();
+          return false;
+        }
+        lives--; noteHit(); renderLives(); addBurst(sx, sy, '#fb7185', 22, 180);
+        if (lives <= 0) { addBurst(player.x, player.y, '#c084fc', 26, 200); endGame('Canların Tükendi!', 'Mağazadan yeni karakterler ve kalıcı güçlendirmeler açabilirsin!'); return true; }
+        invulnTimer = 2.3; shake = 12; playHurt(); addFloat(player.x, player.y - 24, '-1 CAN!', '#fb7185');
+        return false;
+      }
+
+      // Canavar davranışları: (s, hedefe dx, dy, mesafe, dt, yavaşlatma)
+      const REALM_BEHAV = {
+        bog(s, dx, dy, d, dt, sm) {
+          s.x += (dx / d) * s.speed * sm * dt; s.y += (dy / d) * s.speed * sm * dt;
+          s.trT = (s.trT === undefined ? 1.2 : s.trT) - dt * sm;
+          if (s.trT <= 0) { s.trT = 2.4; addHazard(s.x, s.y + 8, 24, 5, 'poison', 0.6); }
+        },
+        ember(s, dx, dy, d, dt, sm) {
+          const px = -dy / d, py = dx / d, sway = Math.sin(s.wobble * 1.3) * 22;
+          s.x += ((dx / d) * s.speed + px * sway) * sm * dt; s.y += ((dy / d) * s.speed + py * sway) * sm * dt;
+          s.trT = (s.trT || 0) - dt * sm;
+          if (s.trT <= 0) { s.trT = 0.42; addHazard(s.x, s.y + 6, 11, 1.6, 'fire', 0); }
+        },
+        frost(s, dx, dy, d, dt, sm) {
+          const px = -dy / d, py = dx / d, sway = Math.sin(s.wobble) * 14;
+          s.x += ((dx / d) * s.speed + px * sway) * sm * dt; s.y += ((dy / d) * s.speed + py * sway) * sm * dt;
+          if (d < 125) {
+            if (chillMsgT <= 0) { chillMsgT = 3; addFloat(player.x, player.y - 30, tr('IŞIĞIN DONUYOR!', 'LIGHT FREEZING!'), '#7dd3fc'); }
+            chillTimer = 0.3;
+          }
+        },
+        phantom(s, dx, dy, d, dt, sm) {
+          s.phT = (s.phT || 0) + dt * sm; const ph = s.phT % 3.6;
+          if (ph < 0.15) s.tele = false;
+          s.alpha = ph < 2.5 ? 1 : ph < 3.0 ? 1 - ((ph - 2.5) / 0.5) * 0.88 : 0.12 + Math.min(1, (ph - 3.0) / 0.6) * 0.88;
+          if (ph >= 3.0 && !s.tele) {
+            s.tele = true; const a = Math.random() * 6.2832;
+            s.x = Math.max(30, Math.min(W - 30, player.x + Math.cos(a) * 170)); s.y = Math.max(30, Math.min(playMaxY(), player.y + Math.sin(a) * 170));
+            addBurst(s.x, s.y, '#e9d5ff', 8, 90, 'star');
+          }
+          const px = -dy / d, py = dx / d, sway = Math.sin(s.wobble) * 20, k = (ph >= 2.5 && ph < 3.0) ? 0.3 : 1;
+          s.x += ((dx / d) * s.speed * k + px * sway) * sm * dt; s.y += ((dy / d) * s.speed * k + py * sway) * sm * dt;
+        },
+        scarab(s, dx, dy, d, dt, sm) {
+          s.scT = (s.scT || 0) + dt * sm; const k = (s.scT % 1.7) < 0.5 ? 2.7 : 0.28;
+          s.x += (dx / d) * s.speed * k * sm * dt; s.y += (dy / d) * s.speed * k * sm * dt;
+        },
+        skeleton(s, dx, dy, d, dt, sm) {
+          const px = -dy / d, py = dx / d, sway = Math.sin(s.wobble) * 10;
+          s.x += ((dx / d) * s.speed + px * sway) * sm * dt; s.y += ((dy / d) * s.speed + py * sway) * sm * dt;
+        },
+        bonelet(s, dx, dy, d, dt, sm) {
+          const px = -dy / d, py = dx / d, sway = Math.sin(s.wobble * 1.4) * 22;
+          s.x += ((dx / d) * s.speed + px * sway) * sm * dt; s.y += ((dy / d) * s.speed + py * sway) * sm * dt;
+        },
+        comet(s, dx, dy, d, dt, sm) {
+          s.x += s.vx * sm * dt; s.y += s.vy * sm * dt; s.age = (s.age || 0) + dt;
+          if (s.age > 1 && (s.x < -80 || s.x > W + 80 || s.y < -80 || s.y > H + 80)) s.dead = true;
+        }
+      };
+
+      // Boss'ların bölgeye özel saldırıları
+      function bossAbility(s, dt, sm) {
+        const k = s.bossKind | 0; if (k === 0) return;
+        s.abT = (s.abT || 0) + dt * sm;
+        const tier = Math.max(1, Math.floor(level / 5)), cd = [0, 3.0, 3.4, 3.6, 4.0, 4.2, 4.0, 2.7][k] - Math.min(1.0, tier * 0.04);
+        if (s.abT < cd) return; s.abT = 0;
+        const ang = Math.atan2(player.y - s.y, player.x - s.x);
+        if (k === 1) {
+          for (let i = 0; i < 3; i++) { const a = Math.random() * 6.2832, rr = 40 + Math.random() * 90; addHazard(Math.max(30, Math.min(W - 30, player.x + Math.cos(a) * rr)), Math.max(40, Math.min(playMaxY() - 10, player.y + Math.sin(a) * rr)), 30, 6, 'poison', 1.0); }
+          addFloat(s.x, s.y - 40, tr('ZEHİR!', 'POISON!'), '#bef264');
+        } else if (k === 2) {
+          for (let i = -2; i <= 2; i++) addShot(s.x, s.y, ang + i * 0.32, 190, '#fb923c', 9);
+          addFloat(s.x, s.y - 40, tr('ATEŞ!', 'FIRE!'), '#fdba74');
+        } else if (k === 3) {
+          const n = 10, off = Math.random() * 6.2832;
+          for (let i = 0; i < n; i++) addShot(s.x, s.y, off + i * 6.2832 / n, 150, '#7dd3fc', 8);
+          addFloat(s.x, s.y - 40, tr('BUZ!', 'FROST!'), '#bae6fd');
+        } else if (k === 4) {
+          const a = Math.random() * 6.2832;
+          addBurst(s.x, s.y, '#e9d5ff', 16, 160, 'star');
+          s.x = Math.max(60, Math.min(W - 60, player.x + Math.cos(a) * 200)); s.y = Math.max(60, Math.min(playMaxY() - 30, player.y + Math.sin(a) * 200));
+          addBurst(s.x, s.y, '#c084fc', 16, 160, 'star');
+          const a2 = Math.atan2(player.y - s.y, player.x - s.x);
+          for (let i = -1; i <= 1; i++) addShot(s.x, s.y, a2 + i * 0.4, 170, '#d8b4fe', 8);
+        } else if (k === 5) {
+          if (shadows.length < 34) { spawnShadow('scarab', s.x - 30, s.y + 20); spawnShadow('scarab', s.x + 30, s.y + 20); }
+          addFloat(s.x, s.y - 40, tr('SÜRÜ!', 'SWARM!'), '#fde047');
+        } else if (k === 6) {
+          if (shadows.length < 34) for (let i = 0; i < 3; i++) spawnShadow('bonelet', s.x + (i - 1) * 34, s.y + 30);
+          addFloat(s.x, s.y - 40, tr('KEMİKLER!', 'BONES!'), '#e2e8f0');
+        } else if (k === 7) {
+          for (let i = 0; i < 4; i++) { const x = Math.max(20, Math.min(W - 20, player.x + (i - 1.5) * 90 + (Math.random() - 0.5) * 50)); projectiles.push({ x, y: -12, vx: (Math.random() - 0.5) * 40, vy: 235, r: 9, color: '#a5b4fc', life: 6 }); }
+        }
+      }
+
+      function drawHazards(c) {
+        const now = performance.now() / 1000;
+        for (const h of hazards) {
+          const fade = Math.min(1, h.life / 0.6), col = h.kind === 'fire' ? '255,140,40' : '120,220,60';
+          if (h.arm > 0) { c.strokeStyle = `rgba(${col},${0.6 * fade})`; c.lineWidth = 2; c.setLineDash([5, 6]); c.beginPath(); c.arc(h.x, h.y, h.r, 0, 6.2832); c.stroke(); c.setLineDash([]); continue; }
+          const fl = 0.85 + Math.sin(now * 8 + h.x) * 0.15, g = c.createRadialGradient(h.x, h.y, 1, h.x, h.y, h.r * 1.25);
+          g.addColorStop(0, `rgba(${col},${0.85 * fade * fl})`); g.addColorStop(0.7, `rgba(${col},${0.45 * fade})`); g.addColorStop(1, `rgba(${col},0)`);
+          c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, h.r * 1.25, 0, 6.2832); c.fill();
+        }
+        for (const p of projectiles) {
+          const g = c.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r * 2.2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, p.color); g.addColorStop(1, 'rgba(0,0,0,0)');
+          c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, p.r * 2.2, 0, 6.2832); c.fill();
+        }
+      }
+
+      function bossDecor(c, s) {
+        const k = s.bossKind | 0, w = s.wobble, gl = s.glowColor || '#f43f5e';
+        c.save(); c.fillStyle = '#070912'; c.strokeStyle = '#070912'; c.lineCap = 'round'; c.lineJoin = 'round';
+        if (k === 1) {
+          c.lineWidth = 5;
+          for (const sd of [-1, 1]) for (let i = 0; i < 2; i++) { const bx = sd * (22 + i * 8), sw = Math.sin(w * 1.2 + i + sd) * 5; c.beginPath(); c.moveTo(bx, 14); c.quadraticCurveTo(bx + sd * 10 + sw, 30, bx + sd * 4 - sw, 44 + i * 4); c.stroke(); }
+        } else if (k === 2) {
+          for (let i = -3; i <= 3; i++) { const fl = Math.sin(w * 2 + i) * 4; c.beginPath(); c.moveTo(i * 9 - 5, -24 + Math.abs(i) * 3); c.quadraticCurveTo(i * 10, -42 - fl - (3 - Math.abs(i)) * 3, i * 9 + 5, -24 + Math.abs(i) * 3); c.fill(); }
+        } else if (k === 3) {
+          for (const [x, h] of [[-26, 30], [-13, 40], [13, 40], [26, 30]]) { c.beginPath(); c.moveTo(x - 5, -14); c.lineTo(x, -14 - h); c.lineTo(x + 5, -14); c.closePath(); c.fill(); }
+        } else if (k === 4) {
+          for (let i = 0; i < 3; i++) { const a = w * 0.9 + i * 2.094; c.beginPath(); c.arc(Math.cos(a) * 44, Math.sin(a) * 18 - 4, 6, 0, 6.2832); c.fill(); }
+        } else if (k === 5) {
+          c.lineWidth = 7; c.beginPath(); c.moveTo(-26, 12); c.bezierCurveTo(-52, 6, -50, -36 + Math.sin(w) * 3, -22, -42); c.stroke();
+          c.beginPath(); c.moveTo(-22, -42); c.lineTo(-10, -34); c.lineTo(-15, -47); c.fill();
+        } else if (k === 6) {
+          c.strokeStyle = hexA(gl, 0.55); c.lineWidth = 2.4;
+          for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(0, -4 + i * 9, 20 - i * 3, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); }
+        } else if (k === 7) {
+          for (let i = 0; i < 10; i++) { const a = i * 0.6283 + w * 0.15; c.beginPath(); c.moveTo(Math.cos(a - 0.1) * 40, Math.sin(a - 0.1) * 33 + 4); c.lineTo(Math.cos(a) * 52, Math.sin(a) * 44 + 4); c.lineTo(Math.cos(a + 0.1) * 40, Math.sin(a + 0.1) * 33 + 4); c.closePath(); c.fill(); }
+        }
+        c.restore();
+      }
+
       let enabledShadows = new Set((save.enabledShadows || []).filter(id => SHADOW_MAP[id]));
       if (enabledShadows.size === 0) enabledShadows = new Set(SHADOW_TYPES.map(s => s.id));
 
@@ -2138,6 +2314,7 @@
       let returnFromShop = 'menu';
       let score = 0, runEssence = 0, level = 1, xp = 0, xpNeeded = 12, powerLevel = 0;
       let maxLives = 3, lives = 3, invulnTimer = 0;
+      let levelHits = 0, lastStars = 0, chillTimer = 0, chillMsgT = 0;
       let fliesCollected = 0, shadowsKilled = 0, elapsed = 0, combo = 0, comboTimer = 0;
       let shake = 0, flashAlpha = 0, bannerTimer = 0;
       let slowTimer = 0, magnetTimer = 0, doubleEssenceActive = false;
@@ -2149,6 +2326,7 @@
       const keys = {};
 
       let fireflies = [], shadows = [], respawnQueue = [], lanterns = [], powerups = [], particles = [], floats = [], shockwaves = [];
+      let hazards = [], projectiles = [];
       let motes = Array.from({ length: 34 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 1.8, vx: (Math.random() - 0.5) * 12, vy: -5 - Math.random() * 10, phase: Math.random() * Math.PI * 2 }));
 
       function getPowerMult() { return 1 + Math.min(1.8, powerLevel * 0.05); }
@@ -2221,32 +2399,21 @@
 
       function spawnBoss() {
         const bossTier = Math.max(1, Math.floor(level / 5));
-        const isMega = level % 100 === 0;
-        const namesTr = [
-          'GÖLGE ALFA KURDU', 'GECE YARASASI LORDU', 'ZEHİRLİ KARA ÖRÜMCEK', 'KADİM TAŞ GOLEM',
-          'GÖLGE KRALI', 'KARANLIK CELLAT', 'UÇURUM EJDERİ', 'KABUS HÜKÜMDARI',
-          'CEHENNEM BEKÇİSİ', 'SONSUZ KARANLIK TANRISI'
-        ];
-        const namesEn = [
-          'SHADOW ALPHA WOLF', 'NIGHTWING LORD', 'VENOM BROODMOTHER', 'ANCIENT STONE GOLEM',
-          'THE SHADOW KING', 'DARK EXECUTIONER', 'ABYSSAL WYRM', 'NIGHTMARE SOVEREIGN',
-          'INFERNO WARDEN', 'ETERNAL VOID GOD'
-        ];
-        const list = isEn() ? namesEn : namesTr;
-        const cycle = Math.floor((bossTier - 1) / list.length) + 1;
-        const baseName = list[(bossTier - 1) % list.length];
+        const isMega = level % 100 === 0, bi = biomeIndex(level), B = BOSS_BY_BIOME[bi], isRealm = level % 10 === 0;
+        const cycle = Math.floor((level - 1) / 80) + 1;
+        const baseName = (isEn() ? B.en : B.tr)[isRealm ? 1 : 0];
         const bName = (isMega ? '👑 MEGA ' : '') + baseName + (cycle > 1 ? ` Mk.${cycle}` : '');
-        const maxHp = Math.min(40, 3 + Math.floor(bossTier * 0.65) + (isMega ? 5 : 0)); // ilk boss 3 patlamada ölür
+        const maxHp = Math.min(40, 3 + Math.floor(bossTier * 0.65) + (isMega ? 5 : 0) + (isRealm ? 2 : 0)); // ilk boss 3 patlamada ölür
         shadows.push({
-          x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)), type: 'boss', isBoss: true, bossName: bName,
-          hp: maxHp, maxHp, pts: (250 + bossTier * 45) * (isMega ? 2 : 1), eyeColor: isMega ? '#fef08a' : '#fda4af', glowColor: isMega ? '#f59e0b' : '#f43f5e',
+          x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)) + (isRealm ? 4 : 0), type: 'boss', isBoss: true, bossName: bName, bossKind: bi,
+          hp: maxHp, maxHp, pts: (250 + bossTier * 45) * (isMega ? 2 : 1) * (isRealm ? 1.5 : 1), eyeColor: isMega ? '#fef08a' : B.eye, glowColor: isMega ? '#f59e0b' : B.glow,
           speed: 72 + Math.min(140, bossTier * 2.4), charge: 0, dashVx: 0, dashVy: 0, dashTime: 0,
           summonCd: Math.max(2.2, 5.8 - bossTier * 0.08), knockVx: 0, knockVy: 0, wobble: 0, facing: 1
         });
         bossNameEl.textContent = bName;
         bossHpFill.style.width = '100%';
         bossBarWrap.classList.add('show');
-        showBanner(`BOSS: ${bName}`, tr('Patlamalarla Boss\'u yen ve ilerle!', 'Defeat the Boss with Light Blasts to advance!'));
+        showBanner(`${isRealm ? tr('BÖLGE BOSS\'U: ', 'REALM BOSS: ') : 'BOSS: '}${bName}`, isEn() ? B.hEn : B.hTr);
       }
 
       // 1000-Level Campaign & Endless XP Progression
@@ -2269,12 +2436,13 @@
       function updateLevelBadge() {
         const tier = getDifficultyTier(level);
         const lvTag = `${level}`;
-        levelPill.textContent = `${tr('BÖLÜM', 'LEVEL')} ${lvTag} • ${tier.name}`;
+        const hs = Math.max(1, 3 - levelHits);
+        levelPill.textContent = `${tr('BÖLÜM', 'LEVEL')} ${lvTag} • ${tier.name} ${'★'.repeat(hs)}${'☆'.repeat(3 - hs)}`;
         levelPill.style.color = tier.color;
         levelPill.style.borderColor = tier.border;
       }
 
-      function spawnShadow() {
+      function spawnShadow(forceType, fx, fy) {
         // Telefonda alt şerit oyuncuya kapalı: canavarlar yalnızca üstten, sağdan ve soldan gelir
         const side = LOWFX ? [0, 1, 3][Math.floor(Math.random() * 3)] : Math.floor(Math.random() * 4); let x, y;
         const yMax = LOWFX ? playMaxY() : H;
@@ -2282,6 +2450,7 @@
         else if (side === 1) { x = W + 34; y = Math.random() * yMax; }
         else if (side === 2) { x = Math.random() * W; y = H + 34; }
         else { x = -34; y = Math.random() * yMax; }
+        if (fx !== undefined) { x = fx; y = fy; }
 
         const activeList = Array.from(enabledShadows);
         let pool;
@@ -2294,13 +2463,14 @@
           if (level >= 75) pool.push('golem', 'wolf', 'spider', 'bat');
           if (level >= 250) pool.push('golem', 'wolf', 'spider');
         }
-        const type = pool[Math.floor(Math.random() * pool.length)];
-        const specs = SHADOW_MAP[type] || SHADOW_TYPES[0];
+        let type = forceType || pool[Math.floor(Math.random() * pool.length)];
+        { const rm = REALM_MON[biomeIndex(level)]; if (!forceType && rm && activeList.length >= SHADOW_TYPES.length && Math.random() < 0.38) type = rm.id; }
+        const specs = SHADOW_MAP[type] || REALM_MAP[type] || SHADOW_TYPES[0];
 
         // Smooth 1000-level tiered scaling: speed, Elites (Lv.25+), Multi-HP Armor (Lv.150 / 450 / 800)
         const lvBoost = Math.pow(level - 1, 0.72) * 3.1;
         const eliteChance = level >= 20 ? Math.min(0.75, 0.08 + (level - 20) * 0.0012) : 0;
-        const isElite = type !== 'golem' && Math.random() < eliteChance;
+        const isElite = !['golem', 'comet', 'bonelet'].includes(type) && Math.random() < eliteChance;
         const tierHpBonus = (level >= 150 ? 1 : 0) + (level >= 450 ? 1 : 0) + (level >= 800 ? 1 : 0);
         const hp = specs.hp + (isElite ? 1 : 0) + (isElite || type === 'golem' ? tierHpBonus : 0);
 
@@ -2317,6 +2487,14 @@
           charge: 0, dashVx: 0, dashVy: 0, dashTime: 0, scurryTimer: Math.random() * 1.2,
           knockVx: 0, knockVy: 0, wobble: Math.random() * Math.PI * 2, facing: 1
         });
+        const ns = shadows[shadows.length - 1];
+        if (type === 'comet') { const a = Math.atan2(player.y - y + (Math.random() - 0.5) * 140, player.x - x + (Math.random() - 0.5) * 140); ns.speed = 235 + Math.min(110, level * 0.7); ns.vx = Math.cos(a) * ns.speed; ns.vy = Math.sin(a) * ns.speed; ns.age = 0; }
+        else if (type === 'bonelet') ns.speed = 115 + Math.min(70, level * 0.4);
+        else if (type === 'bog') ns.speed = Math.min(ns.speed, 85);
+        else if (type === 'frost') ns.speed = Math.min(ns.speed, 125);
+        else if (type === 'ember') ns.speed = Math.min(ns.speed, 160);
+        else if (type === 'skeleton') ns.speed = Math.min(ns.speed, 120);
+        else if (type === 'phantom') { ns.phT = Math.random() * 2; ns.alpha = 1; }
       }
 
       // Telefonda ağır efektleri azalt: parlama gölgesi kapalı, parçacık yarı yarıya, tek patlama sesi
@@ -2339,10 +2517,10 @@
 
       // ===== Bölüm haritası: bir bölüm bitince yol üzerinde ilerleyiş =====
       const mapScreen = document.getElementById('mapScreen'), mapCanvas = document.getElementById('mapCanvas'), mapCtx = mapCanvas.getContext('2d');
-      const mapGoBtn = document.getElementById('mapGoBtn'), mapBiomeEl = document.getElementById('mapBiome'), mapSubEl = document.getElementById('mapSub');
+      const mapGoBtn = document.getElementById('mapGoBtn'), mapBiomeEl = document.getElementById('mapBiome'), mapSubEl = document.getElementById('mapSub'), mapStarsEl = document.getElementById('mapStars');
       let mapOpen = false, mapOnGo = null, mapT0 = 0, mapParts = [], mapBi = 0, mapNewBiome = false;
       function mapNodePos(k, w, h) {
-        const topY = h * 0.24, botY = h * 0.78;
+        const topY = h * 0.30, botY = h * 0.74;
         return { x: w / 2 + Math.sin(k * 1.15 + 0.5) * w * 0.25, y: botY - (botY - topY) * (k / 9) };
       }
       function openMap(onGo) {
@@ -2356,6 +2534,9 @@
         mapCanvas.width = Math.round(W * dpr); mapCanvas.height = Math.round(H * dpr);
         mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         mapParts = Array.from({ length: LOWFX ? 18 : 34 }, () => ({ x: Math.random() * W, y: Math.random() * H, ph: Math.random() * 6.28, sp: 6 + Math.random() * 14, r: 1 + Math.random() * 2 }));
+        { const n = Math.max(1, Math.min(3, lastStars || 1));
+          const star = (on, i) => `<svg class="ms${on ? ' on' : ''}" style="animation-delay:${0.35 + i * 0.3}s" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z"/></svg>`;
+          mapStarsEl.innerHTML = level > 1 ? `<div class="msRow">${[0, 1, 2].map(i => star(i < n, i)).join('')}</div><div class="msTxt">${tr('BÖLÜM ', 'LEVEL ')}${level - 1} ${tr('TAMAMLANDI', 'CLEARED')}${n === 3 ? ' • ' + tr('+3 ÖZ BONUS', '+3 ESSENCE BONUS') : ''}</div>` : ''; }
         mapOnGo = onGo; mapT0 = performance.now(); mapOpen = true; state = 'map';
         mapScreen.classList.remove('hidden');
         requestAnimationFrame(mapLoop);
@@ -2426,10 +2607,16 @@
             c.save(); c.translate(p.x, p.y - r - 10); c.fillStyle = done || cur ? '#fb7185' : '#7f1d2c'; c.strokeStyle = '#2a0a10'; c.lineWidth = 1.5;
             c.beginPath(); c.moveTo(-10, 6); c.lineTo(-12, -6); c.lineTo(-5, 0); c.lineTo(0, -9); c.lineTo(5, 0); c.lineTo(12, -6); c.lineTo(10, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
           }
-          if (done) { // küçük yıldız
-            c.fillStyle = '#fde047'; c.beginPath();
-            for (let s = 0; s < 10; s++) { const a = -Math.PI / 2 + s * Math.PI / 5, rr = s % 2 ? 3.2 : 7; c.lineTo(p.x + Math.cos(a) * rr, p.y + r + 11 + Math.sin(a) * rr); }
-            c.closePath(); c.fill();
+          if (done) { // 3 yıldız
+            const sn = lv === level - 1 ? Math.max(1, lastStars) : (save.levelStars[lv] || 1);
+            for (let si = 0; si < 3; si++) {
+              const sx = p.x + (si - 1) * 14, sy = p.y + r + 13 + (si === 1 ? 2 : 0);
+              const pop = lv === level - 1 ? Math.max(0, Math.min(1, (el - 0.5 - si * 0.22) / 0.22)) : 1;
+              const sc = si < sn ? pop * (1 + 0.5 * Math.sin(pop * Math.PI)) : 1;
+              c.fillStyle = si < sn ? '#fde047' : '#3a4260'; c.beginPath();
+              for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = (k % 2 ? 2.8 : 6.6) * sc; c.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); }
+              c.closePath(); c.fill();
+            }
           }
         }
         // karakter
@@ -2454,6 +2641,7 @@
             u.apply();
             upgradeScreen.classList.add('hidden');
             openMap(() => {
+              hazards = []; projectiles = [];
               state = 'playing'; invulnTimer = Math.max(invulnTimer, 1.5);
               triggerLightPulse(true);
               if (level % 5 === 0 && !shadows.some(s => s.isBoss)) spawnBoss();
@@ -2469,10 +2657,13 @@
         const bossAlive = shadows.some(s => s.isBoss);
         if (xp >= xpNeeded && !bossAlive) {
           xp -= xpNeeded;
+          lastStars = levelHits === 0 ? 3 : levelHits === 1 ? 2 : 1;
+          save.levelStars[level] = Math.max(save.levelStars[level] || 0, lastStars); persistSave();
+          levelHits = 0;
           level++;
           xpNeeded = calcXpNeeded(level);
           updateLevelBadge();
-          const earnedOz = addEssence(5);
+          const earnedOz = addEssence(5 + (lastStars === 3 ? 3 : 0));
           addFloat(player.x, player.y - 28, `BÖLÜM TAMAM! +${earnedOz} ÖZ`, '#67e8f9');
           player.light = Math.min(100, player.light + 24);
           if (level > save.bestLevel) { save.bestLevel = level; persistSave(); }
@@ -2545,13 +2736,14 @@
             addFloat(s.x, s.y - 10, s.isBoss ? `BOSS YENİLDİ! +${pts}` : `YOK EDİLDİ +${pts}`, killColor);
             let wasBoss = s.isBoss;
             if (wasBoss) {
-              bossBarWrap.classList.remove('show');
+              bossBarWrap.classList.remove('show'); projectiles = [];
               if (lives < maxLives) { lives++; renderLives(); }
               for (let k = 0; k < 5; k++) spawnFirefly(k === 0, s.x + (Math.random() - 0.5) * 90, s.y + (Math.random() - 0.5) * 90);
               showBanner('BOSS YENİLDİ!', '+1 Can ve Ateşböceği Yağmuru!');
-            } else {
+            } else if (s.type !== 'skeleton' && s.type !== 'bonelet') {
               respawnQueue.push(1.1 + Math.random() * 1.1);
             }
+            if (s.type === 'skeleton') { spawnShadow('bonelet', s.x - 14, s.y); spawnShadow('bonelet', s.x + 14, s.y); addFloat(s.x, s.y - 26, tr('ÇATLADI!', 'SPLIT!'), '#e2e8f0'); }
             shadows.splice(i, 1);
             if (wasBoss && xp >= xpNeeded) checkLevelUp();
           }
@@ -2570,6 +2762,7 @@
         lives = maxLives; invulnTimer = 3; // oyun başında 3 sn dokunulmazlık
         const initLv = (typeof startLv === 'number' && startLv >= 1) ? Math.floor(startLv) : 1;
         { const nb = biomeIndex(initLv); if (nb !== currentBiome) { currentBiome = nb; paintForestEnvironment(); } }
+        levelHits = 0; hazards = []; projectiles = []; chillTimer = 0; lastStars = 0;
         score = 0; runEssence = 0; level = initLv; xp = 0; xpNeeded = calcXpNeeded(level); powerLevel = Math.min(25, Math.floor((level - 1) * 0.5));
         fliesCollected = 0; shadowsKilled = 0; elapsed = 0; combo = 0; comboTimer = 0;
         shake = 0; flashAlpha = 0; bannerTimer = 0; slowTimer = 0; magnetTimer = 0;
@@ -3402,7 +3595,7 @@
         if (nearLitLantern) {
           player.light = Math.min(100, player.light + 6.5 * dt);
         } else {
-          const drainRate = (4.8 + Math.min(11.5, Math.pow(level - 1, 0.55) * 0.55)) * ch.drainMult * runMods.drainMult;
+          const drainRate = (4.8 + Math.min(11.5, Math.pow(level - 1, 0.55) * 0.55)) * ch.drainMult * runMods.drainMult * (chillTimer > 0 ? 1.9 : 1);
           player.light = Math.max(0, player.light - drainRate * dt);
         }
         if (player.light <= 0) { endGame('Işığın Söndü', 'Ateşböceklerini toplayıp orman fenerlerini yakarak ışığını canlı tut!'); return; }
@@ -3502,6 +3695,7 @@
           }
 
           if (s.isBoss) {
+            bossAbility(s, dt, slowMult);
             s.summonCd -= dt;
             if (s.summonCd <= 0 && shadows.length < targetShadows + 2) {
               s.summonCd = 5.5;
@@ -3519,7 +3713,9 @@
           const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy) || 1;
           if (Math.abs(dx) > 4) s.facing = dx >= 0 ? 1 : -1;
 
-          if (s.type === 'wolf' || s.isBoss) {
+          if (REALM_BEHAV[s.type] && !s.isBoss) {
+            REALM_BEHAV[s.type](s, dx, dy, d, dt, slowMult);
+          } else if (s.type === 'wolf' || s.isBoss) {
             const chargeTime = Math.max(0.42, 0.78 - level * 0.035);
             if (s.dashTime > 0) { s.dashTime -= dt; s.x += s.dashVx * slowMult * dt; s.y += s.dashVy * slowMult * dt; }
             else if (d < (s.isBoss ? 290 : 250) && s.charge < chargeTime) {
@@ -3547,6 +3743,7 @@
             s.y += ((dy / d) * s.speed * courage + perpY * sway) * slowMult * dt;
           }
 
+          if (s.dead) { shadows.splice(si, 1); continue; }
           if (invulnTimer <= 0 && Math.hypot(player.x - s.x, player.y - s.y) < player.r + s.r - 5) {
             if (player.shield) {
               player.shield = false; invulnTimer = 1.4; shake = 10; playChime(6, true);
@@ -3557,13 +3754,26 @@
               renderLives();
               continue;
             }
-            lives--; renderLives();
+            lives--; noteHit(); renderLives();
             addBurst(s.x, s.y, '#fb7185', 22, 180);
             if (s.isBoss) { s.knockVx = -(dx / d) * 280; s.knockVy = -(dy / d) * 280; }
             else { shadows.splice(si, 1); respawnQueue.push(1.8); }
             if (lives <= 0) { addBurst(player.x, player.y, '#c084fc', 26, 200); endGame('Canların Tükendi!', 'Mağazadan yeni karakterler ve kalıcı güçlendirmeler açabilirsin!'); return; }
             else { invulnTimer = 2.3; shake = 12; playHurt(); addFloat(player.x, player.y - 24, '-1 CAN!', '#fb7185'); }
           }
+        }
+
+        if (chillTimer > 0) chillTimer -= dt;
+        if (chillMsgT > 0) chillMsgT -= dt;
+        for (let i = hazards.length - 1; i >= 0; i--) {
+          const hz = hazards[i]; hz.life -= dt; if (hz.arm > 0) hz.arm -= dt;
+          if (hz.life <= 0) { hazards.splice(i, 1); continue; }
+          if (!(hz.arm > 0) && invulnTimer <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) < player.r + hz.r - 7) { if (hurtPlayer(hz.x, hz.y)) return; }
+        }
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const pr = projectiles[i]; pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+          if (pr.life <= 0 || pr.x < -40 || pr.x > W + 40 || pr.y < -40 || pr.y > H + 40) { projectiles.splice(i, 1); continue; }
+          if (invulnTimer <= 0 && Math.hypot(player.x - pr.x, player.y - pr.y) < player.r + pr.r - 3) { projectiles.splice(i, 1); if (hurtPlayer(pr.x, pr.y)) return; }
         }
 
         // Particles & Shockwaves
@@ -4096,6 +4306,7 @@
       }
 
       function drawShadowBody(s, targetCtx = ctx) {
+        if (s.alpha !== undefined && s.alpha < 1) { targetCtx.save(); targetCtx.globalAlpha = Math.max(0.05, s.alpha); drawShadowBody(Object.assign({}, s, { alpha: 1 }), targetCtx); targetCtx.restore(); return; }
         const units = s.isBoss ? 120 : 80, glow = s.glowColor || '#a855f7';
         const mock = Object.assign({}, s, { x: units / 2, y: units / 2 });
         paintSprite(targetCtx, s.x, s.y, units, LOWFX ? 1.6 : 2.5, (a) => drawShadowBodyRaw(mock, a), {
@@ -4115,8 +4326,49 @@
           c.moveTo(0, -20); c.lineTo(0, -44); c.lineTo(10, -22);
           c.moveTo(20, -16); c.lineTo(32, -40); c.lineTo(8, -22);
           c.fill();
-          c.strokeStyle = 'rgba(244, 63, 94, 0.65)'; c.lineWidth = 3;
+          c.strokeStyle = hexA(s.glowColor || '#f43f5e', 0.7); c.lineWidth = 3;
           c.beginPath(); c.arc(0, 4 + sway * 0.3, 36, 0, Math.PI * 2); c.stroke();
+          bossDecor(c, s);
+        } else if (s.type === 'bog') {
+          const b = Math.sin(s.wobble * 0.8) * 2;
+          c.beginPath(); c.ellipse(0, 5, 24, 16 + b * 0.4, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-12, -7, 9, 0, 6.2832); c.arc(5, -12 - b, 9.5, 0, 6.2832); c.arc(16, -4, 7.5, 0, 6.2832); c.fill();
+          c.lineWidth = 4; c.lineCap = 'round';
+          for (const ddx of [-14, -2, 11]) { c.beginPath(); c.moveTo(ddx, 14); c.lineTo(ddx, 20 + Math.sin(s.wobble * 1.5 + ddx) * 3); c.stroke(); }
+        } else if (s.type === 'ember') {
+          const f = Math.sin(s.wobble * 3) * 3;
+          c.beginPath(); c.moveTo(0, -22 + f); c.quadraticCurveTo(15, -4, 12, 7); c.quadraticCurveTo(8, 17, 0, 17); c.quadraticCurveTo(-8, 17, -12, 7); c.quadraticCurveTo(-15, -4, 0, -22 + f); c.fill();
+          c.beginPath(); c.moveTo(-9, -6); c.quadraticCurveTo(-18, -12 - f, -13, -20); c.quadraticCurveTo(-8, -14, -4, -12); c.moveTo(9, -6); c.quadraticCurveTo(18, -12 + f, 13, -20); c.quadraticCurveTo(8, -14, 4, -12); c.fill();
+        } else if (s.type === 'frost') {
+          const wv = Math.sin(s.wobble) * 2.5;
+          c.beginPath(); c.moveTo(-15, 14); c.lineTo(-15, -2); c.arc(0, -2, 15, Math.PI, 0); c.lineTo(15, 14);
+          c.quadraticCurveTo(10, 20 + wv, 5, 14); c.quadraticCurveTo(0, 8 - wv, -5, 14); c.quadraticCurveTo(-10, 20 - wv, -15, 14); c.fill();
+          c.beginPath(); c.moveTo(-11, -12); c.lineTo(-9, -26); c.lineTo(-4, -15); c.moveTo(-3, -16); c.lineTo(0, -30); c.lineTo(4, -16); c.moveTo(5, -15); c.lineTo(10, -26); c.lineTo(12, -11); c.fill();
+        } else if (s.type === 'phantom') {
+          const wv = Math.sin(s.wobble * 1.3) * 3;
+          c.beginPath(); c.moveTo(0, -24); c.quadraticCurveTo(16, -12, 14, 4); c.quadraticCurveTo(13, 12, 8, 16 + wv);
+          c.quadraticCurveTo(3, 12, 0, 20 - wv); c.quadraticCurveTo(-3, 12, -8, 16 + wv); c.quadraticCurveTo(-13, 12, -14, 4); c.quadraticCurveTo(-16, -12, 0, -24); c.fill();
+        } else if (s.type === 'scarab') {
+          const leg = Math.sin(s.wobble * 2) * 3; c.lineWidth = 2.6; c.lineCap = 'round';
+          for (const sd of [-1, 1]) for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(i * 5, sd * 6); c.lineTo(i * 9 + leg * sd, sd * 15); c.lineTo(i * 14, sd * 19); c.stroke(); }
+          c.beginPath(); c.ellipse(-2, 0, 14, 11, 0, 0, 6.2832); c.fill(); c.beginPath(); c.arc(12, 0, 7, 0, 6.2832); c.fill();
+          c.lineWidth = 3; c.beginPath(); c.moveTo(16, -4); c.lineTo(24, -9); c.moveTo(16, 4); c.lineTo(24, 9); c.stroke();
+          if (s.hp > 1) { c.strokeStyle = 'rgba(250, 204, 21, 0.55)'; c.lineWidth = 2.2; c.beginPath(); c.arc(0, 0, 20, 0, 6.2832); c.stroke(); }
+        } else if (s.type === 'skeleton') {
+          const st = Math.sin(s.wobble * 1.5) * 3;
+          c.beginPath(); c.arc(0, -10, 11, 0, 6.2832); c.fill(); c.beginPath(); c.rect(-6, -3, 12, 6); c.fill();
+          c.beginPath(); c.ellipse(0, 8, 9, 11, 0, 0, 6.2832); c.fill();
+          c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-9, 4); c.lineTo(-17, 14 + st); c.moveTo(9, 4); c.lineTo(17, 14 - st); c.moveTo(-4, 17); c.lineTo(-6 + st, 25); c.moveTo(4, 17); c.lineTo(6 - st, 25); c.stroke();
+          c.strokeStyle = 'rgba(226, 232, 240, 0.45)'; c.lineWidth = 1.6; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-7, 3 + i * 5); c.lineTo(7, 3 + i * 5); c.stroke(); }
+        } else if (s.type === 'bonelet') {
+          const st = Math.sin(s.wobble * 2.2) * 3;
+          c.beginPath(); c.arc(0, -3, 8, 0, 6.2832); c.fill(); c.lineWidth = 3.2; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(-3, 4); c.lineTo(-5 + st, 12); c.moveTo(3, 4); c.lineTo(5 - st, 12); c.stroke();
+        } else if (s.type === 'comet') {
+          c.scale(s.facing, 1); c.rotate(Math.atan2(s.vy || 0, s.vx || 1));
+          c.beginPath(); c.arc(0, 0, 9, 0, 6.2832); c.fill();
+          c.beginPath(); c.moveTo(0, -9); c.quadraticCurveTo(-18, -9, -34, 0); c.quadraticCurveTo(-18, 9, 0, 9); c.fill();
+          c.beginPath(); c.moveTo(-6, -7); c.lineTo(-20, -15); c.lineTo(-13, -3); c.moveTo(-6, 7); c.lineTo(-20, 15); c.lineTo(-13, 3); c.fill();
         } else if (s.type === 'imp') {
           c.strokeStyle = 'rgba(10, 12, 24, 0.88)'; c.lineWidth = 4; c.lineCap = 'round';
           c.beginPath(); c.moveTo(-10, 2); c.bezierCurveTo(-18, -4 + Math.sin(s.wobble) * 6, -22, -13, -16, -20); c.stroke();
@@ -4172,6 +4424,7 @@
       }
 
       function drawShadowEyes(s, targetCtx = ctx) {
+        if (s.alpha !== undefined && s.alpha < 1) { targetCtx.save(); targetCtx.globalAlpha = Math.max(0.05, s.alpha); drawShadowEyes(Object.assign({}, s, { alpha: 1 }), targetCtx); targetCtx.restore(); return; }
         const c = targetCtx, eyeColor = s.eyeColor || '#d8b4fe';
         c.save(); c.translate(s.x, s.y); c.scale(s.facing, 1);
         c.fillStyle = eyeColor; c.shadowColor = s.glowColor || '#a855f7'; c.shadowBlur = s.isBoss ? 18 : 12;
@@ -4184,6 +4437,17 @@
         } else if (s.type === 'bat') { c.beginPath(); c.arc(-3, -2, 2.2, 0, Math.PI * 2); c.arc(3, -2, 2.2, 0, Math.PI * 2); c.fill(); }
         else if (s.type === 'wolf') { c.beginPath(); c.ellipse(10, -6, 3.8, 2.0, 0.35, 0, Math.PI * 2); c.ellipse(17, -6, 3.2, 1.8, -0.3, 0, Math.PI * 2); c.fill(); }
         else if (s.type === 'spider') { c.beginPath(); c.arc(8, -3, 2.1, 0, Math.PI * 2); c.arc(8, 3, 2.1, 0, Math.PI * 2); c.arc(12, -1.3, 1.4, 0, Math.PI * 2); c.arc(12, 1.3, 1.4, 0, Math.PI * 2); c.fill(); }
+        else if (s.type === 'bog') { c.beginPath(); c.ellipse(-5, -3, 4.5, 3, 0, 0, 6.2832); c.ellipse(9, -3, 4, 2.8, 0, 0, 6.2832); c.fill(); }
+        else if (s.type === 'ember') { c.beginPath(); c.ellipse(-4, -3, 2.6, 3.4, 0, 0, 6.2832); c.ellipse(4, -3, 2.6, 3.4, 0, 0, 6.2832); c.fill(); }
+        else if (s.type === 'frost') {
+          if (s.speed > 0) { c.save(); c.shadowBlur = 0; c.strokeStyle = 'rgba(125, 211, 252, 0.28)'; c.lineWidth = 2; c.setLineDash([6, 8]); c.beginPath(); c.arc(0, 0, 125, 0, 6.2832); c.stroke(); c.restore(); }
+          c.beginPath(); c.arc(-5, -4, 2.6, 0, 6.2832); c.arc(5, -4, 2.6, 0, 6.2832); c.fill();
+        }
+        else if (s.type === 'phantom') { c.beginPath(); c.ellipse(-4.5, -8, 3, 1.8, 0.3, 0, 6.2832); c.ellipse(4.5, -8, 3, 1.8, -0.3, 0, 6.2832); c.fill(); }
+        else if (s.type === 'scarab') { c.beginPath(); c.arc(14, -2.6, 1.9, 0, 6.2832); c.arc(14, 2.6, 1.9, 0, 6.2832); c.fill(); }
+        else if (s.type === 'skeleton') { c.beginPath(); c.arc(-4, -11, 2.6, 0, 6.2832); c.arc(4, -11, 2.6, 0, 6.2832); c.fill(); }
+        else if (s.type === 'bonelet') { c.beginPath(); c.arc(-3, -4, 2, 0, 6.2832); c.arc(3, -4, 2, 0, 6.2832); c.fill(); }
+        else if (s.type === 'comet') { c.scale(s.facing, 1); c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); c.beginPath(); c.arc(3, -2.6, 2.2, 0, 6.2832); c.arc(3, 2.6, 2.2, 0, 6.2832); c.fill(); }
         else if (s.type === 'golem') { c.beginPath(); c.ellipse(-6, -3, 4.2, 2.5, 0.2, 0, Math.PI * 2); c.ellipse(6, -3, 4.2, 2.5, -0.2, 0, Math.PI * 2); c.fill(); }
         else { c.beginPath(); c.ellipse(7.5, -5, 3.2, 1.9, 0.25, 0, Math.PI * 2); c.ellipse(14.5, -5, 2.8, 1.8, -0.25, 0, Math.PI * 2); c.fill(); }
         c.shadowBlur = 0; c.restore();
@@ -4741,6 +5005,7 @@
         }
         ctx.restore();
 
+        drawHazards(ctx);
         for (const s of shadows) drawShadowEyes(s);
         ctx.font = '700 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
         for (const fl of floats) { ctx.globalAlpha = Math.max(0, fl.life); ctx.fillStyle = fl.color; ctx.fillText(fl.text, fl.x, fl.y); }
