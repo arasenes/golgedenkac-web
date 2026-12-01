@@ -1187,7 +1187,7 @@
       <div class="btn-row">
         <button class="btn-secondary" id="overShopBtn"><i class="tab-ico" data-ic="🛒"></i><span data-i18n="shopShort">Mağaza</span></button>
         <button class="btn-secondary" id="changeCharBtn"><i class="tab-ico" data-ic="🏠"></i><span data-i18n="menuShort">Menü</span></button>
-        <button class="btn-primary" id="restartBtn" data-i18n="playAgain">Tekrar Oyna</button>
+        <button class="btn-primary" id="restartBtn">Tekrar Oyna</button>
       </div>
       <div class="best-line"><span data-i18n="bestLbl">Rekor:</span> <span id="finalBest">0</span> • <span data-i18n="fliesLbl">Ateşböceği:</span> <span id="finalFlies">0</span> • <span data-i18n="timeLbl">Süre:</span> <span id="finalTime">0s</span></div>
     </div>
@@ -2869,6 +2869,7 @@
         save.stats.runs = (save.stats.runs || 0) + 1;
         persistSave();
         state = 'playing';
+        if (initLv > 1 && initLv % 5 === 0) spawnBoss();
       }
 
       function endGame(reasonTitle, reasonText) {
@@ -2889,6 +2890,7 @@
         } else {
           reviveBtn.classList.add('hidden');
         }
+        restartBtn.textContent = level > 1 ? tr(`Bölüm ${level}'den Devam`, `Retry from Level ${level}`) : tr('Tekrar Oyna', 'Play Again');
         updateLifeButtons();
         overScreen.classList.remove('hidden');
       }
@@ -3036,7 +3038,8 @@
         if (e.code === 'Space') {
           e.preventDefault();
           if (state === 'playing') triggerLightPulse(false);
-          else if (state === 'over' || state === 'menu') resetGame();
+          else if (state === 'over') resetGame(Math.max(1, level));
+          else if (state === 'menu') resetGame();
         } else if ((e.code === 'Escape' || e.code === 'KeyP') && (state === 'playing' || state === 'paused')) {
           togglePause();
         }
@@ -3215,7 +3218,7 @@
       hudMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); goToMainMenu(); });
       startBtn.addEventListener('click', () => resetGame(1));
       if (continueBtn) continueBtn.addEventListener('click', () => resetGame(save.bestLevel || 1));
-      restartBtn.addEventListener('click', () => resetGame(1));
+      restartBtn.addEventListener('click', () => resetGame(Math.max(1, level)));
       changeCharBtn.addEventListener('click', goToMainMenu);
 
       // --- Shop UI ---
