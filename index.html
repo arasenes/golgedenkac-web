@@ -948,6 +948,11 @@
     #mapStars .ms.on { fill: #fde047; stroke: #b45309; filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.7)); }
     #mapStars .msTxt { margin-top: 4px; font-weight: 800; font-size: 11px; letter-spacing: 1.2px; color: #ffe9a8; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
     @keyframes msPop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
+
+    #mapPrev, #mapNext, #mapBack { position: absolute; display: none; align-items: center; justify-content: center; z-index: 3; background: rgba(10, 14, 28, 0.72); border: 2px solid rgba(255, 233, 168, 0.5); color: #fff4d6; font-family: var(--font-title); cursor: pointer; }
+    #mapPrev, #mapNext { top: 46%; width: 46px; height: 46px; border-radius: 50%; font-size: 30px; line-height: 1; padding-bottom: 4px; }
+    #mapPrev { left: 8px; } #mapNext { right: 8px; }
+    #mapBack { left: 12px; top: max(env(safe-area-inset-top, 0px), 14px); padding: 7px 14px; border-radius: 12px; font-size: 17px; }
   </style>
 </head>
 <body>
@@ -1040,6 +1045,7 @@
         <div class="menu-nav">
           <button type="button" class="nav-btn play-main" id="startBtn"><span class="nb-left"><i class="nb-ico">▶</i><span data-i18n="navPlay">Oyuna Başla</span></span><span class="nav-tag">SPACE</span></button>
           <button type="button" class="nav-btn" id="continueBtn" style="display:none;border-color:rgba(103,232,249,0.5);background:rgba(14,116,144,0.28);"><span class="nb-left"><i class="nb-ico">⏩</i><span id="continueBtnTxt">Devam Et</span></span><span class="nav-tag" id="continueBtnTag">Bl. 1</span></button>
+          <button type="button" class="nav-btn" id="levelSelBtn"><span class="nb-left"><i class="nb-ico">🗺️</i><span id="levelSelTxt">Bölümler</span></span><span class="nav-tag">8 BÖLGE</span></button>
           <button type="button" class="nav-btn c-blue" data-drawer="profile" style="display:none" hidden><span class="nb-left"><i class="nb-ico">👤</i><span data-i18n="navProfile">Profil</span></span><span class="nav-tag" id="profileNavTag">Gezgin</span></button>
           <button type="button" class="nav-btn c-amber" data-drawer="chars" style="display:none" hidden><span class="nb-left"><i class="nb-ico">✨</i><span data-i18n="navChars">Karakterler</span></span><span class="nav-tag" data-i18n="navCharsTag">10 Ruh</span></button>
           <button type="button" class="nav-btn c-violet" data-drawer="shadows" style="display:none" hidden><span class="nb-left"><i class="nb-ico">👾</i><span data-i18n="navShadows">Gölgeler</span></span><span class="nav-tag" data-i18n="navShadowsTag">6 Yaratık</span></button>
@@ -1165,6 +1171,7 @@
     <canvas id="mapCanvas"></canvas>
     <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapStars"></div></div>
     <button class="btn-primary" id="mapGoBtn">Devam</button>
+    <button type="button" id="mapPrev" aria-label="Önceki bölge">‹</button><button type="button" id="mapNext" aria-label="Sonraki bölge">›</button><button type="button" id="mapBack">Geri</button>
   </div>
 
   <!-- Game Over Screen -->
@@ -2607,6 +2614,7 @@
       // ===== Bölüm haritası: bir bölüm bitince yol üzerinde ilerleyiş =====
       const mapScreen = document.getElementById('mapScreen'), mapCanvas = document.getElementById('mapCanvas'), mapCtx = mapCanvas.getContext('2d');
       const mapGoBtn = document.getElementById('mapGoBtn'), mapBiomeEl = document.getElementById('mapBiome'), mapSubEl = document.getElementById('mapSub'), mapStarsEl = document.getElementById('mapStars');
+      let mapBrowse = false, mapSavedLevel = 1;
       let mapOpen = false, mapOnGo = null, mapT0 = 0, mapParts = [], mapBi = 0, mapNewBiome = false;
       function mapNodePos(k, w, h) {
         const topY = h * 0.30, botY = h * 0.74;
@@ -2632,11 +2640,45 @@
       }
       function closeMap() {
         if (!mapOpen) return;
-        mapOpen = false; mapScreen.classList.add('hidden');
+        mapOpen = false; mapScreen.classList.add('hidden'); mapBrowse = false; [mapPrev, mapNext, mapBack].forEach(e => { e.style.display = 'none'; });
         if (mapBi !== currentBiome) { currentBiome = mapBi; paintForestEnvironment(); }
         const cb = mapOnGo; mapOnGo = null; if (cb) cb();
       }
       mapGoBtn.addEventListener('click', closeMap);
+      // ===== Bölüm gezgini (ana menüden): bölgeleri gez, istediğin bölümden başla =====
+      const mapPrev = document.getElementById('mapPrev'), mapNext = document.getElementById('mapNext'), mapBack = document.getElementById('mapBack');
+      function mapBrowseRefresh() {
+        const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length]; mapBi = bi % BIOMES.length;
+        mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
+        mapSubEl.textContent = tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '') + '  (' + (bi + 1) + '. ' + tr('BÖLGE', 'REALM') + ')';
+        mapGoBtn.textContent = tr('Buradan Başla', 'Start Here');
+        mapStarsEl.innerHTML = '';
+        mapPrev.style.visibility = bi > 0 ? 'visible' : 'hidden';
+        mapT0 = performance.now();
+      }
+      function openBrowse() {
+        if (state !== 'menu') return;
+        mapSavedLevel = level; level = Math.max(1, save.bestLevel || 1); lastStars = 0;
+        openMap(() => { const lv = level; level = mapSavedLevel; resetGame(lv); });
+        mapBrowse = true; [mapPrev, mapNext, mapBack].forEach(e => { e.style.display = 'flex'; });
+        mapBrowseRefresh();
+      }
+      function closeBrowse() {
+        mapOpen = false; mapScreen.classList.add('hidden'); mapBrowse = false; mapOnGo = null;
+        [mapPrev, mapNext, mapBack].forEach(e => { e.style.display = 'none'; });
+        level = mapSavedLevel; state = 'menu';
+      }
+      mapPrev.addEventListener('click', () => { level = Math.max(1, (Math.floor((level - 1) / 10) - 1) * 10 + 1); mapBrowseRefresh(); });
+      mapNext.addEventListener('click', () => { level = (Math.floor((level - 1) / 10) + 1) * 10 + 1; mapBrowseRefresh(); });
+      mapBack.addEventListener('click', closeBrowse);
+      mapCanvas.addEventListener('click', (e) => {
+        if (!mapBrowse) return;
+        const rc = mapCanvas.getBoundingClientRect(), x = (e.clientX - rc.left) * (W / rc.width), y = (e.clientY - rc.top) * (H / rc.height), bi = Math.floor((level - 1) / 10);
+        let best = -1, bd = 34;
+        for (let k = 0; k < 10; k++) { const q = mapNodePos(k, W, H), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = k; } }
+        if (best >= 0) { level = bi * 10 + 1 + best; mapBrowseRefresh(); }
+      });
+      { const lsb = document.getElementById('levelSelBtn'); if (lsb) lsb.addEventListener('click', openBrowse); }
       function mapLoop(now) { if (!mapOpen) return; drawMap(now / 1000, now); requestAnimationFrame(mapLoop); }
       function drawMap(t, nowMs) {
         const c = mapCtx, w = W, h = H, bm = BIOMES[mapBi], bi = Math.floor((level - 1) / 10);
@@ -2678,7 +2720,7 @@
         const cx = from.x + (to.x - from.x) * ease, cy = from.y + (to.y - from.y) * ease;
         // düğümler
         for (let k = 0; k < 10; k++) {
-          const lv = bi * 10 + 1 + k, p = pts[k], boss = lv % 5 === 0, done = lv < level, cur = lv === level;
+          const lv = bi * 10 + 1 + k, p = pts[k], boss = lv % 5 === 0, done = (mapBrowse ? lv < (save.bestLevel || 1) : lv < level) && lv !== level, cur = lv === level;
           let r = boss ? 27 : 22;
           if (cur) { const pop = Math.max(0, Math.min(1, (el - 1.0) / 0.35)); r = (boss ? 31 : 27) * (0.4 + 0.6 * pop) + Math.sin(t * 5) * 1.6; }
           // ışıma
@@ -2697,10 +2739,10 @@
             c.beginPath(); c.moveTo(-10, 6); c.lineTo(-12, -6); c.lineTo(-5, 0); c.lineTo(0, -9); c.lineTo(5, 0); c.lineTo(12, -6); c.lineTo(10, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
           }
           if (done) { // 3 yıldız
-            const sn = lv === level - 1 ? Math.max(1, lastStars) : (save.levelStars[lv] || 1);
+            const sn = (lv === level - 1 && !mapBrowse) ? Math.max(1, lastStars) : (save.levelStars[lv] || 1);
             for (let si = 0; si < 3; si++) {
               const sx = p.x + (si - 1) * 14, sy = p.y + r + 13 + (si === 1 ? 2 : 0);
-              const pop = lv === level - 1 ? Math.max(0, Math.min(1, (el - 0.5 - si * 0.22) / 0.22)) : 1;
+              const pop = (lv === level - 1 && !mapBrowse) ? Math.max(0, Math.min(1, (el - 0.5 - si * 0.22) / 0.22)) : 1;
               const sc = si < sn ? pop * (1 + 0.5 * Math.sin(pop * Math.PI)) : 1;
               c.fillStyle = si < sn ? '#fde047' : '#3a4260'; c.beginPath();
               for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = (k % 2 ? 2.8 : 6.6) * sc; c.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); }
@@ -3214,7 +3256,8 @@
           if (state === 'playing') pauseGame();
           else if (state === 'paused') resumeGame();
           else if (state === 'shop') { try { closeShopBtn.click(); } catch {} }
-          else if (state === 'over' || state === 'upgrade' || state === 'map') { /* yut */ }
+          else if (state === 'map') { if (mapBrowse) closeBrowse(); }
+          else if (state === 'over' || state === 'upgrade') { /* yut */ }
           else if (menuDrawer.classList.contains('open')) { try { closeDrawerBtn.click(); } catch {} }
           else if (AppPlug.exitApp) AppPlug.exitApp();
         });
