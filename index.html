@@ -2649,7 +2649,7 @@
         const cycle = Math.floor((level - 1) / 80) + 1;
         const baseName = (isEn() ? B.en : B.tr)[isRealm ? 1 : 0];
         const bName = (isMega ? '👑 MEGA ' : '') + baseName + (cycle > 1 ? ` Mk.${cycle}` : '');
-        const maxHp = Math.min(40, 3 + Math.floor(bossTier * 0.65) + (isMega ? 5 : 0) + (isRealm ? 2 : 0)); // ilk boss 3 patlamada ölür
+        const maxHp = 2; // her boss 2 patlamada ölür
         shadows.push({
           x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)) + (isRealm ? 4 : 0), type: 'boss', isBoss: true, isRealm, isMega, bossName: bName, bossKind: bi,
           hp: maxHp, maxHp, pts: (250 + bossTier * 45) * (isMega ? 2 : 1) * (isRealm ? 1.5 : 1), eyeColor: isMega ? '#fef08a' : B.eye, glowColor: isMega ? '#f59e0b' : B.glow,
