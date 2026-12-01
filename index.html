@@ -1335,7 +1335,7 @@
         bestLevel: 1,
         selectedChar: 'lumi',
         unlockedChars: ['lumi', 'fox', 'owl', 'shroom', 'star', 'dragon', 'sakura', 'pumpkin', 'coral', 'phoenix'],
-        enabledShadows: ['cat', 'imp', 'bat', 'wolf', 'spider', 'golem'],
+        enabledShadows: ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem'],
         shopLevels: { maxHp: 0, blastRadius: 0, blastCd: 0, magnet: 0, greed: 0, startShield: 0, pet: 0, doubleBlast: 0, slowAura: 0 },
         consumables: { revive: 0, doubleEssence: 0 },
         selectedTrail: 'classic',
@@ -2277,7 +2277,7 @@
 
       // --- Shadow Roster ---
       const SHADOW_TYPES = [
-        { id: 'cat',    name: 'Kedi',    nameEn: 'Shadow Cat', r: 19, speed: 78,  hp: 1, pts: 25, eye: '#d8b4fe', glow: '#a855f7' },
+        { id: 'goblin', name: 'Goblin',  nameEn: 'Shadow Goblin', r: 19, speed: 78,  hp: 1, pts: 25, eye: '#d8b4fe', glow: '#a855f7' },
         { id: 'imp',    name: 'Cin',     nameEn: 'Imp',        r: 16, speed: 92,  hp: 1, pts: 25, eye: '#e879f9', glow: '#c026d3' },
         { id: 'bat',    name: 'Yarasa',  nameEn: 'Bat',        r: 15, speed: 108, hp: 1, pts: 30, eye: '#fbbf24', glow: '#f59e0b' },
         { id: 'wolf',   name: 'Kurt',    nameEn: 'Wolf',       r: 20, speed: 88,  hp: 1, pts: 35, eye: '#fb7185', glow: '#f43f5e' },
@@ -2452,8 +2452,7 @@
         c.restore();
       }
 
-      let enabledShadows = new Set((save.enabledShadows || []).filter(id => SHADOW_MAP[id]));
-      if (enabledShadows.size === 0) enabledShadows = new Set(SHADOW_TYPES.map(s => s.id));
+      let enabledShadows = new Set(SHADOW_TYPES.map(s => s.id)); // tüm canavar türleri her zaman açık
 
       // --- In-Run Roguelite Upgrades ---
       const RUN_UPGRADES = [
@@ -2652,7 +2651,7 @@
         const bName = (isMega ? '👑 MEGA ' : '') + baseName + (cycle > 1 ? ` Mk.${cycle}` : '');
         const maxHp = Math.min(40, 3 + Math.floor(bossTier * 0.65) + (isMega ? 5 : 0) + (isRealm ? 2 : 0)); // ilk boss 3 patlamada ölür
         shadows.push({
-          x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)) + (isRealm ? 4 : 0), type: 'boss', isBoss: true, bossName: bName, bossKind: bi,
+          x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)) + (isRealm ? 4 : 0), type: 'boss', isBoss: true, isRealm, isMega, bossName: bName, bossKind: bi,
           hp: maxHp, maxHp, pts: (250 + bossTier * 45) * (isMega ? 2 : 1) * (isRealm ? 1.5 : 1), eyeColor: isMega ? '#fef08a' : B.eye, glowColor: isMega ? '#f59e0b' : B.glow,
           speed: 72 + Math.min(140, bossTier * 2.4), charge: 0, dashVx: 0, dashVy: 0, dashTime: 0,
           summonCd: Math.max(2.2, 5.8 - bossTier * 0.08), knockVx: 0, knockVy: 0, wobble: 0, facing: 1
@@ -2703,8 +2702,8 @@
         let pool;
         if (activeList.length < SHADOW_TYPES.length) pool = activeList;
         else {
-          pool = ['cat', 'imp'];
-          if (level >= 4) pool.push('bat', 'cat');
+          pool = ['goblin', 'imp'];
+          if (level >= 4) pool.push('bat', 'goblin');
           if (level >= 10) pool.push('wolf', 'spider', 'bat');
           if (level >= 25) pool.push('golem', 'wolf', 'spider');
           if (level >= 75) pool.push('golem', 'wolf', 'spider', 'bat');
@@ -4032,7 +4031,7 @@
               if (Math.hypot(fireflies[fi].x - s.x, fireflies[fi].y - s.y) < s.r + fireflies[fi].r) { addBurst(fireflies[fi].x, fireflies[fi].y, '#fbbf24', 8, 80); fireflies.splice(fi, 1); }
             }
           } else {
-            const courage = (s.type === 'cat' && d > lightRadius) ? 1.15 : 0.96, perpX = -dy / d, perpY = dx / d;
+            const courage = (s.type === 'goblin' && d > lightRadius) ? 1.15 : 0.96, perpX = -dy / d, perpY = dx / d;
             const sway = Math.sin(s.wobble) * (s.type === 'imp' ? 28 : s.type === 'golem' ? 5 : 14);
             s.x += ((dx / d) * s.speed * courage + perpX * sway) * slowMult * dt;
             s.y += ((dy / d) * s.speed * courage + perpY * sway) * slowMult * dt;
@@ -4624,8 +4623,44 @@
         ctx.restore();
       }
 
+      // ===== Gemini ile üretilmiş canavar ve boss görselleri =====
+      const SPR = {};
+      ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem', 'bog', 'ember', 'frost', 'phantom', 'scarab', 'skeleton', 'bonelet', 'comet', 'boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7']
+        .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; });
+      const SPR_K = { bat: 3.8, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
+      function spriteFor(s) { const im = SPR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type]; return im && im.complete && im.naturalWidth ? im : null; }
+      function drawShadowSprite(s, im, c, ghost) {
+        const k = s.isBoss ? 3.35 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss && s.isRealm ? 1.08 : 1);
+        const sc = md / Math.max(im.naturalWidth, im.naturalHeight), dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+        const w = s.wobble || 0, fly = !!SPR_FLY[s.type], bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * 0.035;
+        const jit = s.charge > 0 ? (Math.random() - 0.5) * 5 : 0;
+        c.save(); c.translate(s.x + jit, s.y + bob + jit);
+        if (ghost) c.globalAlpha *= 0.3;
+        if (s.type === 'comet') c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); else { c.scale(s.facing || 1, 1); c.rotate(Math.sin(w * 1.3) * 0.045); }
+        c.scale(1 / sq, sq); if (s.dashTime > 0) c.scale(1.12, 0.9);
+        c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+        c.restore();
+        if (ghost) return;
+        if (s.isElite && s.hp > 1) { c.save(); c.strokeStyle = 'rgba(251,113,133,0.8)'; c.lineWidth = 2.2; c.beginPath(); c.arc(s.x, s.y, s.r + 4, 0, 6.2832); c.stroke(); c.restore(); }
+        else if (s.hp > 1 && (s.type === 'golem' || s.type === 'scarab')) { c.save(); c.strokeStyle = s.type === 'golem' ? 'rgba(56,189,248,0.6)' : 'rgba(250,204,21,0.6)'; c.lineWidth = 2.2; c.beginPath(); c.arc(s.x, s.y, s.r + 3, 0, 6.2832); c.stroke(); c.restore(); }
+        if (s.isBoss && (s.isRealm || s.isMega)) { // bölge boss'u: altın taç
+          const cy = s.y - dh / 2 - 6; c.save(); c.translate(s.x, cy); c.fillStyle = '#fde047'; c.strokeStyle = '#7c4a03'; c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(-13, 7); c.lineTo(-15, -7); c.lineTo(-6, 0); c.lineTo(0, -11); c.lineTo(6, 0); c.lineTo(15, -7); c.lineTo(13, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
+        }
+      }
+      function drawShadowGlow(s, im, c) {
+        const gc = s.glowColor || '#a855f7', r = s.r * (s.isBoss ? 2.4 : 2.1);
+        c.save();
+        if (!LOWFX) {
+          c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(s.x, s.y, 2, s.x, s.y, r);
+          g.addColorStop(0, hexA(gc, s.isBoss ? 0.32 : 0.22)); g.addColorStop(1, hexA(gc, 0)); c.fillStyle = g; c.beginPath(); c.arc(s.x, s.y, r, 0, 6.2832); c.fill(); c.globalCompositeOperation = 'source-over';
+        }
+        drawShadowSprite(s, im, c, true);
+        c.restore();
+      }
       function drawShadowBody(s, targetCtx = ctx) {
         if (s.alpha !== undefined && s.alpha < 1) { targetCtx.save(); targetCtx.globalAlpha = Math.max(0.05, s.alpha); drawShadowBody(Object.assign({}, s, { alpha: 1 }), targetCtx); targetCtx.restore(); return; }
+        { const spi = spriteFor(s); if (spi) { drawShadowSprite(s, spi, targetCtx, false); return; } }
         const units = s.isBoss ? 120 : 80, glow = s.glowColor || '#a855f7';
         const mock = Object.assign({}, s, { x: units / 2, y: units / 2 });
         paintSprite(targetCtx, s.x, s.y, units, LOWFX ? 1.6 : 2.5, (a) => drawShadowBodyRaw(mock, a), {
@@ -4744,6 +4779,7 @@
 
       function drawShadowEyes(s, targetCtx = ctx) {
         if (s.alpha !== undefined && s.alpha < 1) { targetCtx.save(); targetCtx.globalAlpha = Math.max(0.05, s.alpha); drawShadowEyes(Object.assign({}, s, { alpha: 1 }), targetCtx); targetCtx.restore(); return; }
+        { const spi = spriteFor(s); if (spi) { drawShadowGlow(s, spi, targetCtx); return; } }
         const c = targetCtx, eyeColor = s.eyeColor || '#d8b4fe';
         c.save(); c.translate(s.x, s.y); c.scale(s.facing, 1);
         c.fillStyle = eyeColor; c.shadowColor = s.glowColor || '#a855f7'; c.shadowBlur = s.isBoss ? 18 : 12;
