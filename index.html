@@ -2760,6 +2760,8 @@
       const mapGoBtn = document.getElementById('mapGoBtn'), mapBiomeEl = document.getElementById('mapBiome'), mapSubEl = document.getElementById('mapSub'), mapStarsEl = document.getElementById('mapStars');
       let mapBrowse = false, mapSavedLevel = 1;
       let mapOpen = false, mapOnGo = null, mapT0 = 0, mapParts = [], mapBi = 0, mapNewBiome = false;
+      const MAP_IMG = [];
+      for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + '.jpg'; MAP_IMG[k] = im; }
       function mapNodePos(k, w, h) {
         const topY = h * 0.30, botY = h * 0.74;
         return { x: w / 2 + Math.sin(k * 1.15 + 0.5) * w * 0.25, y: botY - (botY - topY) * (k / 9) };
@@ -2829,6 +2831,13 @@
         // gökyüzü
         const sg = c.createLinearGradient(0, 0, 0, h); sg.addColorStop(0, bm.sky[0]); sg.addColorStop(0.55, bm.sky[1]); sg.addColorStop(1, bm.sky[2]);
         c.fillStyle = sg; c.fillRect(0, 0, w, h);
+        const mim = MAP_IMG[mapBi], useImg = !!(mim && mim.complete && mim.naturalWidth);
+        if (useImg) {
+          const sc = Math.max(w / mim.naturalWidth, h / mim.naturalHeight), dw = mim.naturalWidth * sc, dh = mim.naturalHeight * sc;
+          c.drawImage(mim, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          const og = c.createLinearGradient(0, 0, 0, h); og.addColorStop(0, 'rgba(0,0,0,0.5)'); og.addColorStop(0.28, 'rgba(0,0,0,0)'); og.addColorStop(0.7, 'rgba(0,0,0,0.05)'); og.addColorStop(1, 'rgba(0,0,0,0.55)');
+          c.fillStyle = og; c.fillRect(0, 0, w, h);
+        }
         // yıldızlar / ışık tozu
         for (const p of mapParts) {
           p.y -= p.sp * 0.016; p.x += Math.sin(t + p.ph) * 0.18; if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; }
@@ -2838,7 +2847,7 @@
         c.globalAlpha = 1;
         // tepeler (iki katman) ve çam siluetleri
         const rng = mulberry32(bi * 97 + 11);
-        for (let layer = 0; layer < 2; layer++) {
+        for (let layer = 0; layer < (useImg ? 0 : 2); layer++) {
           const baseY = h * (0.62 + layer * 0.14), amp = h * (0.05 - layer * 0.012);
           c.fillStyle = bm.hill[layer]; c.beginPath(); c.moveTo(0, h);
           for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, baseY + Math.sin(x * 0.011 + layer * 2 + bi) * amp + Math.sin(x * 0.027 + bi) * amp * 0.4);
@@ -2853,8 +2862,8 @@
         const pts = []; for (let k = 0; k < 10; k++) pts.push(mapNodePos(k, w, h));
         c.lineCap = 'round'; c.lineJoin = 'round';
         const pathTo = (n) => { c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for (let k = 1; k <= n; k++) { const m = { x: (pts[k - 1].x + pts[k].x) / 2, y: (pts[k - 1].y + pts[k].y) / 2 }; c.quadraticCurveTo(pts[k - 1].x, pts[k - 1].y, m.x, m.y); if (k === n) c.lineTo(pts[k].x, pts[k].y); } };
-        pathTo(9); c.strokeStyle = 'rgba(0,0,0,0.38)'; c.lineWidth = 26; c.stroke();
-        pathTo(9); c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 18; c.stroke();
+        pathTo(9); c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = 28; c.stroke();
+        pathTo(9); c.strokeStyle = 'rgba(255,240,205,0.32)'; c.lineWidth = 19; c.stroke();
         const curK = Math.max(0, Math.min(9, (level - 1) % 10));
         if (curK > 0) { pathTo(curK); c.strokeStyle = 'rgba(255, 217, 120, 0.85)'; c.lineWidth = 8; c.stroke(); }
         pathTo(9); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 2; c.setLineDash([2, 12]); c.stroke(); c.setLineDash([]);
