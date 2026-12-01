@@ -931,6 +931,16 @@
     @supports (-webkit-touch-callout: none) {
       #mobileBlastBtn, .nav-btn, .btn-primary, .btn-secondary { -webkit-tap-highlight-color: transparent; }
     }
+
+    /* Bölüm haritası */
+    #mapScreen { padding: 0; background: #070b14; backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 22; }
+    #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #mapHead { position: absolute; left: 0; right: 0; top: max(env(safe-area-inset-top, 0px), 26px); text-align: center; pointer-events: none; padding: 0 16px; }
+    #mapBiome { font-family: var(--font-title); font-size: 38px; color: #fff4d6; text-shadow: 0 0 22px rgba(245, 158, 11, 0.5), 0 3px 0 rgba(0, 0, 0, 0.6); line-height: 1; }
+    #mapSub { margin-top: 6px; font-weight: 800; font-size: 12px; letter-spacing: 1.6px; color: #ffe9a8; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+    #mapGoBtn { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(env(safe-area-inset-bottom, 0px), 28px); min-width: 220px; flex: none; }
+    #mapGoBtn:hover { transform: translateX(-50%) translateY(-1px); }
+    #mapGoBtn:active { transform: translateX(-50%) translateY(1px); }
   </style>
 </head>
 <body>
@@ -1141,6 +1151,13 @@
       <div class="subtitle" style="margin-bottom:8px;" data-i18n="upgSub">Bu tur için bir yükseltme seçerek ışığını büyüt:</div>
       <div class="upgrade-grid" id="upgradeGrid"></div>
     </div>
+  </div>
+
+  <!-- Bölüm haritası -->
+  <div class="overlay hidden" id="mapScreen">
+    <canvas id="mapCanvas"></canvas>
+    <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div></div>
+    <button class="btn-primary" id="mapGoBtn">Devam</button>
   </div>
 
   <!-- Game Over Screen -->
@@ -1492,6 +1509,20 @@
       if (!save.unlockedChars.includes(selectedCharId)) selectedCharId = 'lumi';
 
       // --- 6 World Themes (1 per character!) ---
+      // --- Bölgeler: her 10 bölümde arka plan ve harita teması değişir ---
+      const BIOMES = [
+        { tr: 'Karanlık Orman', en: 'Dark Forest', sky: ['#070d1f', '#14263c', '#25402f'], hill: ['#1d3b2c', '#12261c'], tint: null, dark: null, glow: '#fde68a', stars: true },
+        { tr: 'Sisli Bataklık', en: 'Misty Marsh', sky: ['#082325', '#16443f', '#3a6a52'], hill: ['#2b5b47', '#183b30'], tint: 'rgba(20, 184, 166, 0.5)', dark: 'rgba(4, 22, 24, 0.82)', glow: '#99f6e4', stars: false },
+        { tr: 'Kor Vadisi', en: 'Ember Valley', sky: ['#240a0a', '#65200f', '#b9551b'], hill: ['#5d1f12', '#391209'], tint: 'rgba(239, 68, 68, 0.5)', dark: 'rgba(30, 6, 4, 0.82)', glow: '#fdba74', stars: false },
+        { tr: 'Buz Mağarası', en: 'Frost Cavern', sky: ['#081a30', '#143f6b', '#4b8dbf'], hill: ['#a9cde6', '#6aa0c8'], tint: 'rgba(56, 189, 248, 0.5)', dark: 'rgba(4, 14, 30, 0.82)', glow: '#bae6fd', stars: true },
+        { tr: 'Mor Rüya', en: 'Violet Dream', sky: ['#170a2e', '#46196a', '#8f33e6'], hill: ['#4a1c92', '#2c0f61'], tint: 'rgba(168, 85, 247, 0.5)', dark: 'rgba(16, 4, 30, 0.84)', glow: '#e9d5ff', stars: true },
+        { tr: 'Altın Çöl', en: 'Golden Dunes', sky: ['#281803', '#85560f', '#e6b248'], hill: ['#b57f28', '#85591a'], tint: 'rgba(245, 158, 11, 0.45)', dark: 'rgba(30, 18, 2, 0.82)', glow: '#fef08a', stars: false },
+        { tr: 'Kemik Mezarlığı', en: 'Bone Graveyard', sky: ['#0d0f13', '#292d36', '#4a4f5c'], hill: ['#3a3e49', '#23262d'], tint: 'rgba(148, 163, 184, 0.45)', dark: 'rgba(8, 9, 12, 0.86)', glow: '#e2e8f0', stars: true },
+        { tr: 'Gece Gökyüzü', en: 'Midnight Sky', sky: ['#04061a', '#0f1538', '#27307a'], hill: ['#1b2256', '#0f1339'], tint: 'rgba(99, 102, 241, 0.5)', dark: 'rgba(4, 6, 24, 0.84)', glow: '#c7d2fe', stars: true }
+      ];
+      let currentBiome = 0;
+      function biomeIndex(lv) { return Math.floor((Math.max(1, lv) - 1) / 10) % BIOMES.length; }
+
       const WORLD_THEMES = {
         lumi: {
           center: '#6e5237', mid: '#534131', outer: '#333b3d', edge: '#1d2733',
@@ -1665,6 +1696,15 @@
             for (let b = -1; b <= 1; b++) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + b * 4, y - 6, x + b * 7, y - (7 + rng() * 6)); c.stroke(); }
           }
         }
+      }
+
+      { // bölge rengi: arka plan bölgeye göre renk değiştirir
+        const _paintForestBase = paintForestEnvironment;
+        paintForestEnvironment = function () {
+          _paintForestBase();
+          const bm = BIOMES[currentBiome % BIOMES.length];
+          if (bm.tint) { fctx.save(); fctx.globalCompositeOperation = 'color'; fctx.fillStyle = bm.tint; fctx.fillRect(0, 0, W, H); fctx.restore(); }
+        };
       }
 
       function resize() {
@@ -2196,7 +2236,7 @@
         const cycle = Math.floor((bossTier - 1) / list.length) + 1;
         const baseName = list[(bossTier - 1) % list.length];
         const bName = (isMega ? '👑 MEGA ' : '') + baseName + (cycle > 1 ? ` Mk.${cycle}` : '');
-        const maxHp = Math.min(40, 4 + Math.floor(bossTier * 0.65) + (isMega ? 5 : 0));
+        const maxHp = Math.min(40, 3 + Math.floor(bossTier * 0.65) + (isMega ? 5 : 0)); // ilk boss 3 patlamada ölür
         shadows.push({
           x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)), type: 'boss', isBoss: true, bossName: bName,
           hp: maxHp, maxHp, pts: (250 + bossTier * 45) * (isMega ? 2 : 1), eyeColor: isMega ? '#fef08a' : '#fda4af', glowColor: isMega ? '#f59e0b' : '#f43f5e',
@@ -2297,6 +2337,107 @@
       }
       function addFloat(x, y, text, color = '#fef08a') { if (LOWFX) y = Math.max(y, 175); floats.push({ x, y, text, color, life: 1.05 }); }
 
+      // ===== Bölüm haritası: bir bölüm bitince yol üzerinde ilerleyiş =====
+      const mapScreen = document.getElementById('mapScreen'), mapCanvas = document.getElementById('mapCanvas'), mapCtx = mapCanvas.getContext('2d');
+      const mapGoBtn = document.getElementById('mapGoBtn'), mapBiomeEl = document.getElementById('mapBiome'), mapSubEl = document.getElementById('mapSub');
+      let mapOpen = false, mapOnGo = null, mapT0 = 0, mapParts = [], mapBi = 0, mapNewBiome = false;
+      function mapNodePos(k, w, h) {
+        const topY = h * 0.24, botY = h * 0.78;
+        return { x: w / 2 + Math.sin(k * 1.15 + 0.5) * w * 0.25, y: botY - (botY - topY) * (k / 9) };
+      }
+      function openMap(onGo) {
+        const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length];
+        mapBi = bi % BIOMES.length;
+        mapNewBiome = level > 1 && (level - 1) % 10 === 0;
+        mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
+        mapSubEl.textContent = (mapNewBiome ? tr('YENİ BÖLGE • ', 'NEW REALM • ') : '') + tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '');
+        mapGoBtn.textContent = level % 5 === 0 ? tr('Boss\'a Git', 'Face the Boss') : tr('Devam', 'Continue');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        mapCanvas.width = Math.round(W * dpr); mapCanvas.height = Math.round(H * dpr);
+        mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mapParts = Array.from({ length: LOWFX ? 18 : 34 }, () => ({ x: Math.random() * W, y: Math.random() * H, ph: Math.random() * 6.28, sp: 6 + Math.random() * 14, r: 1 + Math.random() * 2 }));
+        mapOnGo = onGo; mapT0 = performance.now(); mapOpen = true; state = 'map';
+        mapScreen.classList.remove('hidden');
+        requestAnimationFrame(mapLoop);
+      }
+      function closeMap() {
+        if (!mapOpen) return;
+        mapOpen = false; mapScreen.classList.add('hidden');
+        if (mapBi !== currentBiome) { currentBiome = mapBi; paintForestEnvironment(); }
+        const cb = mapOnGo; mapOnGo = null; if (cb) cb();
+      }
+      mapGoBtn.addEventListener('click', closeMap);
+      function mapLoop(now) { if (!mapOpen) return; drawMap(now / 1000, now); requestAnimationFrame(mapLoop); }
+      function drawMap(t, nowMs) {
+        const c = mapCtx, w = W, h = H, bm = BIOMES[mapBi], bi = Math.floor((level - 1) / 10);
+        // gökyüzü
+        const sg = c.createLinearGradient(0, 0, 0, h); sg.addColorStop(0, bm.sky[0]); sg.addColorStop(0.55, bm.sky[1]); sg.addColorStop(1, bm.sky[2]);
+        c.fillStyle = sg; c.fillRect(0, 0, w, h);
+        // yıldızlar / ışık tozu
+        for (const p of mapParts) {
+          p.y -= p.sp * 0.016; p.x += Math.sin(t + p.ph) * 0.18; if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; }
+          const a = 0.35 + 0.35 * Math.sin(t * 2 + p.ph);
+          c.fillStyle = bm.glow; c.globalAlpha = Math.max(0.05, a) * (bm.stars ? 0.9 : 0.6); c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.2832); c.fill();
+        }
+        c.globalAlpha = 1;
+        // tepeler (iki katman) ve çam siluetleri
+        const rng = mulberry32(bi * 97 + 11);
+        for (let layer = 0; layer < 2; layer++) {
+          const baseY = h * (0.62 + layer * 0.14), amp = h * (0.05 - layer * 0.012);
+          c.fillStyle = bm.hill[layer]; c.beginPath(); c.moveTo(0, h);
+          for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, baseY + Math.sin(x * 0.011 + layer * 2 + bi) * amp + Math.sin(x * 0.027 + bi) * amp * 0.4);
+          c.lineTo(w, h); c.closePath(); c.fill();
+          const trees = LOWFX ? 7 : 11;
+          for (let i = 0; i < trees; i++) {
+            const tx = rng() * w, ty = baseY + Math.sin(tx * 0.011 + layer * 2 + bi) * amp + Math.sin(tx * 0.027 + bi) * amp * 0.4, th = 26 + rng() * 30 - layer * 8;
+            c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.moveTo(tx, ty - th); c.lineTo(tx + th * 0.32, ty); c.lineTo(tx - th * 0.32, ty); c.closePath(); c.fill();
+          }
+        }
+        // yol
+        const pts = []; for (let k = 0; k < 10; k++) pts.push(mapNodePos(k, w, h));
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        const pathTo = (n) => { c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for (let k = 1; k <= n; k++) { const m = { x: (pts[k - 1].x + pts[k].x) / 2, y: (pts[k - 1].y + pts[k].y) / 2 }; c.quadraticCurveTo(pts[k - 1].x, pts[k - 1].y, m.x, m.y); if (k === n) c.lineTo(pts[k].x, pts[k].y); } };
+        pathTo(9); c.strokeStyle = 'rgba(0,0,0,0.38)'; c.lineWidth = 26; c.stroke();
+        pathTo(9); c.strokeStyle = 'rgba(255,255,255,0.16)'; c.lineWidth = 18; c.stroke();
+        const curK = Math.max(0, Math.min(9, (level - 1) % 10));
+        if (curK > 0) { pathTo(curK); c.strokeStyle = 'rgba(255, 217, 120, 0.85)'; c.lineWidth = 8; c.stroke(); }
+        pathTo(9); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 2; c.setLineDash([2, 12]); c.stroke(); c.setLineDash([]);
+        // karakter hareketi
+        const el = (nowMs - mapT0) / 1000, prog = Math.max(0, Math.min(1, (el - 0.25) / 0.9)), ease = 1 - Math.pow(1 - prog, 3);
+        const fromK = curK > 0 ? curK - 1 : 0, from = pts[fromK], to = pts[curK];
+        const cx = from.x + (to.x - from.x) * ease, cy = from.y + (to.y - from.y) * ease;
+        // düğümler
+        for (let k = 0; k < 10; k++) {
+          const lv = bi * 10 + 1 + k, p = pts[k], boss = lv % 5 === 0, done = lv < level, cur = lv === level;
+          let r = boss ? 27 : 22;
+          if (cur) { const pop = Math.max(0, Math.min(1, (el - 1.0) / 0.35)); r = (boss ? 31 : 27) * (0.4 + 0.6 * pop) + Math.sin(t * 5) * 1.6; }
+          // ışıma
+          if (cur || done) { const gg = c.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, r * 2.1); gg.addColorStop(0, cur ? 'rgba(255, 233, 168, 0.55)' : 'rgba(255, 217, 120, 0.22)'); gg.addColorStop(1, 'rgba(255, 217, 120, 0)'); c.fillStyle = gg; c.beginPath(); c.arc(p.x, p.y, r * 2.1, 0, 6.2832); c.fill(); }
+          c.fillStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); c.ellipse(p.x, p.y + r * 0.85, r, r * 0.38, 0, 0, 6.2832); c.fill();
+          const ng = c.createLinearGradient(0, p.y - r, 0, p.y + r);
+          if (done) { ng.addColorStop(0, '#ffe9a8'); ng.addColorStop(1, '#d4850a'); }
+          else if (cur) { ng.addColorStop(0, '#ffffff'); ng.addColorStop(1, '#f59e0b'); }
+          else { ng.addColorStop(0, '#39425e'); ng.addColorStop(1, '#1d2338'); }
+          c.fillStyle = ng; c.beginPath(); c.arc(p.x, p.y, r, 0, 6.2832); c.fill();
+          c.lineWidth = 3; c.strokeStyle = boss ? (done || cur ? '#fb7185' : '#7f1d2c') : (done || cur ? '#fff4d6' : '#5a6488'); c.stroke();
+          c.font = `${Math.round(r * 0.95)}px 'Pirata One', Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillStyle = done || cur ? '#2a1403' : '#8d97ba'; c.fillText(String(lv), p.x, p.y + 1);
+          if (boss) { // taç
+            c.save(); c.translate(p.x, p.y - r - 10); c.fillStyle = done || cur ? '#fb7185' : '#7f1d2c'; c.strokeStyle = '#2a0a10'; c.lineWidth = 1.5;
+            c.beginPath(); c.moveTo(-10, 6); c.lineTo(-12, -6); c.lineTo(-5, 0); c.lineTo(0, -9); c.lineTo(5, 0); c.lineTo(12, -6); c.lineTo(10, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
+          }
+          if (done) { // küçük yıldız
+            c.fillStyle = '#fde047'; c.beginPath();
+            for (let s = 0; s < 10; s++) { const a = -Math.PI / 2 + s * Math.PI / 5, rr = s % 2 ? 3.2 : 7; c.lineTo(p.x + Math.cos(a) * rr, p.y + r + 11 + Math.sin(a) * rr); }
+            c.closePath(); c.fill();
+          }
+        }
+        // karakter
+        const ch = getChar(), bob = Math.sin(t * 5) * 2.5, moving = prog < 1;
+        c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(cx, cy + 4, 14, 5, 0, 0, 6.2832); c.fill();
+        drawCharacterSprite(c, ch.id, cx, cy - 36 + bob - (moving ? Math.abs(Math.sin(el * 14)) * 6 : 0), 1.15, t, 0.3, 0, moving ? el * 14 : 0);
+      }
+
       function openUpgradePicker(earnedOz = 0) {
         state = 'upgrade';
         upgHeader.textContent = isEn()
@@ -2312,9 +2453,11 @@
           btn.addEventListener('click', () => {
             u.apply();
             upgradeScreen.classList.add('hidden');
-            state = 'playing';
-            triggerLightPulse(true);
-            if (level % 5 === 0 && !shadows.some(s => s.isBoss)) spawnBoss();
+            openMap(() => {
+              state = 'playing'; invulnTimer = Math.max(invulnTimer, 1.5);
+              triggerLightPulse(true);
+              if (level % 5 === 0 && !shadows.some(s => s.isBoss)) spawnBoss();
+            });
           });
           upgradeGrid.appendChild(btn);
         });
@@ -2426,6 +2569,7 @@
         maxLives = ch.maxLives + (save.shopLevels.maxHp || 0);
         lives = maxLives; invulnTimer = 3; // oyun başında 3 sn dokunulmazlık
         const initLv = (typeof startLv === 'number' && startLv >= 1) ? Math.floor(startLv) : 1;
+        { const nb = biomeIndex(initLv); if (nb !== currentBiome) { currentBiome = nb; paintForestEnvironment(); } }
         score = 0; runEssence = 0; level = initLv; xp = 0; xpNeeded = calcXpNeeded(level); powerLevel = Math.min(25, Math.floor((level - 1) * 0.5));
         fliesCollected = 0; shadowsKilled = 0; elapsed = 0; combo = 0; comboTimer = 0;
         shake = 0; flashAlpha = 0; bannerTimer = 0; slowTimer = 0; magnetTimer = 0;
@@ -2785,7 +2929,7 @@
           if (state === 'playing') pauseGame();
           else if (state === 'paused') resumeGame();
           else if (state === 'shop') { try { closeShopBtn.click(); } catch {} }
-          else if (state === 'over' || state === 'upgrade') { /* yut */ }
+          else if (state === 'over' || state === 'upgrade' || state === 'map') { /* yut */ }
           else if (menuDrawer.classList.contains('open')) { try { closeDrawerBtn.click(); } catch {} }
           else if (AppPlug.exitApp) AppPlug.exitApp();
         });
@@ -4127,7 +4271,7 @@
         // Darkness Mask (respects Settings -> Karanlık Yoğunluğu)
         dctx.globalCompositeOperation = 'source-over';
         const dkMode = save.settings.darkness || 'normal';
-        let overlayColor = curTheme.darkOverlay;
+        let overlayColor = BIOMES[currentBiome % BIOMES.length].dark || curTheme.darkOverlay;
         if (dkMode === 'light') overlayColor = overlayColor.replace(/0\.\d+\)/, '0.62)');
         else if (dkMode === 'deep') overlayColor = overlayColor.replace(/0\.\d+\)/, '0.94)');
         dctx.fillStyle = overlayColor;
