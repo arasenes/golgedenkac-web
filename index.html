@@ -1847,7 +1847,7 @@
 
       // Gemini ile üretilmiş bölge zeminleri (yüklenemezse koddan çizilen kullanılır)
       const REALM_IMG = [];
-      for (let k = 1; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.jpg'; REALM_IMG[k] = im; }
+      for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.jpg'; REALM_IMG[k] = im; }
       function drawRealmImage(c, im, W, H) {
         c.save(); c.translate(W / 2, H / 2);
         const land = W > H; if (land) c.rotate(Math.PI / 2);
@@ -1860,6 +1860,13 @@
         paintForestEnvironment = function () {
           const bi0 = currentBiome % BIOMES.length;
           if (bi0 > 0) { forestCanvas.width = W; forestCanvas.height = H; const rim = REALM_IMG[bi0]; if (rim && rim.complete && rim.naturalWidth) drawRealmImage(fctx, rim, W, H); else paintRealm(fctx, bi0, W, H); return; }
+          const fim = REALM_IMG[0];
+          if (fim && fim.complete && fim.naturalWidth) {
+            forestCanvas.width = W; forestCanvas.height = H; drawRealmImage(fctx, fim, W, H);
+            const th0 = WORLD_THEMES[selectedCharId || 'lumi'] || WORLD_THEMES.lumi; // karaktere göre hafif renk dokunuşu
+            fctx.save(); fctx.globalCompositeOperation = 'soft-light'; fctx.globalAlpha = 0.45; fctx.fillStyle = th0.center; fctx.fillRect(0, 0, W, H); fctx.restore();
+            return;
+          }
           _paintForestBase();
           const bm = BIOMES[bi0];
           if (bm.tint) { fctx.save(); fctx.globalCompositeOperation = 'color'; fctx.fillStyle = bm.tint; fctx.fillRect(0, 0, W, H); fctx.restore(); }
