@@ -4301,9 +4301,9 @@
           const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), wp = Math.abs(walkPhase || 0);
           const fi = moving ? Math.floor(wp / (3.6 / N)) % N : (CHR_IDLE[charId] || 0);
           const bob = moving ? Math.sin(t * 8) * 2 * scale : Math.sin(t * 3) * 0.8 * scale;
-          if (fl > 0.02) { // hareket edince havalanır ve ışık saçar
+          { // karakter rengi hâle: duruyorken hafif (koyu karakterler karanlıkta okunsun), hareket edince havalanır ve güçlü ışık saçar
             c.save(); c.globalCompositeOperation = 'lighter';
-            const g = c.createRadialGradient(x, y - 4 * scale, 2, x, y - 4 * scale, 34 * scale); const gcol = CHR_GLOW[charId] || '200,255,200'; g.addColorStop(0, `rgba(${gcol},${0.5 * fl})`); g.addColorStop(1, `rgba(${gcol},0)`);
+            const g = c.createRadialGradient(x, y - 4 * scale, 2, x, y - 4 * scale, (30 + 6 * fl) * scale); const gcol = CHR_GLOW[charId] || '200,255,200'; g.addColorStop(0, `rgba(${gcol},${0.26 + 0.3 * fl})`); g.addColorStop(1, `rgba(${gcol},0)`);
             c.fillStyle = g; c.beginPath(); c.arc(x, y - 4 * scale, 34 * scale, 0, 6.2832); c.fill(); c.restore();
           }
           c.save(); c.translate(x, y + 17 * scale + bob - fl * 9 * scale);
@@ -4448,6 +4448,7 @@
         pctx.clearRect(0, 0, 144, 144);
         pctx.save();
         pctx.setTransform(2.7, 0, 0, 2.7, 0, 0);
+        { const gc = CHR_GLOW[ch.id]; if (gc) { const pg = pctx.createRadialGradient(26.5, 28, 2, 26.5, 28, 26); pg.addColorStop(0, `rgba(${gc},0.42)`); pg.addColorStop(1, `rgba(${gc},0)`); pctx.fillStyle = pg; pctx.fillRect(0, 0, 54, 54); } }
         drawCharacterSprite(pctx, ch.id, 26.5, 28, 1.0, 0.8, 0.25, 0, 0);
         pctx.restore();
         heroName.textContent = ch.name;
