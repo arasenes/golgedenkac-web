@@ -3005,6 +3005,7 @@
       const VFX_COR = new Image(); VFX_COR.src = 'img/vfx_coral.webp';
       const VFX_STAR = new Image(); VFX_STAR.src = 'img/vfx_star.webp';
       const VFX_SAK = new Image(); VFX_SAK.src = 'img/vfx_sakura.webp';
+      const VFX_FRO = new Image(); VFX_FRO.src = 'img/vfx_frost.webp';
       const VFX_V4 = new Image(); VFX_V4.src = 'img/vfx_volt4.webp';
       const VFX_V6 = new Image(); VFX_V6.src = 'img/vfx_volt6.webp';
       function triggerLightPulse(free = false) {
@@ -5167,7 +5168,7 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sw of shockwaves) {
           const p = Math.min(1, (sw.age || 0) / (sw.duration || 0.62));
-          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral' && sw.style !== 'star' && sw.style !== 'sakura' && sw.style !== 'dragon'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
+          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral' && sw.style !== 'star' && sw.style !== 'sakura' && sw.style !== 'dragon' && sw.style !== 'owl'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
           ctx.save(); ctx.translate(sw.x, sw.y); ctx.globalAlpha = sw.alpha;
           if (sw.style === 'fox') {
             const coreG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.1);
@@ -5206,6 +5207,14 @@
             const iceG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.08);
             iceG.addColorStop(0, `rgba(240, 249, 255, ${0.72 * (1 - p)})`); iceG.addColorStop(0.5, `rgba(56, 189, 248, ${0.32 * sw.alpha})`); iceG.addColorStop(1, 'rgba(14, 165, 233, 0)');
             ctx.fillStyle = iceG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.08, 0, Math.PI * 2); ctx.fill();
+            // CodeManu Pixel Effects (nebula, kamu malı): 64 karelik buz kristali patlaması, keskin piksel olarak çizilir
+            if (VFX_FRO.complete && VFX_FRO.naturalWidth) {
+              const fi = Math.min(63, Math.floor(p * 64)), S = Math.max(220, sw.r * 2.4);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
+              ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
+              ctx.drawImage(VFX_FRO, (fi % 8) * 100, Math.floor(fi / 8) * 100, 100, 100, -S / 2, -S / 2, S, S);
+              ctx.restore();
+            }
             ctx.save(); ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16 * FXB; ctx.rotate(sw.rot + p * 0.9);
             ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 2.8;
             for (let i = 0; i < 6; i++) {
