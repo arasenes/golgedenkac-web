@@ -1026,7 +1026,7 @@
 
   <!-- Boss HP Bar -->
   <div id="bossBarWrap">
-    <div id="bossName">GÖLGE ALFA KURDU</div>
+    <div id="bossName">GÖLGE ŞEYTANI</div>
     <div class="boss-frame"><div id="bossHpFill"></div></div>
   </div>
 
@@ -2325,14 +2325,14 @@
 
       // Bölgeye göre Boss'lar (5. bölüm: ara boss, 10. bölüm: bölge boss'u)
       const BOSS_BY_BIOME = [
-        { tr: ['GÖLGE ALFA KURDU', 'GECE ORMANI HÜKÜMDARI'], en: ['SHADOW ALPHA WOLF', 'LORD OF THE NIGHT FOREST'], glow: '#f43f5e', eye: '#fda4af', hTr: 'Atılıyor! Hareket halinde kal.', hEn: 'It lunges! Keep moving.' },
-        { tr: ['ÇAMUR DEVİ', 'BATAKLIK ANASI'], en: ['MUD GIANT', 'MOTHER OF THE MARSH'], glow: '#84cc16', eye: '#d9f99d', hTr: 'Yeşil zehir birikintilerine basma!', hEn: 'Do not step in the green poison!' },
-        { tr: ['KOR EJDERİ', 'VADİ ALEV LORDU'], en: ['EMBER DRAKE', 'FLAME LORD OF THE VALLEY'], glow: '#f97316', eye: '#fde047', hTr: 'Ateş toplarından kaç!', hEn: 'Dodge the fireballs!' },
-        { tr: ['BUZ ÖRÜMCEĞİ', 'DONMUŞ KRAL'], en: ['FROST SPIDER', 'THE FROZEN KING'], glow: '#38bdf8', eye: '#e0f2fe', hTr: 'Buz halkasının boşluğundan geç!', hEn: 'Slip through the gaps in the ice ring!' },
-        { tr: ['RÜYA BÜYÜCÜSÜ', 'KABUS KRALİÇESİ'], en: ['DREAM SORCERER', 'QUEEN OF NIGHTMARES'], glow: '#a855f7', eye: '#f5d0fe', hTr: 'Yanına ışınlanıp ateş eder!', hEn: 'It blinks next to you and fires!' },
-        { tr: ['KUM AKREBİ', 'ÇÖL FİRAVUNU'], en: ['SAND SCORPION', 'PHARAOH OF THE DUNES'], glow: '#eab308', eye: '#fef9c3', hTr: 'Scarab sürüsü çağırıyor!', hEn: 'It summons scarab swarms!' },
-        { tr: ['KEMİK ŞÖVALYE', 'ÖLÜLER LORDU'], en: ['BONE KNIGHT', 'LORD OF THE DEAD'], glow: '#cbd5e1', eye: '#f1f5f9', hTr: 'İskelet yavruları çağırıyor!', hEn: 'It calls bone minions!' },
-        { tr: ['YILDIZ AVCISI', 'GECE GÖKYÜZÜ TANRISI'], en: ['STAR HUNTER', 'GOD OF THE NIGHT SKY'], glow: '#818cf8', eye: '#e0e7ff', hTr: 'Yıldız yağmuruna dikkat!', hEn: 'Beware the star rain!' }
+        { tr: ['GÖLGE ŞEYTANI', 'GECE ORMANI HÜKÜMDARI'], en: ['SHADOW DEMON', 'LORD OF THE NIGHT FOREST'], glow: '#f43f5e', eye: '#fda4af', hTr: 'Atılıyor! Hareket halinde kal.', hEn: 'It lunges! Keep moving.' },
+        { tr: ['ÇAMUR ŞEYTANI', 'BATAKLIK LORDU'], en: ['MUD DEMON', 'LORD OF THE MARSH'], glow: '#84cc16', eye: '#d9f99d', hTr: 'Yeşil zehir birikintilerine basma!', hEn: 'Do not step in the green poison!' },
+        { tr: ['KOR ŞEYTANI', 'VADİ ALEV LORDU'], en: ['EMBER DEMON', 'FLAME LORD OF THE VALLEY'], glow: '#f97316', eye: '#fde047', hTr: 'Ateş toplarından kaç!', hEn: 'Dodge the fireballs!' },
+        { tr: ['BUZ ŞEYTANI', 'DONMUŞ KRAL'], en: ['FROST DEMON', 'THE FROZEN KING'], glow: '#38bdf8', eye: '#e0f2fe', hTr: 'Buz halkasının boşluğundan geç!', hEn: 'Slip through the gaps in the ice ring!' },
+        { tr: ['RÜYA ŞEYTANI', 'KABUS KRALI'], en: ['DREAM DEMON', 'KING OF NIGHTMARES'], glow: '#a855f7', eye: '#f5d0fe', hTr: 'Yanına ışınlanıp ateş eder!', hEn: 'It blinks next to you and fires!' },
+        { tr: ['ÇÖL ŞEYTANI', 'ÇÖL FİRAVUNU'], en: ['SAND DEMON', 'PHARAOH OF THE DUNES'], glow: '#eab308', eye: '#fef9c3', hTr: 'Scarab sürüsü çağırıyor!', hEn: 'It summons scarab swarms!' },
+        { tr: ['KEMİK ŞEYTANI', 'ÖLÜLER LORDU'], en: ['BONE DEMON', 'LORD OF THE DEAD'], glow: '#cbd5e1', eye: '#f1f5f9', hTr: 'İskelet yavruları çağırıyor!', hEn: 'It calls bone minions!' },
+        { tr: ['YILDIZ ŞEYTANI', 'GECE GÖKYÜZÜ LORDU'], en: ['STAR DEMON', 'LORD OF THE NIGHT SKY'], glow: '#818cf8', eye: '#e0e7ff', hTr: 'Yıldız yağmuruna dikkat!', hEn: 'Beware the star rain!' }
       ];
 
       function addHazard(x, y, r, life, kind, arm) { if (hazards.length > 80) hazards.shift(); hazards.push({ x, y, r, life, kind, arm: arm || 0 }); }
