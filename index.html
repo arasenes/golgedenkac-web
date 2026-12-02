@@ -2340,6 +2340,7 @@
       function noteHit() { levelHits++; updateLevelBadge(); }
       function hurtPlayer(sx, sy) {
         if (invulnTimer > 0) return false;
+        charHitAt = performance.now();
         if (player.shield) {
           player.shield = false; invulnTimer = 1.4; shake = 10; playChime(6, true);
           addBurst(player.x, player.y, '#fef08a', 22, 190, 'star'); addFloat(player.x, player.y - 24, 'KALKAN KORUDU!', '#fef08a'); renderLives();
@@ -3002,7 +3003,7 @@
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (!free && (player.charges <= 0 || player.light < 10)) return;
-        ensureAudio();
+        ensureAudio(); charBlastAt = performance.now();
         const ch = getChar();
         const radius = free ? getPulseRadius() + 55 : getPulseRadius();
         if (!free) {
@@ -4196,7 +4197,23 @@
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
       const CHR_A = {};
       ['owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp'; CHR_A[id] = im; });
+      // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
+      let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
       function drawCharacterSprite(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
+        if (!charFxOn) return drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase);
+        const now = performance.now(), ba = (now - charBlastAt) / 1000, ha = (now - charHitAt) / 1000;
+        let sx = 1, sy = 1, ox = 0, flash = false;
+        if (ba < 0.42) { // 0-0.1 sn içe çök, sonra dışa fırla, yaylanarak otur
+          if (ba < 0.1) { const k = ba / 0.1; sx = 1 + 0.18 * k; sy = 1 - 0.22 * k; }
+          else { const k = (ba - 0.1) / 0.32, e = Math.exp(-k * 3) * Math.cos(k * 9); sx = 1 - 0.3 * e; sy = 1 + 0.3 * e; }
+        } else if (Math.abs(walkPhase || 0) < 0.001) { sy = 1 + Math.sin(t * 3) * 0.025; sx = 1 - Math.sin(t * 3) * 0.015; }
+        if (ha < 0.55) { ox = Math.sin(ha * 70) * 3 * (1 - ha / 0.55) * scale; flash = Math.floor(ha / 0.07) % 2 === 0; }
+        c.save(); c.translate(x + ox, y + 16 * scale); c.scale(sx, sy); c.translate(0, -16 * scale);
+        if (flash && c.filter !== undefined) c.filter = 'brightness(1.5) sepia(1) saturate(8) hue-rotate(-45deg)';
+        drawCharacterSprite0(c, charId, 0, 0, scale, t, lookX, lookY, walkPhase);
+        c.restore();
+      }
+      function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
         const ci = CHR_A[charId];
         if (ci && ci.complete && ci.naturalWidth) {
           const fw = ci.naturalWidth / 4, fh = ci.naturalHeight, dh = 52 * scale, dw = dh * fw / fh;
@@ -4649,7 +4666,7 @@
         }
         const orbs = Math.min(6, Math.floor(powerLevel / 3));
         for (let i = 0; i < orbs; i++) { const oa = t * 2.4 + (i / orbs) * Math.PI * 2; ctx.fillStyle = ch.pulseColor; ctx.beginPath(); ctx.arc(px + Math.cos(oa) * (22 + scale * 4), py + Math.sin(oa) * (16 + scale * 3), 2.4, 0, Math.PI * 2); ctx.fill(); }
-        drawCharacterSprite(ctx, ch.id, px, py, scale, t, player.lookX, player.lookY, player.walkPhase);
+        charFxOn = true; drawCharacterSprite(ctx, ch.id, px, py, scale, t, player.lookX, player.lookY, player.walkPhase); charFxOn = false;
       }
 
       // Ateş böceği renkleri: bölgenin zemininden ayrışsın diye her bölgede farklı [normal, süper]
