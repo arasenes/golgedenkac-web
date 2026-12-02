@@ -3005,6 +3005,8 @@
       const VFX_COR = new Image(); VFX_COR.src = 'img/vfx_coral.webp';
       const VFX_STAR = new Image(); VFX_STAR.src = 'img/vfx_star.webp';
       const VFX_SAK = new Image(); VFX_SAK.src = 'img/vfx_sakura.webp';
+      const VFX_V4 = new Image(); VFX_V4.src = 'img/vfx_volt4.webp';
+      const VFX_V6 = new Image(); VFX_V6.src = 'img/vfx_volt6.webp';
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (!free && (player.charges <= 0 || player.light < 10)) return;
@@ -5165,7 +5167,7 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sw of shockwaves) {
           const p = Math.min(1, (sw.age || 0) / (sw.duration || 0.62));
-          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral' && sw.style !== 'star' && sw.style !== 'sakura'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
+          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral' && sw.style !== 'star' && sw.style !== 'sakura' && sw.style !== 'dragon'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
           ctx.save(); ctx.translate(sw.x, sw.y); ctx.globalAlpha = sw.alpha;
           if (sw.style === 'fox') {
             const coreG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.1);
@@ -5318,6 +5320,25 @@
             ctx.shadowColor = '#facc15'; ctx.shadowBlur = 18 * FXB;
             ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3.5;
             ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.stroke();
+            // Frostwindz Lightning Animations (VFX4/VFX6): halkanın çevresine art arda şimşek çakar, ortada sarı kıvılcım halkası döner
+            if (VFX_V4.complete && VFX_V4.naturalWidth) {
+              const sc = Math.max(0.9, sw.maxR / 210), H = 150 * sc, W2 = H / 2;
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
+              for (let i = 0; i < 9; i++) {
+                const ring = i < 6 ? 0.8 : 0.4, ang = sw.rot + (i < 6 ? i / 6 : (i - 6) / 3 + 0.17) * Math.PI * 2, st = 0.04 + (i % 3) * 0.1 + (i >= 6 ? 0.16 : 0), q = (p - st) / 0.42;
+                if (q < 0 || q >= 1) continue;
+                const fi = Math.min(4, Math.floor(q * 5)), px = Math.cos(ang) * sw.r * ring, py = Math.sin(ang) * sw.r * ring;
+                ctx.globalAlpha = Math.min(1, (1 - q) * 3);
+                ctx.drawImage(VFX_V4, fi * 128, 0, 128, 256, px - W2, py - H * 0.94, W2 * 2, H);
+              }
+              ctx.restore();
+            }
+            if (VFX_V6.complete && VFX_V6.naturalWidth) {
+              const fi = Math.min(7, Math.floor(p * 8)), S = Math.max(150, sw.r * 1.4);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 2.4);
+              ctx.drawImage(VFX_V6, (fi % 5) * 128, Math.floor(fi / 5) * 128, 128, 128, -S / 2, -S / 2, S, S);
+              ctx.restore();
+            }
             for (let b = 0; b < 10; b++) {
               const ba = sw.rot + (b / 10) * Math.PI * 2;
               ctx.beginPath(); ctx.moveTo(0, 0);
