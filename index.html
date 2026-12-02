@@ -4195,8 +4195,8 @@
         c.drawImage(SPR_A, 0, 0, px, px, x0, y0, units, units);
       }
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
-      const CHR_A = {};
-      ['owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp'; CHR_A[id] = im; });
+      const CHR_A = {}, CHR_N = { shroom: 8 }, CHR_IDLE = { shroom: 2 };
+      ['shroom'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp'; CHR_A[id] = im; });
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
       let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
       function drawCharacterSprite(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
@@ -4286,11 +4286,22 @@
         }
         const ci = CHR_A[charId];
         if (ci && ci.complete && ci.naturalWidth) {
-          const fw = ci.naturalWidth / 4, fh = ci.naturalHeight, dh = 52 * scale, dw = dh * fw / fh;
-          const wp = Math.abs(walkPhase || 0), fi = wp > 0.001 ? Math.floor(wp / 0.9) % 4 : 0;
-          const bob = wp > 0.001 ? 0 : Math.sin(t * 3) * 0.8 * scale;
-          c.save(); c.translate(x, y + 17 * scale + bob);
+          const N = CHR_N[charId] || 4, fw = ci.naturalWidth / N, fh = ci.naturalHeight, dh = 52 * scale, dw = dh * fw / fh;
+          const rs = rigWalk['s_' + charId] || (rigWalk['s_' + charId] = { wp: walkPhase || 0, at: 0, fly: 0, last: performance.now() }), nowMs = performance.now();
+          if (Math.abs((walkPhase || 0) - rs.wp) > 0.001) { rs.wp = walkPhase; rs.at = nowMs; }
+          const moving = nowMs - rs.at < 140, dtS = Math.min(0.1, (nowMs - rs.last) / 1000); rs.last = nowMs;
+          rs.fly = Math.max(0, Math.min(1, rs.fly + (moving ? 1 : -1) * dtS * 5));
+          const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), wp = Math.abs(walkPhase || 0);
+          const fi = moving ? Math.floor(wp / (3.6 / N)) % N : (CHR_IDLE[charId] || 0);
+          const bob = moving ? Math.sin(t * 8) * 2 * scale : Math.sin(t * 3) * 0.8 * scale;
+          if (fl > 0.02) { // hareket edince havalanır ve ışık saçar
+            c.save(); c.globalCompositeOperation = 'lighter';
+            const g = c.createRadialGradient(x, y - 4 * scale, 2, x, y - 4 * scale, 34 * scale); g.addColorStop(0, `rgba(200,255,200,${0.5 * fl})`); g.addColorStop(1, 'rgba(120,255,160,0)');
+            c.fillStyle = g; c.beginPath(); c.arc(x, y - 4 * scale, 34 * scale, 0, 6.2832); c.fill(); c.restore();
+          }
+          c.save(); c.translate(x, y + 17 * scale + bob - fl * 9 * scale);
           if (lookX < -0.15) c.scale(-1, 1);
+          c.rotate(fl * 0.1);
           c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
           c.restore();
           return;
