@@ -3001,6 +3001,7 @@
       }
 
       const SPIRIT_GLOW = { owl: '190,150,255', shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '255,190,110' };
+      const VFX_PHX = new Image(); VFX_PHX.src = 'img/vfx_phoenix.webp';
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (!free && (player.charges <= 0 || player.light < 10)) return;
@@ -5409,10 +5410,17 @@
             phG.addColorStop(0.4, `rgba(253, 224, 71, ${0.46 * sw.alpha})`);
             phG.addColorStop(0.75, `rgba(239, 68, 68, ${0.32 * sw.alpha})`);
             phG.addColorStop(1, 'rgba(220, 38, 38, 0)');
-            ctx.fillStyle = phG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.18, 0, Math.PI * 2); ctx.fill();
+            ctx.save(); ctx.globalAlpha *= 0.55; ctx.fillStyle = phG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.18, 0, Math.PI * 2); ctx.fill(); ctx.restore();
             ctx.shadowColor = '#f97316'; ctx.shadowBlur = 24 * FXB;
             ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(253, 224, 71, ${sw.alpha})`; ctx.lineWidth = 5.5; ctx.stroke();
 
+            // PIPOYA Mysterious Object (mapeffect023): 20 karelik dikenli enerji küresi, patlamanın ortasında oynar
+            if (VFX_PHX.complete && VFX_PHX.naturalWidth) {
+              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = Math.max(220, sw.r * 2.6);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 3.5);
+              for (let k = 0; k < 2; k++) ctx.drawImage(VFX_PHX, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
+              ctx.restore();
+            }
             // Spinning flame ring
             ctx.save();
             ctx.rotate(sw.rot + p * 1.8);
