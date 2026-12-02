@@ -3025,7 +3025,7 @@
         if (ch.id === 'fox') { addBurst(player.x, player.y, '#fef08a', 18, 250, 'flame'); addBurst(player.x, player.y, '#fb923c', 26, 310, 'flame'); }
         else if (ch.id === 'owl') { addBurst(player.x, player.y, '#e0f2fe', 22, 300, 'shard'); addBurst(player.x, player.y, '#38bdf8', 24, 240, 'shard'); }
         else if (ch.id === 'shroom') { addBurst(player.x, player.y, '#6ee7b7', 22, 220, 'bubble'); addBurst(player.x, player.y, '#fef08a', 18, 175, 'bubble'); }
-        else if (ch.id === 'star') { addBurst(player.x, player.y, '#f0abfc', 24, 290, 'star'); addBurst(player.x, player.y, '#fef08a', 20, 230, 'star'); }
+        else if (ch.id === 'star') { addBurst(player.x, player.y, '#f0abfc', 24, 290, 'dot'); addBurst(player.x, player.y, '#e9d5ff', 20, 230, 'dot'); }
         else if (ch.id === 'dragon') { addBurst(player.x, player.y, '#facc15', 24, 320, 'shard'); addBurst(player.x, player.y, '#38bdf8', 22, 260, 'star'); }
         else if (ch.id === 'sakura') { addBurst(player.x, player.y, '#f9a8d4', 28, 260, 'bubble'); addBurst(player.x, player.y, '#fce7f3', 20, 210, 'star'); }
         else if (ch.id === 'pumpkin') { addBurst(player.x, player.y, '#fb923c', 24, 280, 'flame'); addBurst(player.x, player.y, '#c084fc', 22, 230, 'bubble'); }
@@ -5296,10 +5296,7 @@
               ctx.drawImage(VFX_STAR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
             }
-            ctx.save(); ctx.rotate(sw.rot + p * 1.5); ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 22 * FXB;
-            ctx.beginPath();
-            for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI * 2, rad = i % 2 === 0 ? sw.r * 1.15 : sw.r * 0.58; if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
-            ctx.closePath(); ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+            ctx.save(); ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 22 * FXB; ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
 
             // Centerpiece: Dual Tilted Saturn Rings + Giant Pulsing 8-Point Supernova + Orbiting Comets
             const sAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
