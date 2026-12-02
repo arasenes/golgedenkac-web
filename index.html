@@ -3003,6 +3003,7 @@
       const SPIRIT_GLOW = { owl: '190,150,255', shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '255,190,110' };
       const VFX_PHX = new Image(); VFX_PHX.src = 'img/vfx_phoenix.webp';
       const VFX_COR = new Image(); VFX_COR.src = 'img/vfx_coral.webp';
+      const VFX_STAR = new Image(); VFX_STAR.src = 'img/vfx_star.webp';
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (!free && (player.charges <= 0 || player.light < 10)) return;
@@ -5163,7 +5164,7 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sw of shockwaves) {
           const p = Math.min(1, (sw.age || 0) / (sw.duration || 0.62));
-          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
+          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral' && sw.style !== 'star'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
           ctx.save(); ctx.translate(sw.x, sw.y); ctx.globalAlpha = sw.alpha;
           if (sw.style === 'fox') {
             const coreG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.1);
@@ -5276,6 +5277,13 @@
             const stG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.15);
             stG.addColorStop(0, `rgba(255, 255, 255, ${0.85 * (1 - p)})`); stG.addColorStop(0.5, `rgba(232, 121, 249, ${0.4 * sw.alpha})`); stG.addColorStop(1, 'rgba(168, 85, 247, 0)');
             ctx.fillStyle = stG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.15, 0, Math.PI * 2); ctx.fill();
+            // PIPOYA Hex Shield (mora çevrildi): 20 karelik altıgen küre belirir, ışık tarar, tel kafese dönüp söner
+            if (VFX_STAR.complete && VFX_STAR.naturalWidth) {
+              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_STAR.naturalWidth / 5, fh = VFX_STAR.naturalHeight / 4, S = Math.max(150, sw.r * 2.05);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * 0.82;
+              ctx.drawImage(VFX_STAR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
+              ctx.restore();
+            }
             ctx.save(); ctx.rotate(sw.rot + p * 1.5); ctx.shadowColor = '#e879f9'; ctx.shadowBlur = 22 * FXB;
             ctx.beginPath();
             for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI * 2, rad = i % 2 === 0 ? sw.r * 1.15 : sw.r * 0.58; if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
