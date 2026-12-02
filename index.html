@@ -4947,7 +4947,7 @@
 
       function drawShadowEyes(s, targetCtx = ctx) {
         if (s.alpha !== undefined && s.alpha < 1) { targetCtx.save(); targetCtx.globalAlpha = Math.max(0.05, s.alpha); drawShadowEyes(Object.assign({}, s, { alpha: 1 }), targetCtx); targetCtx.restore(); return; }
-        { const spi = spriteFor(s); if (spi) { drawShadowGlow(s, spi, targetCtx); return; } }
+        { const spi = spriteFor(s); if (spi) { if (s.isBoss) drawShadowGlow(s, spi, targetCtx); return; } } // karanlıkta sıradan canavarlar görünmez, ışığa girince belirir
         const c = targetCtx, eyeColor = s.eyeColor || '#d8b4fe';
         c.save(); c.translate(s.x, s.y); c.scale(s.facing, 1);
         c.fillStyle = eyeColor; c.shadowColor = s.glowColor || '#a855f7'; c.shadowBlur = s.isBoss ? 18 : 12;
