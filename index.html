@@ -698,6 +698,9 @@
       top: auto; bottom: max(env(safe-area-inset-bottom, 0px), 56px); right: 16px; left: auto; width: 72px; height: 72px; font-size: 26px;
     }
     body.hand-left #mobileBlastBtn, body.hand-left.touch-ui #mobileBlastBtn { right: auto; left: 16px; }
+    #blastLock { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(14,20,34,0.92); border: 1.5px solid #fbbf24; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    #mobileBlastBtn.free { border-style: dashed; }
+    #mobileBlastBtn.dragging { transform: scale(1.12); }
     body.touch-ui #bossBarWrap { top: calc(max(env(safe-area-inset-top, 0px), 30px) + 172px); }
 
     /* Telefon performansı: tuvalin üstündeki bulanıklaştırma (backdrop-filter) her karede pahalı, kapat */
@@ -1012,7 +1015,7 @@
   <!-- Pulse hint & Mobile Blast Button -->
   <div id="pulseWrap"><span id="pulseDot"></span><span id="pulseText">Space / Tıkla: Gölgeleri Yok Et (Hazır)</span></div>
   <div id="touchPad"><div id="touchKnob"></div></div>
-  <button type="button" id="mobileBlastBtn" title="Işık Patlaması (Space)">💥<span id="mobileBlastSub">HAZIR</span></button>
+  <button type="button" id="mobileBlastBtn" title="Işık Patlaması (Space)">💥<span id="mobileBlastSub">HAZIR</span><span id="blastLock">🔒</span></button>
 
   <!-- Start Screen (Classic Game Menu over Live Animated Forest!) -->
   <div class="overlay" id="startScreen">
@@ -3268,11 +3271,40 @@
       });
       window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+      // Patlama tuşu: kilitliyken sabit ve anında patlar; 🔓 açıkken sürüklenip istenen yere bırakılır, kilitle.
+      const blastLockEl = document.getElementById('blastLock');
+      function applyBlastPos() {
+        const bp = save.settings.blastPos, st = mobileBlastBtn.style;
+        if (bp) { const w = mobileBlastBtn.offsetWidth || 72; st.left = Math.max(0, Math.min(innerWidth - w, bp.x * innerWidth)) + 'px'; st.top = Math.max(0, Math.min(innerHeight - w, bp.y * innerHeight)) + 'px'; st.right = 'auto'; st.bottom = 'auto'; }
+        else { st.left = st.top = st.right = st.bottom = ''; }
+        const free = !!save.settings.blastFree;
+        mobileBlastBtn.classList.toggle('free', free); blastLockEl.textContent = free ? '🔓' : '🔒';
+      }
+      applyBlastPos(); window.addEventListener('resize', applyBlastPos);
+      blastLockEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); save.settings.blastFree = !save.settings.blastFree; persistSave(); applyBlastPos(); });
+      let blastDrag = null;
       mobileBlastBtn.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         e.preventDefault();
-        if (state === 'playing') triggerLightPulse(false);
+        if (!save.settings.blastFree) { if (state === 'playing') triggerLightPulse(false); return; }
+        const r = mobileBlastBtn.getBoundingClientRect();
+        blastDrag = { id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false };
+        try { mobileBlastBtn.setPointerCapture(e.pointerId); } catch (_) {}
       });
+      mobileBlastBtn.addEventListener('pointermove', (e) => {
+        if (!blastDrag || e.pointerId !== blastDrag.id) return;
+        if (!blastDrag.moved && Math.hypot(e.clientX - blastDrag.sx, e.clientY - blastDrag.sy) < 8) return;
+        blastDrag.moved = true; mobileBlastBtn.classList.add('dragging');
+        const w = mobileBlastBtn.offsetWidth;
+        const x = Math.max(0, Math.min(innerWidth - w, e.clientX - blastDrag.ox)), y = Math.max(0, Math.min(innerHeight - w, e.clientY - blastDrag.oy));
+        save.settings.blastPos = { x: x / innerWidth, y: y / innerHeight }; applyBlastPos();
+      });
+      const blastDragEnd = (e) => {
+        if (!blastDrag || e.pointerId !== blastDrag.id) return;
+        const d = blastDrag; blastDrag = null; mobileBlastBtn.classList.remove('dragging');
+        if (d.moved) persistSave(); else if (e.type === 'pointerup' && state === 'playing') triggerLightPulse(false);
+      };
+      mobileBlastBtn.addEventListener('pointerup', blastDragEnd); mobileBlastBtn.addEventListener('pointercancel', blastDragEnd);
 
 
       // ===== Duraklatma =====
