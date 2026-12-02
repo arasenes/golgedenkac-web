@@ -3024,7 +3024,7 @@
         else if (ch.id === 'sakura') { addBurst(player.x, player.y, '#f9a8d4', 28, 260, 'bubble'); addBurst(player.x, player.y, '#fce7f3', 20, 210, 'star'); }
         else if (ch.id === 'pumpkin') { addBurst(player.x, player.y, '#fb923c', 24, 280, 'flame'); addBurst(player.x, player.y, '#c084fc', 22, 230, 'bubble'); }
         else if (ch.id === 'coral') { addBurst(player.x, player.y, '#5eead4', 28, 250, 'bubble'); addBurst(player.x, player.y, '#e0f2fe', 20, 210, 'bubble'); }
-        else if (ch.id === 'phoenix') { addBurst(player.x, player.y, '#fef08a', 26, 330, 'star'); addBurst(player.x, player.y, '#fb923c', 26, 290, 'flame'); addBurst(player.x, player.y, '#ef4444', 18, 240, 'flame'); }
+        else if (ch.id === 'phoenix') { addBurst(player.x, player.y, '#e9d5ff', 26, 330, 'star'); addBurst(player.x, player.y, '#c084fc', 26, 290, 'star'); addBurst(player.x, player.y, '#a855f7', 18, 240, 'star'); }
         else { addBurst(player.x, player.y, '#fffbeb', 18, 280, 'star'); addBurst(player.x, player.y, '#fde047', 26, 230, 'star'); }
 
         let killedNow = 0;
@@ -5408,18 +5408,18 @@
             // 1) Blazing Solar Ring & Flame Corona
             const phG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.18);
             phG.addColorStop(0, `rgba(255, 255, 255, ${0.88 * (1 - p)})`);
-            phG.addColorStop(0.4, `rgba(253, 224, 71, ${0.46 * sw.alpha})`);
-            phG.addColorStop(0.75, `rgba(239, 68, 68, ${0.32 * sw.alpha})`);
-            phG.addColorStop(1, 'rgba(220, 38, 38, 0)');
-            ctx.save(); ctx.globalAlpha *= 0.55; ctx.fillStyle = phG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.18, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-            ctx.shadowColor = '#f97316'; ctx.shadowBlur = 24 * FXB;
-            ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(253, 224, 71, ${sw.alpha})`; ctx.lineWidth = 5.5; ctx.stroke();
+            phG.addColorStop(0.4, `rgba(192, 132, 252, ${0.5 * sw.alpha})`);
+            phG.addColorStop(0.75, `rgba(124, 58, 237, ${0.36 * sw.alpha})`);
+            phG.addColorStop(1, 'rgba(91, 33, 182, 0)');
+            ctx.save(); ctx.globalAlpha *= 0.8; ctx.fillStyle = phG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.18, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 24 * FXB;
+            ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = `rgba(216, 180, 254, ${sw.alpha})`; ctx.lineWidth = 5.5; ctx.stroke();
 
             // PIPOYA Mysterious Object (mapeffect023): 20 karelik dikenli enerji küresi, patlamanın ortasında oynar
             if (VFX_PHX.complete && VFX_PHX.naturalWidth) {
-              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = Math.max(220, sw.r * 2.6);
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 3.5);
-              for (let k = 0; k < 2; k++) ctx.drawImage(VFX_PHX, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
+              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = Math.max(300, sw.r * 3.4);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 2.6);
+              for (let k = 0; k < 4; k++) ctx.drawImage(VFX_PHX, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
             }
             // Spinning flame ring
@@ -5430,7 +5430,7 @@
               const a = (i / 24) * Math.PI * 2, rad = i % 2 === 0 ? sw.r * 1.12 : sw.r * 0.78;
               if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
             }
-            ctx.closePath(); ctx.strokeStyle = `rgba(251, 146, 60, ${sw.alpha * 0.85})`; ctx.lineWidth = 3; ctx.stroke();
+            ctx.closePath(); ctx.strokeStyle = `rgba(216, 180, 254, ${sw.alpha * 0.95})`; ctx.shadowColor = '#c084fc'; ctx.lineWidth = 3.5; ctx.stroke();
             ctx.restore();
 
             // 2) GIANT RISING PHOENIX FIREBIRD (Anka Kuşu!)
@@ -5514,7 +5514,7 @@
               const fr = sw.r * (0.45 + p * 0.48);
               const fx = Math.cos(fa) * fr, fy = Math.sin(fa) * fr + riseY * 0.35;
               ctx.save(); ctx.translate(fx, fy); ctx.rotate(fa + Math.PI * 0.5);
-              ctx.fillStyle = k % 2 === 0 ? '#fde047' : '#fb923c';
+              ctx.fillStyle = k % 2 === 0 ? '#e9d5ff' : '#c084fc';
               ctx.beginPath(); ctx.ellipse(0, 0, 10 * sw.alpha, 3.5 * sw.alpha, 0, 0, Math.PI * 2); ctx.fill();
               ctx.restore();
             }
