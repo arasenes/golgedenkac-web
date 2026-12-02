@@ -494,6 +494,11 @@
     body.touch-ui #bossBarWrap { top: calc(max(env(safe-area-inset-top, 0px), 30px) + 100px); }
     /* Telefon HUD düzeni: sol blok (seviye / ışık / güç / canlar), sağ blok (öz + skor, sonra 4 simge) */
     body.touch-ui .game-label { display: none; }
+    body.touch-ui .level-pill, body.touch-ui .light-bar-frame, body.touch-ui #pauseBtn, body.touch-ui #soundBtn, body.touch-ui #hudShopBtn { display: none !important; }
+    body.touch-ui .hud-right { grid-template-columns: repeat(3, 34px) !important; }
+    body.touch-ui .hud-right .essence-pill { grid-column: 1 / 3 !important; grid-row: 1; }
+    body.touch-ui .hud-right .score-wrap { grid-column: 1 / 3 !important; grid-row: 2; justify-self: end; }
+    body.touch-ui .hud-right #hudMenuBtn { grid-column: 3; grid-row: 1 / 3; align-self: center; }
     body.touch-ui .label-row { flex-wrap: nowrap; }
     body.touch-ui .level-pill { white-space: nowrap; font-size: 11px; padding: 2px 8px; }
     body.touch-ui .bar-block { width: 150px; gap: 5px; }
