@@ -3059,7 +3059,7 @@
             }
             if (s.type === 'skeleton') { spawnShadow('bonelet', s.x - 14, s.y); spawnShadow('bonelet', s.x + 14, s.y); addFloat(s.x, s.y - 26, tr('ÇATLADI!', 'SPLIT!'), '#e2e8f0'); }
             shadows.splice(i, 1);
-            if (wasBoss && xp >= xpNeeded) checkLevelUp();
+            if (wasBoss) { xp = Math.max(xp, xpNeeded); checkLevelUp(); } // boss ölünce bölüm tamamlanır
           }
         }
         if (killedNow > 0) {
