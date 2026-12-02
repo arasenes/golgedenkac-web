@@ -695,9 +695,9 @@
 
     /* Patlama butonu: üst ekranda (HUD'un altında, sağda) */
     #mobileBlastBtn, body.touch-ui #mobileBlastBtn {
-      bottom: auto; right: 14px; width: 58px; height: 58px; font-size: 22px;
-      top: calc(max(env(safe-area-inset-top, 0px), 30px) + 104px);
+      top: auto; bottom: max(env(safe-area-inset-bottom, 0px), 56px); right: 16px; left: auto; width: 72px; height: 72px; font-size: 26px;
     }
+    body.hand-left #mobileBlastBtn, body.hand-left.touch-ui #mobileBlastBtn { right: auto; left: 16px; }
     body.touch-ui #bossBarWrap { top: calc(max(env(safe-area-inset-top, 0px), 30px) + 172px); }
 
     /* Telefon performansı: tuvalin üstündeki bulanıklaştırma (backdrop-filter) her karede pahalı, kapat */
@@ -4432,6 +4432,7 @@
       const setHandBtn = document.getElementById('setHandBtn');
       function syncHandUI() {
         const left = save.settings.hand === 'left';
+        document.body.classList.toggle('hand-left', left);
         setHandBtn.textContent = left ? tr('Sol', 'Left') : tr('Sağ', 'Right');
         document.getElementById('handLbl').innerHTML = emojiHtml(tr('✋ Kullandığın El', '✋ Your Hand'));
         document.getElementById('handSub').textContent = tr('Karakter parmağının hangi yanında dursun', 'Which side of your finger the hero floats on');
