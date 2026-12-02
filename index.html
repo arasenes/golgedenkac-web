@@ -4193,7 +4193,21 @@
         c.restore();
         c.drawImage(SPR_A, 0, 0, px, px, x0, y0, units, units);
       }
+      // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
+      const CHR_A = {};
+      ['owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp'; CHR_A[id] = im; });
       function drawCharacterSprite(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
+        const ci = CHR_A[charId];
+        if (ci && ci.complete && ci.naturalWidth) {
+          const fw = ci.naturalWidth / 4, fh = ci.naturalHeight, dh = 52 * scale, dw = dh * fw / fh;
+          const wp = Math.abs(walkPhase || 0), fi = wp > 0.001 ? Math.floor(wp / 0.9) % 4 : 0;
+          const bob = wp > 0.001 ? 0 : Math.sin(t * 3) * 0.8 * scale;
+          c.save(); c.translate(x, y + 17 * scale + bob);
+          if (lookX < -0.15) c.scale(-1, 1);
+          c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
+          c.restore();
+          return;
+        }
         const units = 64 * scale;
         paintSprite(c, x, y, units, LOWFX ? 2 : 3, (a, cx, cy) => drawCharacterRaw(a, charId, cx, cy, scale, t, lookX, lookY, walkPhase), {
           light: 'rgba(255,255,255,0.34)', dark: 'rgba(30,20,60,0.30)', outline: '#10131f', outlineAlpha: 0.95, w: 1.5 * Math.max(0.8, scale)
