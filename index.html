@@ -3000,6 +3000,7 @@
         return Math.max(4, Math.round(10 * ch.pulseCdMult) - shopRed - runRed);
       }
 
+      const SPIRIT_GLOW = { owl: '190,150,255', shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255' };
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (!free && (player.charges <= 0 || player.light < 10)) return;
@@ -3083,7 +3084,7 @@
         shake = 0; flashAlpha = 0; bannerTimer = 0; slowTimer = 0; magnetTimer = 0;
         runMods = { radiusMult: 1, cdBonus: 0, speedMult: 1, drainMult: 1, magnetBonus: 0 };
 
-        player.x = W / 2; player.y = H / 2; player.vx = 0; player.vy = 0;
+        player.x = W / 2; player.y = H / 2; player.vx = 0; player.vy = 0; player.tx = undefined; player.ty = undefined;
         player.light = 100;
         player.maxCharges = (save.shopLevels.doubleBlast || 0) > 0 ? 2 : 1;
         player.charges = 0;
@@ -3223,12 +3224,10 @@
           if (padVec.lx !== undefined && state === 'playing') {
             const mx = (t.clientX - padVec.lx) * PAD_GAIN, my = (t.clientY - padVec.ly) * PAD_GAIN;
             if (mx || my) {
-              const ml = Math.hypot(mx, my);
-              player.x = Math.max(24, Math.min(W - 24, player.x + mx));
-              player.y = Math.max(24, Math.min(playMaxY(), player.y + my));
-              player.vx = 0; player.vy = 0;
-              if (ml > 0.5) { player.lookX = mx / ml; player.lookY = my / ml; player.walkPhase += 0.6; }
-              if (ml > 120) player.trail.length = 0;
+              // Hedef konumu kaydır; karakter oraya gerçek hızla süzülür (animasyon/iz hıza bakar)
+              const bx = player.tx !== undefined ? player.tx : player.x, by = player.ty !== undefined ? player.ty : player.y;
+              player.tx = Math.max(24, Math.min(W - 24, bx + mx));
+              player.ty = Math.max(24, Math.min(playMaxY(), by + my));
             }
           }
           padVec.lx = t.clientX; padVec.ly = t.clientY;
@@ -3256,6 +3255,11 @@
         x += side * 70 * nearTop;
         y = Math.max(24, y);
         return { x, y };
+      }
+      // Hedefe üstel süzülme: konumu bu karede tx,ty'ye yaklaştıracak gerçek hızı verir
+      function glideTo(tx, ty, rate, dt) {
+        const k = 1 - Math.exp(-rate * dt), inv = dt > 0 ? 1 / dt : 0;
+        player.vx = (tx - player.x) * k * inv; player.vy = (ty - player.y) * k * inv;
       }
       let touchHeld = false;
       window.addEventListener('touchend', (e) => { touchHeld = e.touches.length > 0; }, { passive: true });
@@ -3874,23 +3878,25 @@
           const len = Math.hypot(kx, ky), speed = (285 + speedBonus) * totalSpeedMult;
           player.vx += ((kx / len) * speed - player.vx) * Math.min(1, dt * 12);
           player.vy += ((ky / len) * speed - player.vy) * Math.min(1, dt * 12);
-          pointer.active = false;
+          pointer.active = false; player.tx = undefined;
         } else if (padVec.active && save.settings.ctrl !== 'joy') {
-          player.vx = 0; player.vy = 0; // touchpad: konumu parmak kaydırması belirler
+          glideTo(player.tx !== undefined ? player.tx : player.x, player.ty !== undefined ? player.ty : player.y, 26, dt); // touchpad: hedefi parmak kaydırması belirler
         } else if (padVec.active && save.settings.ctrl === 'joy') {
           const pm = Math.min(1, Math.hypot(padVec.x, padVec.y) * 1.4), sp = (330 + speedBonus) * totalSpeedMult * PAD_SPEED * pm;
           const ux = pm > 0 ? padVec.x / Math.hypot(padVec.x, padVec.y) : 0, uy = pm > 0 ? padVec.y / Math.hypot(padVec.x, padVec.y) : 0;
           player.vx += (ux * sp - player.vx) * Math.min(1, dt * 12);
           player.vy += (uy * sp - player.vy) * Math.min(1, dt * 12);
         } else if (touchHeld) {
-          // Dokunmatik: karakter parmağın üstüne anında ışınlanır (yumuşatma yok)
-          const jx = pointer.x - player.x, jy = pointer.y - player.y, jd = Math.hypot(jx, jy);
-          if (jd > 1) { player.lookX = jx / jd; player.lookY = jy / jd; if (jd > 70) player.trail.length = 0; }
-          player.x = pointer.x; player.y = Math.min(pointer.y, playMaxY()); player.vx = 0; player.vy = 0;
+          // Dokunmatik: karakter parmağı çok hızlı ama gerçek hızla takip eder (ışınlanma yok)
+          glideTo(pointer.x, Math.min(pointer.y, playMaxY()), 30, dt); player.tx = undefined;
         } else if (pointer.active && !(LOWFX && usePad())) {
           const dx = pointer.x - player.x, dy = pointer.y - player.y, dist = Math.hypot(dx, dy);
           if (dist > 4) { const maxSp = Math.min((330 + speedBonus) * totalSpeedMult, dist * 5.2); player.vx += ((dx / dist) * maxSp - player.vx) * Math.min(1, dt * 11); player.vy += ((dy / dist) * maxSp - player.vy) * Math.min(1, dt * 11); }
           else { player.vx *= Math.pow(0.05, dt); player.vy *= Math.pow(0.05, dt); }
+        } else if (player.tx !== undefined) {
+          // parmak kalktı: kalan mesafeyi yumuşakça bitir
+          glideTo(player.tx, player.ty, 18, dt);
+          if (Math.hypot(player.tx - player.x, player.ty - player.y) < 2) player.tx = undefined;
         } else { player.vx *= Math.pow(0.08, dt); player.vy *= Math.pow(0.08, dt); }
 
         player.x = Math.max(24, Math.min(W - 24, player.x + player.vx * dt));
@@ -5137,6 +5143,7 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sw of shockwaves) {
           const p = Math.min(1, (sw.age || 0) / (sw.duration || 0.62));
+          const spirit = !!SPIRIT_GLOW[sw.style], figK = spirit ? 0 : 1; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
           ctx.save(); ctx.translate(sw.x, sw.y); ctx.globalAlpha = sw.alpha;
           if (sw.style === 'fox') {
             const coreG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.1);
@@ -5187,7 +5194,7 @@
             ctx.restore();
 
             // BUZUL: Swooping Crystal Frost Owl!
-            const oScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.88) * Math.max(0.85, sw.maxR / 210);
+            const oScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.88) * Math.max(0.85, sw.maxR / 210) * figK;
             const oAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.75);
             const oFlap = Math.sin(p * Math.PI * 3.0) * 0.28;
             ctx.save(); ctx.translate(0, -p * 64); ctx.scale(oScale, oScale); ctx.globalAlpha = oAlpha;
@@ -5221,7 +5228,7 @@
 
             // YOSUN: Giant Bioluminescent Fairy Mushroom Sprouting Upward!
             const mPop = Math.sin(Math.min(1, p * 1.6) * Math.PI * 0.5);
-            const mScale = (0.45 + mPop * 0.95) * Math.max(0.85, sw.maxR / 210);
+            const mScale = (0.45 + mPop * 0.95) * Math.max(0.85, sw.maxR / 210) * figK;
             const mAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
             ctx.save(); ctx.translate(0, 26 - mPop * 46); ctx.scale(mScale, mScale); ctx.globalAlpha = mAlpha;
             ctx.shadowColor = '#34d399'; ctx.shadowBlur = 24 * FXB;
@@ -5256,7 +5263,7 @@
 
             // Centerpiece: Dual Tilted Saturn Rings + Giant Pulsing 8-Point Supernova + Orbiting Comets
             const sAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
-            const sScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.85) * Math.max(0.85, sw.maxR / 210);
+            const sScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.85) * Math.max(0.85, sw.maxR / 210) * figK;
             ctx.save(); ctx.scale(sScale, sScale); ctx.globalAlpha = sAlpha;
             ctx.shadowColor = '#c084fc'; ctx.shadowBlur = 24 * FXB;
             for (const [ang, col] of [[0.42 + p * 1.2, '#f0abfc'], [-0.42 - p * 1.2, '#7dd3fc']]) {
@@ -5292,7 +5299,7 @@
               ctx.strokeStyle = b % 2 === 0 ? '#facc15' : '#7dd3fc'; ctx.lineWidth = 2.8; ctx.stroke();
             }
             // Roaring Electric Dragon Silhouette Rising!
-            const dScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.9) * Math.max(0.85, sw.maxR / 210);
+            const dScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.9) * Math.max(0.85, sw.maxR / 210) * figK;
             const dAlpha = Math.min(1, p * 6) * Math.pow(1 - p, 0.72);
             ctx.save(); ctx.translate(0, -p * 62); ctx.scale(dScale, dScale); ctx.globalAlpha = dAlpha;
             ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 26 * FXB;
@@ -5327,7 +5334,7 @@
             ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.restore();
 
             // KİRAZ: Giant Blooming 5-Petal Luminous Sakura Flower!
-            const kScale = (0.35 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 1.05) * Math.max(0.85, sw.maxR / 210);
+            const kScale = (0.35 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 1.05) * Math.max(0.85, sw.maxR / 210) * figK;
             const kAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
             ctx.save(); ctx.scale(kScale, kScale); ctx.rotate(p * 1.1); ctx.globalAlpha = kAlpha;
             ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 22 * FXB;
@@ -5353,7 +5360,7 @@
             ctx.beginPath(); ctx.arc(0, 0, sw.r * 0.78, 0, Math.PI * 2); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; ctx.stroke();
 
             // FENERCİ: Giant Looming Laughing Jack-o'-Lantern Phantom + Ghost Wisps!
-            const pScale = (0.45 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 0.95) * Math.max(0.85, sw.maxR / 210);
+            const pScale = (0.45 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 0.95) * Math.max(0.85, sw.maxR / 210) * figK;
             const pAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
             ctx.save(); ctx.translate(0, -p * 50); ctx.scale(pScale, pScale); ctx.globalAlpha = pAlpha;
             ctx.shadowColor = '#f97316'; ctx.shadowBlur = 24 * FXB;
@@ -5378,7 +5385,7 @@
             ctx.restore();
 
             // MERCAN: Rising Glowing Ocean Trident & Crashing Wave Crest!
-            const cScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.88) * Math.max(0.85, sw.maxR / 210);
+            const cScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.88) * Math.max(0.85, sw.maxR / 210) * figK;
             const cAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
             ctx.save(); ctx.translate(0, 20 - p * 84); ctx.scale(cScale, cScale); ctx.globalAlpha = cAlpha;
             ctx.shadowColor = '#2dd4bf'; ctx.shadowBlur = 24 * FXB;
@@ -5534,6 +5541,18 @@
             ctx.beginPath(); ctx.ellipse(0, -34, 24, 7.5, 0, 0, Math.PI * 2); ctx.stroke();
             ctx.fillStyle = '#ffffff';
             ctx.beginPath(); ctx.arc(0, -2, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+          if (spirit) {
+            // Karakterin ışıktan ruhu: büyüyerek yükselir, nefes alır, solar
+            const pop = Math.sin(Math.min(1, p * 1.6) * Math.PI * 0.5), sa = Math.min(1, p * 6) * Math.pow(1 - p, 0.7);
+            const sc = (1.0 + pop * 1.9) * Math.max(0.85, sw.maxR / 210), wob = 1 + Math.sin(p * 20) * 0.05 * (1 - p), rgb = SPIRIT_GLOW[sw.style];
+            ctx.save(); ctx.translate(0, -p * 72); ctx.globalAlpha = sa;
+            const ag = ctx.createRadialGradient(0, 0, 4, 0, 0, 74 * sc);
+            ag.addColorStop(0, `rgba(${rgb},0.38)`); ag.addColorStop(1, `rgba(${rgb},0)`);
+            ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, 0, 74 * sc, 0, Math.PI * 2); ctx.fill();
+            ctx.scale(wob, 1 / wob); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, sa * 1.25);
+            drawCharacterSprite(ctx, sw.style, 0, 0, sc, performance.now() / 1000, 0, -1, player.walkPhase);
             ctx.restore();
           }
           ctx.restore();
