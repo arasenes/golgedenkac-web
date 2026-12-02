@@ -3774,7 +3774,7 @@
         player.light = 88 + Math.sin(demoTime * 1.5) * 10;
         const spd = Math.hypot(player.vx, player.vy);
         if (spd > 10) { player.lookX = player.vx / spd; player.lookY = player.vy / spd; player.walkPhase += dt * Math.min(12, spd * 0.05); }
-        player.trail.push({ x: player.x, y: player.y + 4, life: 0.32 });
+        player.trail.push({ x: player.x, y: player.y + 4, life: 0.55 });
         for (let i = player.trail.length - 1; i >= 0; i--) { player.trail[i].life -= dt; if (player.trail[i].life <= 0) player.trail.splice(i, 1); }
 
         // Fireflies flutter & get collected in demo!
@@ -3897,7 +3897,7 @@
         player.y = Math.max(24, Math.min(playMaxY(), player.y + player.vy * dt));
         const speedNow = Math.hypot(player.vx, player.vy);
         if (speedNow > 12) { player.lookX = player.vx / speedNow; player.lookY = player.vy / speedNow; player.walkPhase += dt * Math.min(16, speedNow * 0.06); }
-        player.trail.push({ x: player.x, y: player.y + 4, life: 0.32 });
+        player.trail.push({ x: player.x, y: player.y + 4, life: 0.55 });
         for (let i = player.trail.length - 1; i >= 0; i--) { player.trail[i].life -= dt; if (player.trail[i].life <= 0) player.trail.splice(i, 1); }
 
         // Lanterns (light up on touch -> warm safe beacon!)
@@ -4688,9 +4688,22 @@
         const ch = getChar(), bob = Math.sin(t * 5.2) * 2.2, px = player.x, py = player.y + bob, scale = 1.2 + Math.min(0.26, powerLevel * 0.012);
         const trailId = save.selectedTrail || 'classic';
 
+        // Belirgin ışık izi: arkadan incelen, parlayan şerit (additive)
+        if (player.trail.length > 2) {
+          const T = player.trail, n = T.length; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+          for (let pass = 0; pass < 2; pass++) {
+            for (let i = 1; i < n; i++) {
+              const a = Math.max(0, Math.min(1, T[i].life / 0.55)), w = (pass ? 9 : 34) * scale * a + 1;
+              ctx.strokeStyle = pass ? `rgba(255, 255, 255, ${a * 0.8})` : `rgba(${ch.trailRgba}, ${a * 0.4})`; ctx.lineWidth = w;
+              ctx.beginPath(); ctx.moveTo(T[i - 1].x, T[i - 1].y); ctx.lineTo(T[i].x, T[i].y); ctx.stroke();
+            }
+          }
+          for (let i = 0; i < n; i += 3) { const a = T[i].life / 0.55; ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.9})`; ctx.beginPath(); ctx.arc(T[i].x + Math.sin(i * 7 + t * 9) * 6 * (1 - a), T[i].y + Math.cos(i * 5 + t * 8) * 6 * (1 - a), 1.6 + 2.2 * a, 0, 6.2832); ctx.fill(); }
+          ctx.restore();
+        }
         // Cosmetic Movement Trails!
         player.trail.forEach((tr, idx) => {
-          const a = tr.life / 0.32;
+          const a = Math.min(1, tr.life / 0.32);
           if (trailId === 'rainbow') {
             ctx.fillStyle = `hsla(${(idx * 24 + t * 220) % 360}, 90%, 72%, ${a * 0.45})`;
             ctx.beginPath(); ctx.arc(tr.x, tr.y, 11 * scale * a, 0, Math.PI * 2); ctx.fill();
