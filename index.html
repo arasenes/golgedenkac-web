@@ -5281,7 +5281,7 @@
             // PIPOYA Hex Shield (mora çevrildi): 20 karelik altıgen küre belirir, ışık tarar, tel kafese dönüp söner
             if (VFX_STAR.complete && VFX_STAR.naturalWidth) {
               const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_STAR.naturalWidth / 5, fh = VFX_STAR.naturalHeight / 4, S = Math.max(150, sw.r * 2.05);
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * 0.82;
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               ctx.drawImage(VFX_STAR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
             }
@@ -5357,7 +5357,7 @@
             // PIPOYA Mysterious Object (nazoobj03a, pembeye çevrildi): 30 karelik çiçek gibi açılan enerji patlaması
             if (VFX_SAK.complete && VFX_SAK.naturalWidth) {
               const fi = Math.min(29, Math.floor(p * 30)), fw = VFX_SAK.naturalWidth / 5, fh = VFX_SAK.naturalHeight / 6, S = Math.max(260, sw.r * 3.0);
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.6);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               for (let k = 0; k < 1; k++) ctx.drawImage(VFX_SAK, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
             }
@@ -5459,9 +5459,9 @@
 
             // PIPOYA Mysterious Object (mapeffect023): 20 karelik dikenli enerji küresi, patlamanın ortasında oynar
             if (VFX_PHX.complete && VFX_PHX.naturalWidth) {
-              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = Math.max(340, sw.r * 3.9);
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.2);
-              for (let k = 0; k < 5; k++) ctx.drawImage(VFX_PHX, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
+              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = Math.max(180, sw.r * 2.3);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
+              for (let k = 0; k < 1; k++) ctx.drawImage(VFX_PHX, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
             }
             // Spinning flame ring
