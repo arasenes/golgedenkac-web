@@ -4220,11 +4220,12 @@
           parts: { head: 'head', body: 'body', arm: 'arm', leg: 'leg', tail: 'tail', wing: 'wing' },
           // sıra: arkadan öne
           layers: [
-            { p: 'wing', ax: -40, ay: -55, px: 0.9, py: 0.9, s: 0.8, tint: 0 },
+            { p: 'wing', ax: 40, ay: -70, px: 0.9, py: 0.9, s: 0.7, tint: 1, fx: 1 },
+      { p: 'wing', ax: -40, ay: -55, px: 0.9, py: 0.9, s: 0.8, tint: 0 },
             { p: 'tail', ax: -85, ay: 75, px: 0.93, py: 0.5, s: 0.8, tint: 0 },
             { p: 'leg', ax: -38, ay: 108, px: 0.5, py: 0.08, s: 0.55, tint: 1, leg: 1 },
-            { p: 'arm', ax: -72, ay: -18, px: 0.5, py: 0.1, s: 0.6, tint: 1, arm: 1 },
             { p: 'body', ax: 0, ay: 0, px: 0.5, py: 0.5, s: 1, tint: 0 },
+            { p: 'arm', ax: -86, ay: -18, px: 0.5, py: 0.1, s: 0.6, tint: 0, arm: 1 },
             { p: 'leg', ax: 28, ay: 108, px: 0.5, py: 0.08, s: 0.55, tint: 0, leg: 0 },
             { p: 'head', ax: 8, ay: -108, px: 0.5, py: 0.86, s: 0.86, tint: 0 },
             { p: 'arm', ax: 82, ay: -18, px: 0.5, py: 0.1, s: 0.6, tint: 0, arm: 0 }
@@ -4238,27 +4239,40 @@
       function rigReady(id) { const r = RIG[id]; return r && Object.values(r.parts).every(n => { const im = RIG_IMG[id + '_' + n]; return im && im.complete && im.naturalWidth; }); }
       // pose: { walk: faz, speed: 0..1, blast: 0..1(sıkışma), hit: 0..1 }
       function drawRig(c, id, x, y, scale, t, lookX, walk, moving) {
-        const r = RIG[id], k = r.k * scale, sw = Math.sin(walk), cw = Math.cos(walk);
-        const bob = moving ? Math.abs(sw) * -7 : Math.sin(t * 2.4) * 2.2;
-        const breathe = moving ? 1 : 1 + Math.sin(t * 2.4) * 0.018;
-        c.save(); c.translate(x, y); if (lookX < -0.15) c.scale(-1, 1); c.scale(k, k); c.translate(0, -r.foot + bob);
-        r.layers.forEach(L => {
-          const im = RIG_IMG[id + '_' + L.p], w = im.naturalWidth * L.s, h = im.naturalHeight * L.s;
-          let ang = 0, ox = 0, oy = 0, sx = 1, sy = 1;
-          if (L.p === 'leg') { const ph = L.leg ? Math.PI : 0, s2 = Math.sin(walk + ph); ang = moving ? s2 * 0.55 : 0; oy = moving ? Math.max(0, -Math.cos(walk + ph)) * -9 : 0; }
-          else if (L.p === 'arm') { const ph = L.arm ? 0 : Math.PI; ang = moving ? Math.sin(walk + ph) * 0.5 : Math.sin(t * 2.4 + L.arm) * 0.05; }
-          else if (L.p === 'head') { ang = moving ? sw * 0.05 : Math.sin(t * 2.4 - 0.6) * 0.035; oy = moving ? 0 : Math.sin(t * 2.4 - 0.6) * 1.5; }
-          else if (L.p === 'tail') { ang = Math.sin(t * (moving ? 6 : 2.2)) * (moving ? 0.22 : 0.12) - 0.05; }
-          else if (L.p === 'wing') { ang = Math.sin(t * (moving ? 9 : 3.2)) * (moving ? 0.2 : 0.1); }
-          else if (L.p === 'body') { sx = 1 - (breathe - 1) * 0.6; sy = breathe; }
-          c.save(); c.translate(L.ax + ox, L.ay + oy); c.rotate(ang); c.scale(sx, sy);
-          if (L.tint) c.filter = 'brightness(0.78) saturate(0.9)';
-          c.drawImage(im, -w * L.px, -h * L.py, w, h);
-          c.restore();
-        });
-        c.restore();
-      }
-      
+  const r = RIG[id], k = r.k * scale, sw = Math.sin(walk), now = performance.now();
+  // uçuş geçişi: hareket edince 0→1 (yumuşak), durunca 1→0
+  const dt = Math.min(0.1, (now - (r.lastAt || now)) / 1000); r.lastAt = now;
+  r.fly = Math.max(0, Math.min(1, (r.fly || 0) + (moving ? 1 : -1) * dt * 5));
+  const f = r.fly, ease = f * f * (3 - 2 * f), L2 = (a, b) => a + (b - a) * ease;
+  const bobWalk = moving ? Math.abs(sw) * -7 : Math.sin(t * 2.4) * 2.2;
+  const bobFly = -22 + Math.sin(t * 8) * 5;
+  const bob = L2(bobWalk, bobFly), breathe = moving ? 1 : 1 + Math.sin(t * 2.4) * 0.018;
+  c.save(); c.translate(x, y); if (lookX < -0.15) c.scale(-1, 1); c.scale(k, k); c.translate(0, -r.foot + bob);
+  if (ease > 0.02) { // ışık gibi parlama
+    c.save(); c.globalCompositeOperation = 'lighter';
+    const g = c.createRadialGradient(0, 40, 10, 0, 40, 330); g.addColorStop(0, 'rgba(210,190,255,' + (0.5 * ease) + ')'); g.addColorStop(0.5, 'rgba(150,170,255,' + (0.18 * ease) + ')'); g.addColorStop(1, 'rgba(120,150,255,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 40, 330, 0, 6.2832); c.fill();
+    c.fillStyle = 'rgba(190,200,255,' + (0.22 * ease) + ')'; // geriye ışık izi
+    for (let i = 1; i <= 4; i++) { c.beginPath(); c.ellipse(-70 - i * 62, 60 + Math.sin(t * 8 - i) * 14, 60 - i * 9, 26 - i * 4, 0, 0, 6.2832); c.fill(); }
+    c.restore();
+  }
+  c.rotate(ease * 0.16 + Math.sin(t * 8) * 0.02 * ease); // uçarken öne eğilir
+  r.layers.forEach(L => {
+    const im = RIG_IMG[id + '_' + L.p], w = im.naturalWidth * L.s, h = im.naturalHeight * L.s;
+    let ang = 0, oy = 0, sx = 1, sy = 1;
+    if (L.p === 'leg') { const ph = L.leg ? Math.PI : 0, aw = moving ? Math.sin(walk + ph) * 0.55 : 0, af = 0.55 + Math.sin(t * 8 + ph) * 0.12; ang = L2(aw, af); oy = L2(moving ? Math.max(0, -Math.cos(walk + ph)) * -9 : 0, 0); }
+    else if (L.p === 'arm') { const ph = L.arm ? 0 : Math.PI, aw = moving ? Math.sin(walk + ph) * 0.5 : Math.sin(t * 2.4 + L.arm) * 0.05, af = 0.95 + Math.sin(t * 8 + ph) * 0.1; ang = L2(aw, af); }
+    else if (L.p === 'head') { ang = L2(moving ? sw * 0.05 : Math.sin(t * 2.4 - 0.6) * 0.035, -0.12); oy = moving ? 0 : Math.sin(t * 2.4 - 0.6) * 1.5; }
+    else if (L.p === 'tail') { ang = L2(Math.sin(t * 2.2) * 0.12 - 0.05, Math.sin(t * 7) * 0.25 + 0.2); }
+    else if (L.p === 'wing') { const flap = Math.sin(t * 18 + (L.fx ? 0.8 : 0)); ang = L2(Math.sin(t * 3.2) * 0.1, -0.2 + flap * 0.65); sy = L2(1, 1 + flap * 0.12); }
+    else if (L.p === 'body') { sx = 1 - (breathe - 1) * 0.6; sy = breathe; }
+    c.save(); c.translate(L.ax, L.ay + oy); if (L.fx) c.scale(-1, 1); c.rotate(ang); c.scale(sx, sy);
+    if (L.tint) c.filter = 'brightness(0.78) saturate(0.9)';
+    c.drawImage(im, -w * L.px, -h * L.py, w, h);
+    c.restore();
+  });
+  c.restore();
+}
       const CHR_RIG = { owl: 'dragon' }, rigWalk = {};
       rigLoad('dragon', ['head', 'body', 'arm', 'leg', 'tail', 'wing'], () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} });
       
