@@ -3002,6 +3002,7 @@
 
       const SPIRIT_GLOW = { owl: '190,150,255', shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '255,190,110' };
       const VFX_PHX = new Image(); VFX_PHX.src = 'img/vfx_phoenix.webp';
+      const VFX_COR = new Image(); VFX_COR.src = 'img/vfx_coral.webp';
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (!free && (player.charges <= 0 || player.light < 10)) return;
@@ -5162,7 +5163,7 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sw of shockwaves) {
           const p = Math.min(1, (sw.age || 0) / (sw.duration || 0.62));
-          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
+          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
           ctx.save(); ctx.translate(sw.x, sw.y); ctx.globalAlpha = sw.alpha;
           if (sw.style === 'fox') {
             const coreG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.1);
@@ -5397,6 +5398,13 @@
             const crG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.12);
             crG.addColorStop(0, `rgba(240, 253, 250, ${0.75 * (1 - p)})`); crG.addColorStop(0.55, `rgba(45, 212, 191, ${0.38 * sw.alpha})`); crG.addColorStop(1, 'rgba(13, 148, 136, 0)');
             ctx.fillStyle = crG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.12, 0, Math.PI * 2); ctx.fill();
+            // PIPOYA Warp Portal (mavi): 15 karelik dönen enerji kapısı, patlamanın ortasında açılır
+            if (VFX_COR.complete && VFX_COR.naturalWidth) {
+              const fi = Math.min(14, Math.floor(p * 15)), fw = VFX_COR.naturalWidth / 5, fh = VFX_COR.naturalHeight / 3, open = 1 - Math.pow(1 - Math.min(1, p * 3.2), 3), S = Math.max(300, sw.r * 3.4) * (0.35 + 0.65 * open);
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
+              for (let k = 0; k < 1; k++) ctx.drawImage(VFX_COR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
+              ctx.restore();
+            }
             ctx.save(); ctx.shadowColor = '#14b8a6'; ctx.shadowBlur = 16 * FXB;
             ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = '#5eead4'; ctx.lineWidth = 5; ctx.stroke();
             ctx.rotate(sw.rot + p * 3.0);
