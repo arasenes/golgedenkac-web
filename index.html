@@ -492,6 +492,21 @@
     /* Telefon: durum çubuğu ve gezinme çubuğunun altında kalmasın */
     body.touch-ui #hud { top: calc(max(env(safe-area-inset-top, 0px), 30px) + 10px); }
     body.touch-ui #bossBarWrap { top: calc(max(env(safe-area-inset-top, 0px), 30px) + 100px); }
+    /* Telefon HUD düzeni: sol blok (seviye / ışık / güç / canlar), sağ blok (öz + skor, sonra 4 simge) */
+    body.touch-ui .game-label { display: none; }
+    body.touch-ui .label-row { flex-wrap: nowrap; }
+    body.touch-ui .level-pill { white-space: nowrap; font-size: 11px; padding: 2px 8px; }
+    body.touch-ui .bar-block { width: 150px; gap: 5px; }
+    body.touch-ui .light-bar-frame { width: 150px; }
+    body.touch-ui .xp-row { gap: 6px; }
+    body.touch-ui .xp-frame { width: 78px; }
+    body.touch-ui #powerLabel { white-space: nowrap; font-size: 10.5px; }
+    body.touch-ui .hud-right { display: grid; grid-template-columns: repeat(4, 34px); gap: 6px; justify-content: end; align-items: center; flex: 0 0 auto; }
+    body.touch-ui .hud-right .essence-pill { grid-column: 1 / 3; justify-self: stretch; justify-content: center; }
+    body.touch-ui .hud-right .score-wrap { grid-column: 3 / 5; justify-self: stretch; justify-content: center; min-width: 0; overflow: visible; }
+    body.touch-ui .hud-right .score-num { font-size: 20px; }
+    body.touch-ui .hud-right .combo-badge.show { grid-column: 1 / -1; justify-self: end; }
+    body.touch-ui .hud-right .icon-btn { width: 34px !important; height: 34px; padding: 0 !important; }
     body.touch-ui #touchPad { bottom: max(env(safe-area-inset-bottom, 0px), 56px); }
     body.touch-ui #mobileBlastBtn { bottom: max(env(safe-area-inset-bottom, 0px), 56px); }
     @media (max-width: 560px) {
