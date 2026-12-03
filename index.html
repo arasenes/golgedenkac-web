@@ -5314,7 +5314,7 @@
           if (sw.style === 'fox') {
             // Dolkyns Magic VFX (Chain Lightning, Infernal): merkezden dışarı çakan 8 altın şimşek
             if (VFX_FOX.complete && VFX_FOX.naturalWidth) {
-              const S = Math.max(150, sw.r * 1.6);
+              const S = sw.r * 1.6;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
               for (let i = 0; i < 8; i++) {
                 const q = (p - i * 0.035) / 0.7; if (q < 0 || q >= 1) continue;
@@ -5454,14 +5454,14 @@
             // GÖKÇE: Roaring Lightning Dragon Head & Storm Bolts!
             // Frostwindz Lightning Animations (VFX4/VFX6): halkanın çevresine art arda şimşek çakar, ortada sarı kıvılcım halkası döner
             if (VFX_V4.complete && VFX_V4.naturalWidth) {
-              const sc = (sw.maxR / 210) * 0.62, H = 150 * sc, W2 = H / 2;
+              const sc = (sw.maxR / 210) * 0.62 * Math.min(1, sw.r / (sw.maxR * 0.55)), H = 150 * sc, W2 = H / 2;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
               for (let i = 0; i < 9; i++) {
                 const ring = i < 6 ? 0.8 : 0.4, ang = sw.rot + (i < 6 ? i / 6 : (i - 6) / 3 + 0.17) * Math.PI * 2, st = 0.04 + (i % 3) * 0.1 + (i >= 6 ? 0.16 : 0), q = (p - st) / 0.42;
                 if (q < 0 || q >= 1) continue;
-                const fi = Math.min(4, Math.floor(q * 5)), px = Math.cos(ang) * sw.r * ring, py = Math.sin(ang) * sw.r * ring;
+                const fi = Math.min(4, Math.floor(q * 5)), dist = Math.max(0, Math.min(sw.r * ring, sw.r - H * 0.53)), px = Math.cos(ang) * dist, py = Math.sin(ang) * dist; // şimşeğin tamamı alanın içinde kalır
                 ctx.globalAlpha = Math.min(1, (1 - q) * 3);
-                ctx.drawImage(VFX_V4, fi * 128, 0, 128, 256, px - W2, py - H * 0.94, W2 * 2, H);
+                ctx.drawImage(VFX_V4, fi * 128, 0, 128, 256, px - W2, py - H * 0.5, W2 * 2, H);
               }
               ctx.restore();
             }
