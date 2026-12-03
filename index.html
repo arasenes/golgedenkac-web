@@ -4456,7 +4456,7 @@
         const gc = CHR_GLOW[id] || (id === 'owl' ? '190,150,255' : null);
         if (gc) { const pg = c.createRadialGradient(cx, cy, 1, cx, cy, box * 0.52); pg.addColorStop(0, `rgba(${gc},0.42)`); pg.addColorStop(1, `rgba(${gc},0)`); c.fillStyle = pg; c.fillRect(cx - box, cy - box, box * 2, box * 2); }
         const ci = CHR_A[id], new_ = (ci && ci.complete && ci.naturalWidth) || CHR_RIG[id];
-        if (new_) { const sc = box * 0.88 / 52; drawCharacterSprite(c, id, cx, cy + 9 * sc, sc, t, 0.25, 0, 0); }
+        if (new_) { const sc = box * 0.74 / 52; drawCharacterSprite(c, id, cx, cy + 10.5 * sc, sc, t, 0.25, 0, 0); }
         else drawCharacterSprite(c, id, cx, cy + 1.5, fallbackScale, t, 0.25, 0, 0);
       }
 
