@@ -4292,6 +4292,38 @@
   c.restore();
 }
       const CHR_RIG = { owl: 'dragon' }, rigWalk = {};
+      // ---- Ağ bükme (mesh warp) animasyonu: tek parça resmi kesmeden kanat/kuyruk/baş bölgesel bükülür ----
+      const WARP = {
+        phoenix: { fr: 0, N: 12, bones: [
+          { px: 118, py: 98, kind: 'wing' }, { px: 95, py: 150, kind: 'tail' }, { px: 172, py: 100, kind: 'head' }
+        ] }
+      };
+      const wsm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+      function warpWeight(kind, x, y) {
+        if (kind === 'wing') { const d = Math.hypot(x - 118, y - 98); return wsm(18, 60, d) * wsm(0, 1, (115 - x) / 35 + 0.3) * wsm(150, 70, y); }
+        if (kind === 'tail') return wsm(100, 45, x) * wsm(105, 140, y) * wsm(0, 60, 100 - x);
+        return wsm(168, 182, x) * wsm(105, 70, y);
+      }
+      function warpTri(c, im, p0, p1, p2) {
+        const cx = (p0.X + p1.X + p2.X) / 3, cy = (p0.Y + p1.Y + p2.Y) / 3, ex = 0.6, f = p => [p.X + (p.X - cx > 0 ? ex : -ex), p.Y + (p.Y - cy > 0 ? ex : -ex)];
+        c.save(); c.beginPath(); let q = f(p0); c.moveTo(q[0], q[1]); q = f(p1); c.lineTo(q[0], q[1]); q = f(p2); c.lineTo(q[0], q[1]); c.closePath(); c.clip();
+        const den = (p1.u - p0.u) * (p2.v - p0.v) - (p2.u - p0.u) * (p1.v - p0.v);
+        const a = ((p1.X - p0.X) * (p2.v - p0.v) - (p2.X - p0.X) * (p1.v - p0.v)) / den, cc = ((p2.X - p0.X) * (p1.u - p0.u) - (p1.X - p0.X) * (p2.u - p0.u)) / den;
+        const b = ((p1.Y - p0.Y) * (p2.v - p0.v) - (p2.Y - p0.Y) * (p1.v - p0.v)) / den, d = ((p2.Y - p0.Y) * (p1.u - p0.u) - (p1.Y - p0.Y) * (p2.u - p0.u)) / den;
+        c.transform(a, b, cc, d, p0.X - a * p0.u - cc * p0.v, p0.Y - b * p0.u - d * p0.v); c.drawImage(im, 0, 0); c.restore();
+      }
+      // pose: flap (kanat fazı), amp (çırpma şiddeti), tailPh, breathe, lean
+      function drawWarped(c, im, cfg, x0, y0, sc, pose) {
+        const N = LOWFX ? 8 : cfg.N, FW = im.naturalWidth / (CHR_N[cfg._id] || 4), FH = im.naturalHeight, off = cfg.fr * FW, g = [];
+        const ang = k => k === 'wing' ? Math.sin(pose.flap) * pose.amp - 0.05 : k === 'tail' ? Math.sin(pose.tail) * 0.2 : Math.sin(pose.head) * 0.06;
+        for (let j = 0; j <= N; j++) { g[j] = []; for (let i = 0; i <= N; i++) {
+          const u = i / N * FW, v = j / N * FH; let X = u, Y = v;
+          for (const b of cfg.bones) { const w = warpWeight(b.kind, u, v); if (w <= 0) continue; const a = ang(b.kind) * w, dx = X - b.px, dy = Y - b.py; X = b.px + dx * Math.cos(a) - dy * Math.sin(a); Y = b.py + dx * Math.sin(a) + dy * Math.cos(a); }
+          Y += pose.breathe * wsm(180, 40, v) * 1.6;
+          g[j][i] = { u: u + off, v, X: x0 + X * sc, Y: y0 + Y * sc };
+        } }
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = g[j][i], b = g[j][i + 1], d = g[j + 1][i], e = g[j + 1][i + 1]; warpTri(c, im, a, b, d); warpTri(c, im, b, e, d); }
+      }
       const WINGED = { coral: 1, dragon: 1, phoenix: 1, pumpkin: 1, sakura: 1, star: 1 };
       rigLoad('dragon', ['head', 'body', 'arm', 'leg', 'tail', 'wing'], () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} });
       
@@ -4328,7 +4360,11 @@
           c.save(); c.translate(x, y + 17 * scale + bob - (winged ? hover : fl * 9 * scale));
           if (lookX < -0.15) c.scale(-1, 1);
           c.rotate(fl * (winged ? 0.07 : 0.1));
-          c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
+          const wcfg = WARP[charId];
+          if (wcfg) {
+            wcfg._id = charId; rs.flapPh = (rs.flapPh || 0) + dtS * (moving ? 17 : 9); rs.amp = (rs.amp || 0.3) + ((moving ? 0.5 : 0.3) - (rs.amp || 0.3)) * Math.min(1, dtS * 6);
+            drawWarped(c, ci, wcfg, -dw / 2, -dh, dh / fh, { flap: rs.flapPh, amp: rs.amp, tail: rs.flapPh * 0.55 - 1, head: t * 4.4, breathe: Math.sin(t * 4) });
+          } else c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
           c.restore();
           return;
         }
