@@ -2328,8 +2328,8 @@
         { tr: ['DİKENLİ BEKÇİ', 'GECE ORMANI HÜKÜMDARI'], en: ['THORNED WARDEN', 'LORD OF THE NIGHT FOREST'], glow: '#f43f5e', eye: '#fda4af', hTr: 'Atılıyor! Hareket halinde kal.', hEn: 'It lunges! Keep moving.' },
         { tr: ['ZEHİRLİ MANTAR', 'BATAKLIK LORDU'], en: ['POISON SHROOM', 'LORD OF THE MARSH'], glow: '#84cc16', eye: '#d9f99d', hTr: 'Yeşil zehir birikintilerine basma!', hEn: 'Do not step in the green poison!' },
         { tr: ['KOR GOLEMİ', 'VADİ ALEV LORDU'], en: ['EMBER GOLEM', 'FLAME LORD OF THE VALLEY'], glow: '#f97316', eye: '#fde047', hTr: 'Ateş toplarından kaç!', hEn: 'Dodge the fireballs!' },
-        { tr: ['BUZ DEVİ', 'DONMUŞ KRAL'], en: ['FROST YETI', 'THE FROZEN KING'], glow: '#38bdf8', eye: '#e0f2fe', hTr: 'Buz halkasının boşluğundan geç!', hEn: 'Slip through the gaps in the ice ring!' },
-        { tr: ['KABUS BİÇİCİ', 'KABUS KRALI'], en: ['NIGHTMARE REAPER', 'KING OF NIGHTMARES'], glow: '#a855f7', eye: '#f5d0fe', hTr: 'Yanına ışınlanıp ateş eder!', hEn: 'It blinks next to you and fires!' },
+        { tr: ['BUZ GOLEMİ', 'DONMUŞ KRAL'], en: ['FROST GOLEM', 'THE FROZEN KING'], glow: '#38bdf8', eye: '#e0f2fe', hTr: 'Buz halkasının boşluğundan geç!', hEn: 'Slip through the gaps in the ice ring!' },
+        { tr: ['KABUS ROBOTU', 'KABUS KRALI'], en: ['NIGHTMARE ROBOT', 'KING OF NIGHTMARES'], glow: '#a855f7', eye: '#f5d0fe', hTr: 'Yanına ışınlanıp ateş eder!', hEn: 'It blinks next to you and fires!' },
         { tr: ['ÇÖL SAVAŞÇISI', 'ÇÖL FİRAVUNU'], en: ['DESERT WARRIOR', 'PHARAOH OF THE DUNES'], glow: '#eab308', eye: '#fef9c3', hTr: 'Scarab sürüsü çağırıyor!', hEn: 'It summons scarab swarms!' },
         { tr: ['KÖSTEBEK ŞÖVALYE', 'PAS LORDU'], en: ['MOLE KNIGHT', 'LORD OF RUST'], glow: '#cbd5e1', eye: '#f1f5f9', hTr: 'İskelet yavruları çağırıyor!', hEn: 'It calls bone minions!' },
         { tr: ['YILDIZ ŞEYTANI', 'GECE GÖKYÜZÜ LORDU'], en: ['STAR DEMON', 'LORD OF THE NIGHT SKY'], glow: '#818cf8', eye: '#e0e7ff', hTr: 'Yıldız yağmuruna dikkat!', hEn: 'Beware the star rain!' }
@@ -3006,6 +3006,7 @@
       const VFX_STAR = new Image(); VFX_STAR.src = 'img/vfx_star.webp';
       const VFX_FOX = new Image(); VFX_FOX.src = 'img/vfx_fox.webp';
       const VFX_LUMI = new Image(); VFX_LUMI.src = 'img/vfx_lumi.webp';
+      const VFX_JACK = new Image(); VFX_JACK.src = 'img/vfx_jack.webp';
       const VFX_MOSS = new Image(); VFX_MOSS.src = 'img/vfx_moss.webp';
       const VFX_SAK = new Image(); VFX_SAK.src = 'img/vfx_sakura.webp';
       const VFX_FRO = new Image(); VFX_FRO.src = 'img/vfx_frost.webp';
@@ -3025,7 +3026,7 @@
         shockwaves.push({ x: player.x, y: player.y, r: 16, maxR: radius, age: 0, duration: ch.id === 'phoenix' ? 0.95 : 0.88, alpha: 1, color: free ? '#fef08a' : ch.pulseColor, style: ch.id, rot: Math.random() * Math.PI * 2 });
         flashAlpha = Math.max(flashAlpha, free ? 0.42 : 0.28);
 
-        if (SPIRIT_GLOW[ch.id] && ch.id !== 'pumpkin') { /* yeni efekt var, eski parçacık yok */ } else if (ch.id === 'fox') { addBurst(player.x, player.y, '#fef08a', 18, 250, 'flame'); addBurst(player.x, player.y, '#fb923c', 26, 310, 'flame'); }
+        if (SPIRIT_GLOW[ch.id]) { /* yeni efekt var, eski parçacık yok */ } else if (ch.id === 'fox') { addBurst(player.x, player.y, '#fef08a', 18, 250, 'flame'); addBurst(player.x, player.y, '#fb923c', 26, 310, 'flame'); }
         else if (ch.id === 'owl') { addBurst(player.x, player.y, '#e0f2fe', 22, 300, 'shard'); addBurst(player.x, player.y, '#38bdf8', 24, 240, 'shard'); }
         else if (ch.id === 'shroom') { addBurst(player.x, player.y, '#6ee7b7', 22, 220, 'bubble'); addBurst(player.x, player.y, '#fef08a', 18, 175, 'bubble'); }
         else if (ch.id === 'star') { addBurst(player.x, player.y, '#f0abfc', 24, 290, 'dot'); addBurst(player.x, player.y, '#e9d5ff', 20, 230, 'dot'); }
@@ -5447,28 +5448,14 @@
             ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           } else if (sw.style === 'pumpkin') {
-            const pkG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.12);
-            pkG.addColorStop(0, `rgba(254, 240, 138, ${0.7 * (1 - p)})`); pkG.addColorStop(0.5, `rgba(249, 115, 22, ${0.38 * sw.alpha})`); pkG.addColorStop(0.85, `rgba(168, 85, 247, ${0.3 * sw.alpha})`); pkG.addColorStop(1, 'rgba(147, 51, 234, 0)');
-            ctx.fillStyle = pkG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.12, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowColor = '#a855f7'; ctx.shadowBlur = 18 * FXB;
-            ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 4.5; ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, sw.r * 0.78, 0, Math.PI * 2); ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3; ctx.stroke();
-
-            // FENERCİ: Giant Looming Laughing Jack-o'-Lantern Phantom + Ghost Wisps!
-            const pScale = (0.45 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 0.95) * Math.max(0.85, sw.maxR / 210) * figK;
-            const pAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
-            ctx.save(); ctx.translate(0, -p * 50); ctx.scale(pScale, pScale); ctx.globalAlpha = pAlpha;
-            ctx.shadowColor = '#f97316'; ctx.shadowBlur = 24 * FXB;
-            // Pumpkin silhouette + stem
-            ctx.fillStyle = '#ea580c';
-            ctx.beginPath(); ctx.ellipse(-22, 0, 26, 36, 0, 0, Math.PI * 2); ctx.ellipse(22, 0, 26, 36, 0, 0, Math.PI * 2); ctx.ellipse(0, 0, 30, 38, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.moveTo(-6, -34); ctx.quadraticCurveTo(0, -56, 14, -52); ctx.lineTo(8, -34); ctx.closePath(); ctx.fill();
-            // Blazing Wicked Eyes & Jagged Grin
-            ctx.fillStyle = '#fef08a'; ctx.shadowColor = '#fef08a'; ctx.shadowBlur = 16 * FXB;
-            ctx.beginPath(); ctx.moveTo(-26, -12); ctx.lineTo(-8, -4); ctx.lineTo(-22, 4); ctx.closePath();
-            ctx.moveTo(26, -12); ctx.lineTo(8, -4); ctx.lineTo(22, 4); ctx.closePath(); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(-28, 12); ctx.lineTo(-16, 22); ctx.lineTo(-8, 14); ctx.lineTo(0, 24); ctx.lineTo(8, 14); ctx.lineTo(16, 22); ctx.lineTo(28, 12); ctx.quadraticCurveTo(0, 34, -28, 12); ctx.fill();
-            ctx.restore();
+            // Jack: Dolkyns Magic VFX (Starfall Impact, Infernal): kızıl-altın patlama
+            if (VFX_JACK.complete && VFX_JACK.naturalWidth) {
+              const S = Math.max(200, sw.r * 2.1), fi = Math.min(15, Math.floor(p * 16));
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.98;
+              ctx.drawImage(VFX_JACK, fi * 128, 0, 128, 128, -S / 2, -S / 2, S, S);
+              ctx.restore();
+            }
           } else if (sw.style === 'coral') {
             // PIPOYA Warp Portal (mavi): 15 karelik dönen enerji kapısı, patlamanın ortasında açılır
             if (VFX_COR.complete && VFX_COR.naturalWidth) {
