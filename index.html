@@ -3026,7 +3026,7 @@
           player.light = Math.max(8, player.light - 7);
         }
 
-        shockwaves.push({ x: player.x, y: player.y, r: 16, maxR: radius, age: 0, duration: ch.id === 'phoenix' ? 0.95 : 0.88, alpha: 1, color: free ? '#fef08a' : ch.pulseColor, style: ch.id, rot: Math.random() * Math.PI * 2 });
+        shockwaves.push({ follow: true, x: player.x, y: player.y, r: 16, maxR: radius, age: 0, duration: ch.id === 'phoenix' ? 0.95 : 0.88, alpha: 1, color: free ? '#fef08a' : ch.pulseColor, style: ch.id, rot: Math.random() * Math.PI * 2 });
         flashAlpha = Math.max(flashAlpha, free ? 0.42 : 0.28);
 
         if (SPIRIT_GLOW[ch.id]) { /* yeni efekt var, eski parçacık yok */ } else if (ch.id === 'fox') { addBurst(player.x, player.y, '#fef08a', 18, 250, 'flame'); addBurst(player.x, player.y, '#fb923c', 26, 310, 'flame'); }
@@ -4155,6 +4155,7 @@
         }
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i]; sw.age = (sw.age || 0) + dt;
+          if (sw.follow) { sw.x = player.x; sw.y = player.y; } // efekt karakteri takip eder
           const prog = Math.min(1, sw.age / (sw.duration || 0.6));
           sw.r = 16 + (sw.maxR - 16) * (1 - Math.pow(1 - prog, 3.2));
           sw.alpha = Math.max(0, 1 - Math.pow(prog, 1.5));
