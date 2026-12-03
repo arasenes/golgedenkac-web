@@ -3013,8 +3013,10 @@
       const VFX_FRO = new Image(); VFX_FRO.src = 'img/vfx_frost.webp';
       const VFX_V4 = new Image(); VFX_V4.src = 'img/vfx_volt4.webp';
       const VFX_V6 = new Image(); VFX_V6.src = 'img/vfx_volt6.webp';
+      const TEST_BLAST = true; // GEÇİCİ: patlamaları denemek için sınırsız patlama (yayından önce false yap)
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
+        if (TEST_BLAST) { player.charges = Math.max(1, player.charges); player.light = Math.max(player.light, 40); }
         if (!free && (player.charges <= 0 || player.light < 10)) return;
         ensureAudio(); charBlastAt = performance.now();
         const ch = getChar();
@@ -4160,6 +4162,7 @@
         }
         for (let i = floats.length - 1; i >= 0; i--) { const fl = floats[i]; fl.y -= dt * 36; fl.life -= dt; if (fl.life <= 0) floats.splice(i, 1); }
 
+        if (TEST_BLAST) { player.charges = Math.max(1, player.charges); player.light = Math.max(player.light, 40); } // TEST: patlama hep açık
         lightBar.style.width = player.light.toFixed(1) + '%';
         lightBar.style.background = player.light < 25 ? 'linear-gradient(90deg, #ef4444, #fb923c)' : 'linear-gradient(90deg, #a7f3d0 0%, #fef9c3 75%, #ffffff 100%)';
         const needFlies = getPulseFliesNeeded();
