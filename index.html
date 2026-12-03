@@ -5454,7 +5454,7 @@
             // GÖKÇE: Roaring Lightning Dragon Head & Storm Bolts!
             // Frostwindz Lightning Animations (VFX4/VFX6): halkanın çevresine art arda şimşek çakar, ortada sarı kıvılcım halkası döner
             if (VFX_V4.complete && VFX_V4.naturalWidth) {
-              const sc = Math.max(0.9, sw.maxR / 210), H = 150 * sc, W2 = H / 2;
+              const sc = (sw.maxR / 210) * 0.62, H = 150 * sc, W2 = H / 2;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
               for (let i = 0; i < 9; i++) {
                 const ring = i < 6 ? 0.8 : 0.4, ang = sw.rot + (i < 6 ? i / 6 : (i - 6) / 3 + 0.17) * Math.PI * 2, st = 0.04 + (i % 3) * 0.1 + (i >= 6 ? 0.16 : 0), q = (p - st) / 0.42;
@@ -5466,7 +5466,7 @@
               ctx.restore();
             }
             if (VFX_V6.complete && VFX_V6.naturalWidth) {
-              const fi = Math.min(7, Math.floor(p * 8)), S = sw.r * 1.9;
+              const fi = Math.min(7, Math.floor(p * 8)), S = sw.r * 1.0;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 2.4);
               ctx.drawImage(VFX_V6, (fi % 5) * 128, Math.floor(fi / 5) * 128, 128, 128, -S / 2, -S / 2, S, S);
               ctx.restore();
