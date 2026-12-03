@@ -2958,7 +2958,6 @@
             openMap(() => {
               hazards = []; projectiles = [];
               state = 'playing'; invulnTimer = Math.max(invulnTimer, 1.5);
-              triggerLightPulse(true);
               if (level % 5 === 0 && !shadows.some(s => s.isBoss)) spawnBoss();
             });
           });
