@@ -3029,15 +3029,16 @@
         shockwaves.push({ follow: true, x: player.x, y: player.y, r: 16, maxR: radius, age: 0, duration: ch.id === 'phoenix' ? 0.95 : 0.88, alpha: 1, color: free ? '#fef08a' : ch.pulseColor, style: ch.id, rot: Math.random() * Math.PI * 2 });
         flashAlpha = Math.max(flashAlpha, free ? 0.42 : 0.28);
 
-        if (SPIRIT_GLOW[ch.id]) { /* yeni efekt var, eski parçacık yok */ } else if (ch.id === 'fox') { addBurst(player.x, player.y, '#fef08a', 18, 250, 'flame'); addBurst(player.x, player.y, '#fb923c', 26, 310, 'flame'); }
-        else if (ch.id === 'owl') { addBurst(player.x, player.y, '#e0f2fe', 22, 300, 'shard'); addBurst(player.x, player.y, '#38bdf8', 24, 240, 'shard'); }
-        else if (ch.id === 'shroom') { addBurst(player.x, player.y, '#6ee7b7', 22, 220, 'bubble'); addBurst(player.x, player.y, '#fef08a', 18, 175, 'bubble'); }
-        else if (ch.id === 'star') { addBurst(player.x, player.y, '#f0abfc', 24, 290, 'dot'); addBurst(player.x, player.y, '#e9d5ff', 20, 230, 'dot'); }
-        else if (ch.id === 'dragon') { addBurst(player.x, player.y, '#facc15', 24, 320, 'shard'); addBurst(player.x, player.y, '#38bdf8', 22, 260, 'star'); }
-        else if (ch.id === 'sakura') { addBurst(player.x, player.y, '#f9a8d4', 28, 260, 'bubble'); addBurst(player.x, player.y, '#fce7f3', 20, 210, 'star'); }
-        else if (ch.id === 'pumpkin') { addBurst(player.x, player.y, '#fb923c', 24, 280, 'flame'); addBurst(player.x, player.y, '#c084fc', 22, 230, 'bubble'); }
-        else if (ch.id === 'coral') { addBurst(player.x, player.y, '#5eead4', 28, 250, 'bubble'); addBurst(player.x, player.y, '#e0f2fe', 20, 210, 'bubble'); }
-        else if (ch.id === 'phoenix') { addBurst(player.x, player.y, '#e9d5ff', 26, 330, 'star'); addBurst(player.x, player.y, '#c084fc', 26, 290, 'star'); addBurst(player.x, player.y, '#a855f7', 18, 240, 'star'); }
+        const bk = Math.min(1, radius / 190); // parçacıklar alanın dışına çıkmasın
+        if (SPIRIT_GLOW[ch.id]) { /* yeni efekt var, eski parçacık yok */ } else if (ch.id === 'fox') { addBurst(player.x, player.y, '#fef08a', 18, 250 * bk, 'flame'); addBurst(player.x, player.y, '#fb923c', 26, 310 * bk, 'flame'); }
+        else if (ch.id === 'owl') { addBurst(player.x, player.y, '#e0f2fe', 22, 300 * bk, 'shard'); addBurst(player.x, player.y, '#38bdf8', 24, 240 * bk, 'shard'); }
+        else if (ch.id === 'shroom') { addBurst(player.x, player.y, '#6ee7b7', 22, 220 * bk, 'bubble'); addBurst(player.x, player.y, '#fef08a', 18, 175 * bk, 'bubble'); }
+        else if (ch.id === 'star') { addBurst(player.x, player.y, '#f0abfc', 24, 290 * bk, 'dot'); addBurst(player.x, player.y, '#e9d5ff', 20, 230 * bk, 'dot'); }
+        else if (ch.id === 'dragon') { addBurst(player.x, player.y, '#facc15', 24, 320 * bk, 'shard'); addBurst(player.x, player.y, '#38bdf8', 22, 260 * bk, 'star'); }
+        else if (ch.id === 'sakura') { addBurst(player.x, player.y, '#f9a8d4', 28, 260 * bk, 'bubble'); addBurst(player.x, player.y, '#fce7f3', 20, 210 * bk, 'star'); }
+        else if (ch.id === 'pumpkin') { addBurst(player.x, player.y, '#fb923c', 24, 280 * bk, 'flame'); addBurst(player.x, player.y, '#c084fc', 22, 230 * bk, 'bubble'); }
+        else if (ch.id === 'coral') { addBurst(player.x, player.y, '#5eead4', 28, 250 * bk, 'bubble'); addBurst(player.x, player.y, '#e0f2fe', 20, 210 * bk, 'bubble'); }
+        else if (ch.id === 'phoenix') { addBurst(player.x, player.y, '#e9d5ff', 26, 330 * bk, 'star'); addBurst(player.x, player.y, '#c084fc', 26, 290 * bk, 'star'); addBurst(player.x, player.y, '#a855f7', 18, 240 * bk, 'star'); }
         else { /* Solis: yeni efekt var, eski parçacık yok */ }
 
         let killedNow = 0;
