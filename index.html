@@ -4902,7 +4902,7 @@
 
       // ===== Gemini ile üretilmiş canavar ve boss görselleri =====
       const SPR = {}, SPRA = {}, SPR_FR = { bat: 0.8, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
-      ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem', 'bog', 'ember', 'frost', 'phantom', 'scarab', 'skeleton', 'bonelet', 'comet', 'boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7', 'boss0b', 'boss1b', 'boss2b', 'boss5b', 'boss6b', 'boss7b']
+      ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem', 'bog', 'ember', 'frost', 'phantom', 'scarab', 'skeleton', 'bonelet', 'comet', 'boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7', 'boss0b', 'boss1b', 'boss2b', 'boss3b', 'boss4b', 'boss5b', 'boss6b', 'boss7b']
         .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
       const SPR_K = { bat: 3.8, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
       function spriteFor(s) { const base = s.isBoss ? 'boss' + (s.bossKind | 0) : s.type, ids = s.isBoss && !s.isRealm ? [base + 'b', base] : [base]; for (const id of ids) { const ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; if (im && im.complete && im.naturalWidth) return im; } return null; } // ara boss (b) ve bölge boss'u farklı görsel
