@@ -5234,7 +5234,7 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sw of shockwaves) {
           const p = Math.min(1, (sw.age || 0) / (sw.duration || 0.62));
-          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = spiritOn && sw.style !== 'phoenix' && sw.style !== 'coral' && sw.style !== 'star' && sw.style !== 'sakura' && sw.style !== 'dragon' && sw.style !== 'owl' && sw.style !== 'shroom'; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
+          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = false; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
           ctx.save(); ctx.translate(sw.x, sw.y); ctx.globalAlpha = sw.alpha;
           if (sw.style === 'fox') {
             // Dolkyns Magic VFX (Chain Lightning, Infernal): merkezden dışarı çakan 8 altın şimşek
