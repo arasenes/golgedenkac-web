@@ -3005,6 +3005,7 @@
       const VFX_COR = new Image(); VFX_COR.src = 'img/vfx_coral.webp';
       const VFX_STAR = new Image(); VFX_STAR.src = 'img/vfx_star.webp';
       const VFX_FOX = new Image(); VFX_FOX.src = 'img/vfx_fox.webp';
+      const VFX_LUMI = new Image(); VFX_LUMI.src = 'img/vfx_lumi.webp';
       const VFX_MOSS = new Image(); VFX_MOSS.src = 'img/vfx_moss.webp';
       const VFX_SAK = new Image(); VFX_SAK.src = 'img/vfx_sakura.webp';
       const VFX_FRO = new Image(); VFX_FRO.src = 'img/vfx_frost.webp';
@@ -3033,7 +3034,7 @@
         else if (ch.id === 'pumpkin') { addBurst(player.x, player.y, '#fb923c', 24, 280, 'flame'); addBurst(player.x, player.y, '#c084fc', 22, 230, 'bubble'); }
         else if (ch.id === 'coral') { addBurst(player.x, player.y, '#5eead4', 28, 250, 'bubble'); addBurst(player.x, player.y, '#e0f2fe', 20, 210, 'bubble'); }
         else if (ch.id === 'phoenix') { addBurst(player.x, player.y, '#e9d5ff', 26, 330, 'star'); addBurst(player.x, player.y, '#c084fc', 26, 290, 'star'); addBurst(player.x, player.y, '#a855f7', 18, 240, 'star'); }
-        else { addBurst(player.x, player.y, '#fffbeb', 18, 280, 'star'); addBurst(player.x, player.y, '#fde047', 26, 230, 'star'); }
+        else { /* Solis: yeni efekt var, eski parçacık yok */ }
 
         let killedNow = 0;
         for (let i = shadows.length - 1; i >= 0; i--) {
@@ -4210,8 +4211,8 @@
         c.drawImage(SPR_A, 0, 0, px, px, x0, y0, units, units);
       }
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
-      const CHR_A = {}, CHR_N = { shroom: 8 }, CHR_IDLE = { shroom: 2 }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71' };
-      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp'; CHR_A[id] = im; });
+      const CHR_A = {}, CHR_N = { shroom: 8 }, CHR_IDLE = { shroom: 2 }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
+      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp'; CHR_A[id] = im; });
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
       let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
       function drawCharacterSprite(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
@@ -5545,38 +5546,14 @@
             ctx.restore();
 
           } else {
-            // LUMI: Radiant Solar Halo & Golden Angelic Spirit Wings!
-            const solG = ctx.createRadialGradient(0, 0, 4, 0, 0, sw.r * 1.12);
-            solG.addColorStop(0, `rgba(255, 255, 240, ${0.85 * (1 - p)})`); solG.addColorStop(0.5, `rgba(253, 224, 71, ${0.35 * sw.alpha})`); solG.addColorStop(1, 'rgba(245, 158, 11, 0)');
-            ctx.fillStyle = solG; ctx.beginPath(); ctx.arc(0, 0, sw.r * 1.12, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 18 * FXB;
-            ctx.beginPath(); ctx.arc(0, 0, sw.r, 0, Math.PI * 2); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; ctx.stroke();
-            ctx.save(); ctx.rotate(sw.rot + p * 0.9); ctx.strokeStyle = '#fef08a';
-            for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; ctx.lineWidth = i % 2 === 0 ? 3 : 1.8; ctx.beginPath(); ctx.moveTo(Math.cos(a) * sw.r * 0.55, Math.sin(a) * sw.r * 0.55); ctx.lineTo(Math.cos(a) * sw.r * 1.16, Math.sin(a) * sw.r * 1.16); ctx.stroke(); }
-            ctx.restore();
-
-            // Unfurling Golden Spirit Wings + Glowing Halo Crown
-            const lScale = (0.52 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.9) * Math.max(0.85, sw.maxR / 210);
-            const lAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
-            const lFlap = Math.sin(p * Math.PI * 2.8) * 0.25;
-            ctx.save(); ctx.translate(0, -p * 64); ctx.scale(lScale, lScale); ctx.globalAlpha = lAlpha;
-            ctx.shadowColor = '#fde047'; ctx.shadowBlur = 24 * FXB;
-            for (const side of [-1, 1]) {
-              ctx.save(); ctx.scale(side, 1); ctx.rotate(-0.15 + lFlap);
-              const lwg = ctx.createLinearGradient(0, 0, 96, -24);
-              lwg.addColorStop(0, '#ffffff'); lwg.addColorStop(0.55, '#fef08a'); lwg.addColorStop(1, '#f59e0b');
-              ctx.fillStyle = lwg;
-              ctx.beginPath();
-              ctx.moveTo(8, 2); ctx.quadraticCurveTo(44, -46, 98, -32); ctx.quadraticCurveTo(78, -8, 86, 4);
-              ctx.quadraticCurveTo(64, 14, 68, 24); ctx.quadraticCurveTo(36, 22, 10, 14); ctx.closePath(); ctx.fill();
+            // Solis: Dolkyns Magic VFX (Arcane Shatter, Infernal): altın kristal patlaması
+            if (VFX_LUMI.complete && VFX_LUMI.naturalWidth) {
+              const S = Math.max(240, sw.r * 2.6), fi = Math.min(31, Math.floor(p * 32));
+              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.98;
+              ctx.drawImage(VFX_LUMI, fi * 128, 0, 128, 128, -S / 2, -S / 2, S, S);
               ctx.restore();
             }
-            // Floating Golden Halo Ring
-            ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 4.5;
-            ctx.beginPath(); ctx.ellipse(0, -34, 24, 7.5, 0, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(0, -2, 12, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
           }
           if (spirit) {
             // Karakterin ışıktan ruhu: büyüyerek yükselir, nefes alır, solar
