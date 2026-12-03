@@ -5355,7 +5355,7 @@
           } else if (sw.style === 'owl') {
             // CodeManu Pixel Effects (nebula, kamu malı): 64 karelik buz kristali patlaması, keskin piksel olarak çizilir
             if (VFX_FRO.complete && VFX_FRO.naturalWidth) {
-              const fi = Math.min(63, Math.floor(p * 64)), S = Math.max(220, sw.r * 2.4);
+              const fi = Math.min(63, Math.floor(p * 64)), S = sw.r * 2.78;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
               ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               ctx.drawImage(VFX_FRO, (fi % 8) * 100, Math.floor(fi / 8) * 100, 100, 100, -S / 2, -S / 2, S, S);
@@ -5388,7 +5388,7 @@
           } else if (sw.style === 'shroom') {
             // PIPOYA Time Magic (btleffect209, yeşil): 15 karelik saat büyü çemberi, patlamanın ortasında döner
             if (VFX_MOSS.complete && VFX_MOSS.naturalWidth) {
-              const fi = Math.min(14, Math.floor(p * 15)), fw = VFX_MOSS.naturalWidth / 5, fh = VFX_MOSS.naturalHeight / 3, S = Math.max(240, sw.r * 2.6);
+              const fi = Math.min(14, Math.floor(p * 15)), fw = VFX_MOSS.naturalWidth / 5, fh = VFX_MOSS.naturalHeight / 3, S = sw.r * 2.9;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               ctx.drawImage(VFX_MOSS, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
@@ -5424,7 +5424,7 @@
             // YILDIZ: Cosmic Supernova Galaxy & Planetary Rings!
             // PIPOYA Hex Shield (mora çevrildi): 20 karelik altıgen küre belirir, ışık tarar, tel kafese dönüp söner
             if (VFX_STAR.complete && VFX_STAR.naturalWidth) {
-              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_STAR.naturalWidth / 5, fh = VFX_STAR.naturalHeight / 4, S = Math.max(150, sw.r * 2.05);
+              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_STAR.naturalWidth / 5, fh = VFX_STAR.naturalHeight / 4, S = sw.r * 2.41;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               ctx.drawImage(VFX_STAR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
@@ -5466,7 +5466,7 @@
               ctx.restore();
             }
             if (VFX_V6.complete && VFX_V6.naturalWidth) {
-              const fi = Math.min(7, Math.floor(p * 8)), S = Math.max(150, sw.r * 1.4);
+              const fi = Math.min(7, Math.floor(p * 8)), S = sw.r * 1.9;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 2.4);
               ctx.drawImage(VFX_V6, (fi % 5) * 128, Math.floor(fi / 5) * 128, 128, 128, -S / 2, -S / 2, S, S);
               ctx.restore();
@@ -5497,7 +5497,7 @@
           } else if (sw.style === 'sakura') {
             // PIPOYA Mysterious Object (nazoobj03a, pembeye çevrildi): 30 karelik çiçek gibi açılan enerji patlaması
             if (VFX_SAK.complete && VFX_SAK.naturalWidth) {
-              const fi = Math.min(29, Math.floor(p * 30)), fw = VFX_SAK.naturalWidth / 5, fh = VFX_SAK.naturalHeight / 6, S = Math.max(260, sw.r * 3.0);
+              const fi = Math.min(29, Math.floor(p * 30)), fw = VFX_SAK.naturalWidth / 5, fh = VFX_SAK.naturalHeight / 6, S = sw.r * 4.0;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               for (let k = 0; k < 1; k++) ctx.drawImage(VFX_SAK, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
@@ -5524,7 +5524,7 @@
           } else if (sw.style === 'pumpkin') {
             // Jack: Dolkyns Magic VFX (Starfall Impact, Infernal): kızıl-altın patlama
             if (VFX_JACK.complete && VFX_JACK.naturalWidth) {
-              const S = Math.max(200, sw.r * 2.1), fi = Math.min(15, Math.floor(p * 16));
+              const S = sw.r * 2.41, fi = Math.min(15, Math.floor(p * 16));
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.98;
               ctx.drawImage(VFX_JACK, fi * 128, 0, 128, 128, -S / 2, -S / 2, S, S);
@@ -5533,7 +5533,7 @@
           } else if (sw.style === 'coral') {
             // PIPOYA Warp Portal (mavi): 15 karelik dönen enerji kapısı, patlamanın ortasında açılır
             if (VFX_COR.complete && VFX_COR.naturalWidth) {
-              const fi = Math.min(14, Math.floor(p * 15)), fw = VFX_COR.naturalWidth / 5, fh = VFX_COR.naturalHeight / 3, open = 1 - Math.pow(1 - Math.min(1, p * 3.2), 3), S = Math.max(300, sw.r * 3.4) * (0.35 + 0.65 * open);
+              const fi = Math.min(14, Math.floor(p * 15)), fw = VFX_COR.naturalWidth / 5, fh = VFX_COR.naturalHeight / 3, open = 1 - Math.pow(1 - Math.min(1, p * 3.2), 3), S = sw.r * 3.28 * (0.35 + 0.65 * open);
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               for (let k = 0; k < 1; k++) ctx.drawImage(VFX_COR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
@@ -5560,7 +5560,7 @@
           } else if (sw.style === 'phoenix') {
             // PIPOYA Mysterious Object (mapeffect023): 20 karelik dikenli enerji küresi, patlamanın ortasında oynar
             if (VFX_PHX.complete && VFX_PHX.naturalWidth) {
-              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = Math.max(180, sw.r * 2.3);
+              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = sw.r * 2.3;
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
               for (let k = 0; k < 1; k++) ctx.drawImage(VFX_PHX, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
               ctx.restore();
@@ -5644,7 +5644,7 @@
           } else {
             // Solis: Dolkyns Magic VFX (Arcane Shatter, Infernal): altın kristal patlaması
             if (VFX_LUMI.complete && VFX_LUMI.naturalWidth) {
-              const S = Math.max(240, sw.r * 2.6), fi = Math.min(31, Math.floor(p * 32));
+              const S = sw.r * 2.7, fi = Math.min(31, Math.floor(p * 32));
               ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.98;
               ctx.drawImage(VFX_LUMI, fi * 128, 0, 128, 128, -S / 2, -S / 2, S, S);
