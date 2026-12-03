@@ -4294,15 +4294,23 @@
       const CHR_RIG = { owl: 'dragon' }, rigWalk = {};
       // ---- Ağ bükme (mesh warp) animasyonu: tek parça resmi kesmeden kanat/kuyruk/baş bölgesel bükülür ----
       const WARP = {
-        phoenix: { fr: 0, N: 12, bones: [
-          { px: 118, py: 98, kind: 'wing' }, { px: 95, py: 150, kind: 'tail' }, { px: 172, py: 100, kind: 'head' }
+        // poligonlar ÷3 ölçeğinde (resim 224x244 kare); mask = bölgenin gerçek şekli, pivot = kökü, r0..r1 = köke yakınlık yumuşatması
+        phoenix: { fr: 0, N: 14, bones: [
+          { kind: 'wing', px: 140, py: 88, r0: 8, r1: 46, poly: [[165,50],[125,140],[135,210],[170,275],[215,335],[300,390],[400,425],[480,425],[485,375],[470,320],[440,270],[445,200],[445,130],[425,65],[380,50],[345,65],[320,100],[285,150],[240,120],[200,80]], sc: 3 },
+          { kind: 'tail', px: 125, py: 170, r0: 4, r1: 55, poly: [[30,430],[90,405],[200,430],[300,470],[380,520],[370,610],[300,645],[190,645],[100,605],[40,545]], sc: 3 },
+          { kind: 'head', px: 165, py: 108, r0: 3, r1: 18, poly: [[420,60],[540,35],[650,200],[645,300],[560,345],[450,335],[430,200]], sc: 3 }
         ] }
       };
       const wsm = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-      function warpWeight(kind, x, y) {
-        if (kind === 'wing') { const d = Math.hypot(x - 118, y - 98); return wsm(18, 60, d) * wsm(0, 1, (115 - x) / 35 + 0.3) * wsm(150, 70, y); }
-        if (kind === 'tail') return wsm(100, 45, x) * wsm(105, 140, y) * wsm(0, 60, 100 - x);
-        return wsm(168, 182, x) * wsm(105, 70, y);
+      function warpMasks(cfg, FW, FH) {
+        if (cfg._masks) return cfg._masks;
+        cfg._masks = cfg.bones.map(b => {
+          const A = document.createElement('canvas'); A.width = FW; A.height = FH; const a = A.getContext('2d');
+          a.fillStyle = '#fff'; a.strokeStyle = '#fff'; a.lineWidth = b.kind === 'head' ? 4 : 16; a.lineJoin = 'round'; a.beginPath(); b.poly.forEach((q, k) => { const x = q[0] / b.sc, y = q[1] / b.sc; k ? a.lineTo(x, y) : a.moveTo(x, y); }); a.closePath(); a.fill(); a.stroke();
+          const B = document.createElement('canvas'); B.width = FW; B.height = FH; const bc = B.getContext('2d'); bc.filter = 'blur(3px)'; bc.drawImage(A, 0, 0);
+          const d = bc.getImageData(0, 0, FW, FH).data, m = new Float32Array(FW * FH); for (let k = 0; k < m.length; k++) m[k] = d[k * 4 + 3] / 255; return m;
+        });
+        return cfg._masks;
       }
       function warpTri(c, im, p0, p1, p2) {
         const cx = (p0.X + p1.X + p2.X) / 3, cy = (p0.Y + p1.Y + p2.Y) / 3, ex = 0.6, f = p => [p.X + (p.X - cx > 0 ? ex : -ex), p.Y + (p.Y - cy > 0 ? ex : -ex)];
@@ -4314,11 +4322,13 @@
       }
       // pose: flap (kanat fazı), amp (çırpma şiddeti), tailPh, breathe, lean
       function drawWarped(c, im, cfg, x0, y0, sc, pose) {
-        const N = LOWFX ? 8 : cfg.N, FW = im.naturalWidth / (CHR_N[cfg._id] || 4), FH = im.naturalHeight, off = cfg.fr * FW, g = [];
-        const ang = k => k === 'wing' ? Math.sin(pose.flap) * pose.amp - 0.05 : k === 'tail' ? Math.sin(pose.tail) * 0.2 : Math.sin(pose.head) * 0.06;
+        const N = LOWFX ? 9 : cfg.N, FW = im.naturalWidth / (CHR_N[cfg._id] || 4), FH = im.naturalHeight, off = cfg.fr * FW, g = [], masks = warpMasks(cfg, Math.round(FW), FH);
+        const ang = k => k === 'wing' ? Math.sin(pose.flap) * pose.amp - 0.04 : k === 'tail' ? Math.sin(pose.tail) * 0.22 : Math.sin(pose.head) * 0.06;
+        const angs = cfg.bones.map(b => ang(b.kind));
         for (let j = 0; j <= N; j++) { g[j] = []; for (let i = 0; i <= N; i++) {
           const u = i / N * FW, v = j / N * FH; let X = u, Y = v;
-          for (const b of cfg.bones) { const w = warpWeight(b.kind, u, v); if (w <= 0) continue; const a = ang(b.kind) * w, dx = X - b.px, dy = Y - b.py; X = b.px + dx * Math.cos(a) - dy * Math.sin(a); Y = b.py + dx * Math.sin(a) + dy * Math.cos(a); }
+          const ix = Math.min(Math.round(FW) - 1, Math.round(u)), iy = Math.min(FH - 1, Math.round(v));
+          for (let bi = 0; bi < cfg.bones.length; bi++) { const b = cfg.bones[bi], w = masks[bi][iy * Math.round(FW) + ix] * wsm(b.r0, b.r1, Math.hypot(u - b.px, v - b.py)); if (w <= 0.002) continue; const a = angs[bi] * w, dx = X - b.px, dy = Y - b.py; X = b.px + dx * Math.cos(a) - dy * Math.sin(a); Y = b.py + dx * Math.sin(a) + dy * Math.cos(a); }
           Y += pose.breathe * wsm(180, 40, v) * 1.6;
           g[j][i] = { u: u + off, v, X: x0 + X * sc, Y: y0 + Y * sc };
         } }
@@ -4362,7 +4372,7 @@
           c.rotate(fl * (winged ? 0.07 : 0.1));
           const wcfg = WARP[charId];
           if (wcfg) {
-            wcfg._id = charId; rs.flapPh = (rs.flapPh || 0) + dtS * (moving ? 17 : 9); rs.amp = (rs.amp || 0.3) + ((moving ? 0.5 : 0.3) - (rs.amp || 0.3)) * Math.min(1, dtS * 6);
+            wcfg._id = charId; rs.flapPh = (rs.flapPh || 0) + dtS * (moving ? 17 : 9); rs.amp = (rs.amp || 0.25) + ((moving ? 0.4 : 0.26) - (rs.amp || 0.3)) * Math.min(1, dtS * 6);
             drawWarped(c, ci, wcfg, -dw / 2, -dh, dh / fh, { flap: rs.flapPh, amp: rs.amp, tail: rs.flapPh * 0.55 - 1, head: t * 4.4, breathe: Math.sin(t * 4) });
           } else c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
           c.restore();
