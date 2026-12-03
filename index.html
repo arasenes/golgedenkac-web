@@ -4720,7 +4720,7 @@
       }
 
       // ---- Durum aurası (Binbun Status FX tarzı, kodla): dalgalı enerji kabuğu + yükselen ışık çizgileri + parçacıklar ----
-      const AURA_CHARS = { lumi: 1, fox: 1 };
+      const AURA_CHARS = {}; // durum aurası pasif (denendi, kaldırıldı); { lumi: 1, fox: 1 } ile açılır
       function drawStatusAura(c, x, y, scale, t, rgb, speed, vx, vy) {
         const R = 33 * scale, cy = y - 4 * scale, k = Math.min(1, speed / 160);
         c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
