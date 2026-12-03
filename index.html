@@ -4724,17 +4724,17 @@
         const ch = getChar(), bob = Math.sin(t * 5.2) * 2.2, px = player.x, py = player.y + bob, scale = 1.2 + Math.min(0.26, powerLevel * 0.012);
         const trailId = save.selectedTrail || 'classic';
 
-        // Belirgin ışık izi: arkadan incelen, parlayan şerit (additive)
+        // Işık izi: gövdeden başlayan, arkaya doğru incelip sönen yumuşak şerit (additive)
         if (player.trail.length > 2) {
-          const T = player.trail, n = T.length; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+          const T = player.trail, n = T.length, oy = -9 * scale; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           for (let pass = 0; pass < 2; pass++) {
             for (let i = 1; i < n; i++) {
-              const a = Math.max(0, Math.min(1, T[i].life / 0.55)), w = (pass ? 9 : 34) * scale * a + 1;
-              ctx.strokeStyle = pass ? `rgba(255, 255, 255, ${a * 0.8})` : `rgba(${ch.trailRgba}, ${a * 0.4})`; ctx.lineWidth = w;
-              ctx.beginPath(); ctx.moveTo(T[i - 1].x, T[i - 1].y); ctx.lineTo(T[i].x, T[i].y); ctx.stroke();
+              const a = Math.max(0, Math.min(1, T[i].life / 0.55)), k = Math.pow(a, 1.6), w = (pass ? 3.2 : 15) * scale * k + 0.5;
+              ctx.strokeStyle = pass ? `rgba(255, 255, 255, ${k * 0.45})` : `rgba(${ch.trailRgba}, ${k * 0.2})`; ctx.lineWidth = w;
+              ctx.beginPath(); ctx.moveTo(T[i - 1].x, T[i - 1].y + oy); ctx.lineTo(T[i].x, T[i].y + oy); ctx.stroke();
             }
           }
-          for (let i = 0; i < n; i += 3) { const a = T[i].life / 0.55; ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.9})`; ctx.beginPath(); ctx.arc(T[i].x + Math.sin(i * 7 + t * 9) * 6 * (1 - a), T[i].y + Math.cos(i * 5 + t * 8) * 6 * (1 - a), 1.6 + 2.2 * a, 0, 6.2832); ctx.fill(); }
+          for (let i = 0; i < n; i += 4) { const a = T[i].life / 0.55; ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.55})`; ctx.beginPath(); ctx.arc(T[i].x + Math.sin(i * 7 + t * 9) * 5 * (1 - a), T[i].y + oy + Math.cos(i * 5 + t * 8) * 5 * (1 - a), 1.2 + 1.6 * a, 0, Math.PI * 2); ctx.fill(); }
           ctx.restore();
         }
         // Cosmetic Movement Trails!
