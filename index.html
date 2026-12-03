@@ -4757,7 +4757,7 @@
           } else if (trailId === 'galaxy') {
             ctx.fillStyle = idx % 2 === 0 ? `rgba(192, 132, 252, ${a * 0.48})` : `rgba(232, 121, 249, ${a * 0.38})`;
             ctx.beginPath(); ctx.arc(tr.x, tr.y, 13 * a, 0, Math.PI * 2); ctx.fill();
-          } else {
+          } else if (SHOW_LIGHT_TRAIL) {
             ctx.fillStyle = `rgba(${ch.trailRgba}, ${a * 0.28})`;
             ctx.beginPath(); ctx.arc(tr.x, tr.y, 11 * scale * a, 0, Math.PI * 2); ctx.fill();
           }
