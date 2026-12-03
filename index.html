@@ -2018,40 +2018,40 @@
       const SFX_BASE = 'audio/sfx/';
       const CHAR_REAL_SFX = {
         phoenix: [
-          { path: 'dark_magic.ogg', vol: 0.85, rate: 0.95, maxMs: 1700 },
-          { path: 'hawk.ogg', vol: 0.6, rate: 0.96, maxMs: 1500 }
+          { path: 'dark_magic.ogg', vol: 0.8, rate: 0.95, maxMs: 1700 },
+          { path: 'hawk_cry.ogg', vol: 0.8, rate: 0.8, maxMs: 1700 }
         ],
         fox: [
           { path: 'zap_chain.ogg', vol: 0.95, rate: 1.0, maxMs: 1400 },
           { path: 'explosion2.ogg', vol: 0.4, rate: 1.1, maxMs: 1100 }
         ],
         owl: [
-          { path: 'ice_magic.ogg', vol: 0.9, rate: 1.0, maxMs: 1500 },
-          { path: 'ice_crash.ogg', vol: 0.6, rate: 1.15, maxMs: 1200 }
+          { path: 'ice_magic.ogg', vol: 0.85, rate: 1.0, maxMs: 1500 },
+          { path: 'hawk_b.ogg', vol: 0.7, rate: 1.0, maxMs: 1500 }
         ],
         shroom: [
           { path: 'clock.ogg', vol: 0.9, rate: 1.0, maxMs: 1500 },
           { path: 'sparkle.ogg', vol: 0.6, rate: 1.1, maxMs: 1400 }
         ],
         star: [
-          { path: 'shield_hum.ogg', vol: 0.85, rate: 1.0, maxMs: 1500 },
-          { path: 'vortex.ogg', vol: 0.5, rate: 1.1, maxMs: 1300 }
+          { path: 'shield_hum.ogg', vol: 0.8, rate: 1.0, maxMs: 1500 },
+          { path: 'hawk_b.ogg', vol: 0.6, rate: 1.2, maxMs: 1400 }
         ],
         dragon: [
-          { path: 'electric.ogg', vol: 0.88, rate: 1.15, maxMs: 1450 },
-          { path: 'thunder.ogg', vol: 0.82, rate: 1.08, maxMs: 1500 }
+          { path: 'electric.ogg', vol: 0.8, rate: 1.15, maxMs: 1450 },
+          { path: 'hawk_a.ogg', vol: 0.8, rate: 0.85, maxMs: 1500 }
         ],
         sakura: [
-          { path: 'swoosh.ogg', vol: 0.85, rate: 1.2, maxMs: 1000 },
-          { path: 'wind_chimes.ogg', vol: 0.78, rate: 1.1, maxMs: 1500 }
+          { path: 'wind_chimes.ogg', vol: 0.7, rate: 1.1, maxMs: 1500 },
+          { path: 'hawk_c.ogg', vol: 0.55, rate: 1.25, maxMs: 1200 }
         ],
         pumpkin: [
-          { path: 'monster.ogg', vol: 0.82, rate: 1.08, maxMs: 1450 },
-          { path: 'wind.ogg', vol: 0.60, rate: 1.15, maxMs: 1450 }
+          { path: 'monster.ogg', vol: 0.75, rate: 1.08, maxMs: 1450 },
+          { path: 'hawk_a.ogg', vol: 0.7, rate: 0.75, maxMs: 1500 }
         ],
         coral: [
-          { path: 'portal.ogg', vol: 0.95, rate: 1.0, maxMs: 1400 },
-          { path: 'splash.ogg', vol: 0.5, rate: 1.05, maxMs: 1200 }
+          { path: 'portal.ogg', vol: 0.85, rate: 1.0, maxMs: 1400 },
+          { path: 'hawk_c.ogg', vol: 0.75, rate: 1.1, maxMs: 1200 }
         ],
         lumi: [
           { path: 'crystal.ogg', vol: 0.95, rate: 1.0, maxMs: 1400 },
@@ -4290,6 +4290,7 @@
   c.restore();
 }
       const CHR_RIG = { owl: 'dragon' }, rigWalk = {};
+      const WINGED = { coral: 1, dragon: 1, phoenix: 1, pumpkin: 1, sakura: 1, star: 1 };
       rigLoad('dragon', ['head', 'body', 'arm', 'leg', 'tail', 'wing'], () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} });
       
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
@@ -4308,16 +4309,23 @@
           const moving = nowMs - rs.at < 140, dtS = Math.min(0.1, (nowMs - rs.last) / 1000); rs.last = nowMs;
           rs.fly = Math.max(0, Math.min(1, rs.fly + (moving ? 1 : -1) * dtS * 5));
           const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), wp = Math.abs(walkPhase || 0);
-          const fi = moving ? Math.floor(wp / (3.6 / N)) % N : (CHR_IDLE[charId] || 0);
-          const bob = moving ? Math.sin(t * 8) * 2 * scale : Math.sin(t * 3) * 0.8 * scale;
+          const winged = !!WINGED[charId];
+          let fi = moving ? Math.floor(wp / (3.6 / N)) % N : (CHR_IDLE[charId] || 0);
+          let bob = moving ? Math.sin(t * 8) * 2 * scale : Math.sin(t * 3) * 0.8 * scale;
+          let hover = 0;
+          if (winged) { // kanatlı: hep havada asılı, kanat çırpar (çerçeveler kanat pozlarını içerir); hareket edince çırpma hızlanır
+            fi = Math.floor(t * (moving ? 13 : 8)) % N;
+            hover = (7 + fl * 3) * scale; bob = Math.sin(t * (moving ? 7 : 4)) * (moving ? 2.4 : 2) * scale;
+            c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 18 * scale, (11 - (bob / scale) * 0.6) * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore();
+          }
           if (!(charFxOn && AURA_CHARS[charId])) { // karakter rengi hâle: duruyorken hafif (koyu karakterler karanlıkta okunsun), hareket edince havalanır ve güçlü ışık saçar
             c.save(); c.globalCompositeOperation = 'lighter';
             const g = c.createRadialGradient(x, y - 4 * scale, 2, x, y - 4 * scale, (30 + 6 * fl) * scale); const gcol = CHR_GLOW[charId] || '200,255,200'; g.addColorStop(0, `rgba(${gcol},${0.26 + 0.3 * fl})`); g.addColorStop(1, `rgba(${gcol},0)`);
             c.fillStyle = g; c.beginPath(); c.arc(x, y - 4 * scale, 34 * scale, 0, 6.2832); c.fill(); c.restore();
           }
-          c.save(); c.translate(x, y + 17 * scale + bob - fl * 9 * scale);
+          c.save(); c.translate(x, y + 17 * scale + bob - (winged ? hover : fl * 9 * scale));
           if (lookX < -0.15) c.scale(-1, 1);
-          c.rotate(fl * 0.1);
+          c.rotate(fl * (winged ? 0.07 : 0.1));
           c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
           c.restore();
           return;
