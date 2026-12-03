@@ -4910,10 +4910,20 @@
         const anim = !!im._anim, iw = anim ? im.naturalWidth / 4 : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
         const w = s.wobble || 0, fly = !!SPR_FLY[s.type], bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % 4 : 0;
         const jit = s.charge > 0 ? (Math.random() - 0.5) * 5 : 0;
-        c.save(); c.translate(s.x + jit, s.y + bob + jit);
+        // yürüme animasyonu: gerçek yer değiştirmeden hız ölçülür; yürürken adım adım zıplar, yalpalar, iner inmez ezilir
+        const nowT = performance.now();
+        if (s._pt === undefined) { s._pt = nowT; s._px = s.x; s._py = s.y; s._mv = 0; }
+        else if (nowT - s._pt > 8) { const dts = Math.min(0.1, (nowT - s._pt) / 1000), tg = Math.min(1, Math.hypot(s.x - s._px, s.y - s._py) / dts / 90); s._mv += (tg - s._mv) * Math.min(1, dts * 9); s._pt = nowT; s._px = s.x; s._py = s.y; }
+        let hopY = 0, walkRot = 0, walkSq = 1;
+        if (!anim && !fly && s.type !== 'comet' && s._mv > 0.05) {
+          const ph = w * 1.75, hp = Math.abs(Math.sin(ph)), m = s._mv;
+          hopY = -hp * dh * 0.07 * m; walkRot = Math.sin(ph) * 0.1 * m; walkSq = 1 + (1 - hp) * 0.06 * m - hp * 0.025 * m;
+        }
+        c.save(); c.translate(s.x + jit, s.y + bob + jit + hopY);
+        if (walkRot) c.rotate(walkRot);
         if (ghost) c.globalAlpha *= 0.3;
         if (s.type === 'comet') c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); else { c.scale(s.facing || 1, 1); c.rotate(Math.sin(w * 1.3) * 0.045); }
-        c.scale(1 / sq, sq); if (s.dashTime > 0) c.scale(1.12, 0.9);
+        c.scale(1 / sq, sq); if (walkSq !== 1) c.scale(1 / walkSq, walkSq); if (s.dashTime > 0) c.scale(1.12, 0.9);
         if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
