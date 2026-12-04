@@ -2603,7 +2603,7 @@
         if (!front) {
           if (!lit) {
             for (let j = 0; j < 0; j++) { const p = (t * 0.8 + ph + j * 0.5) % 1; c.strokeStyle = `rgba(${st.rgb},${0.55 * (1 - p)})`; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 14 + p * 26, 0, 6.2832); c.stroke(); }
-          } else {
+          } else if (false) {
             c.save(); c.rotate(t * 0.45);
             if (!LOWFX) { c.fillStyle = `rgba(${st.rgb},0.06)`; for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(0, 0); c.lineTo(-7, -50); c.lineTo(7, -50); c.closePath(); c.fill(); } }
             c.strokeStyle = `rgba(${st.rgb},0.4)`; c.lineWidth = 2; c.setLineDash([5, 9]); c.beginPath(); c.arc(0, 0, 37, 0, 6.2832); c.stroke(); c.setLineDash([]);
@@ -2634,7 +2634,6 @@
           c.drawImage(im, -W / 2, 0, W, H);
           if (lit) { const fl = 0.75 + 0.25 * Math.sin(t * 9 + ph) * Math.cos(t * 5.3); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, H * 0.55, 1, 0, H * 0.55, 26); g.addColorStop(0, `rgba(${st.rgb},${0.42 * fl})`); g.addColorStop(1, `rgba(${st.rgb},0)`); c.fillStyle = g; c.beginPath(); c.arc(0, H * 0.55, 26, 0, 6.2832); c.fill(); }
           c.restore();
-          if (lit) { c.save(); c.translate(l.x, l.y); c.strokeStyle = `rgba(${st.rgb},0.7)`; c.lineWidth = 2.5; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, 27, -Math.PI / 2, -Math.PI / 2 + Math.max(0, Math.min(1, l.timer / 9.5)) * 6.2832); c.stroke(); c.restore(); }
           return;
         }
         c.save(); c.translate(l.x, l.y); c.scale(1.25, 1.25); c.lineJoin = 'round'; c.lineCap = 'round';
