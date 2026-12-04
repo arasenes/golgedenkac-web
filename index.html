@@ -964,6 +964,9 @@
     #mapMods .mm { font-weight: 800; font-size: 11.5px; letter-spacing: 0.3px; padding: 5px 11px; border-radius: 11px; text-shadow: 0 1px 4px rgba(0,0,0,0.7); max-width: 92vw; }
     #mapMods .mm.pos { background: rgba(34,197,94,0.22); color: #bbf7d0; border: 1px solid rgba(34,197,94,0.55); }
     #mapMods .mm.neg { background: rgba(239,68,68,0.2); color: #fecaca; border: 1px solid rgba(239,68,68,0.55); }
+    #mapMenu { position: absolute; left: 0; right: 0; bottom: calc(max(env(safe-area-inset-bottom, 0px), 28px) + 72px); display: none; justify-content: center; gap: 10px; z-index: 3; padding: 0 12px; }
+    #mapMenu .mapMB { background: rgba(10, 14, 28, 0.78); border: 2px solid rgba(255, 233, 168, 0.5); color: #fff4d6; font-family: var(--font-title); font-size: 16px; padding: 8px 15px; border-radius: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; backdrop-filter: blur(4px); }
+    #mapMenu .mapMB:active { transform: translateY(1px); }
     #mapBiome { font-family: var(--font-title); font-size: 38px; color: #fff4d6; text-shadow: 0 0 22px rgba(245, 158, 11, 0.5), 0 3px 0 rgba(0, 0, 0, 0.6); line-height: 1; }
     #mapSub { margin-top: 6px; font-weight: 800; font-size: 12px; letter-spacing: 1.6px; color: #ffe9a8; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
     #mapGoBtn { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(env(safe-area-inset-bottom, 0px), 28px); min-width: 220px; flex: none; }
@@ -1198,6 +1201,7 @@
   <div class="overlay hidden" id="mapScreen">
     <canvas id="mapCanvas"></canvas>
     <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapStars"></div><div id="mapMods"></div></div>
+    <div id="mapMenu"><button type="button" class="mapMB" id="mapSoundBtn" aria-label="Ses">🔊</button><button type="button" class="mapMB" id="mapShopBtn">🛒 <span>Mağaza</span></button><button type="button" class="mapMB" id="mapHomeBtn">🏠 <span>Menü</span></button></div>
     <button class="btn-primary" id="mapGoBtn">Devam</button>
     <button type="button" id="mapPrev" aria-label="Önceki bölge">‹</button><button type="button" id="mapNext" aria-label="Sonraki bölge">›</button><button type="button" id="mapBack">Geri</button>
   </div>
@@ -1987,7 +1991,7 @@
 
       function tickAmbientMusic(dt) {
         const shouldPlay = audioUnlocked && soundOn && save.settings.music !== false;
-        const inMenu = state === 'menu' || (state === 'shop' && returnFromShop !== 'playing');
+        const inMenu = state === 'menu' || (state === 'shop' && returnFromShop !== 'playing' && returnFromShop !== 'map');
 
         let targetKey = '', targetFile = '', targetVol = 0;
         if (shouldPlay && inMenu) {
@@ -2866,7 +2870,7 @@
       }
       function openMap(onGo) {
         const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length];
-        mapBi = bi % BIOMES.length; renderBiomeMods(bi);
+        mapBi = bi % BIOMES.length; renderBiomeMods(bi); { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'flex'; }
         mapNewBiome = level > 1 && (level - 1) % 10 === 0;
         mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
         mapSubEl.textContent = (mapNewBiome ? tr('YENİ BÖLGE • ', 'NEW REALM • ') : '') + tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '');
@@ -2884,7 +2888,7 @@
       }
       function closeMap() {
         if (!mapOpen) return;
-        mapOpen = false; mapScreen.classList.add('hidden'); mapBrowse = false; [mapPrev, mapNext, mapBack].forEach(e => { e.style.display = 'none'; });
+        mapOpen = false; mapScreen.classList.add('hidden'); mapBrowse = false; { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'none'; } [mapPrev, mapNext, mapBack].forEach(e => { e.style.display = 'none'; });
         if (mapBi !== currentBiome) { currentBiome = mapBi; paintForestEnvironment(); }
         const cb = mapOnGo; mapOnGo = null; if (cb) cb();
       }
@@ -2892,7 +2896,7 @@
       // ===== Bölüm gezgini (ana menüden): bölgeleri gez, istediğin bölümden başla =====
       const mapPrev = document.getElementById('mapPrev'), mapNext = document.getElementById('mapNext'), mapBack = document.getElementById('mapBack');
       function mapBrowseRefresh() {
-        const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length]; mapBi = bi % BIOMES.length; renderBiomeMods(bi);
+        const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length]; mapBi = bi % BIOMES.length; renderBiomeMods(bi); { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'none'; }
         mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
         mapSubEl.textContent = tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '') + '  (' + (bi + 1) + '. ' + tr('BÖLGE', 'REALM') + ')';
         mapGoBtn.textContent = tr('Buradan Başla', 'Start Here');
@@ -3595,7 +3599,8 @@
       function closeShop() {
         shopScreen.classList.add('hidden');
         if (returnFromShop === 'over') { overScreen.classList.remove('hidden'); state = 'over'; }
-        else if (returnFromShop === 'playing') {
+        else if (returnFromShop === 'playing' || returnFromShop === 'map') {
+          shopScreen.style.zIndex = '';
           const ch = getChar();
           maxLives = ch.maxLives + (save.shopLevels.maxHp || 0);
           lives = Math.min(maxLives, lives);
@@ -3603,11 +3608,18 @@
           player.charges = Math.min(player.maxCharges, Math.max(1, player.charges));
           renderLives();
           paintForestEnvironment();
-          state = 'playing';
+          state = returnFromShop === 'map' ? 'map' : 'playing';
         }
         else { startScreen.classList.remove('hidden'); state = 'menu'; updateHeroSpotlight(); buildCharacterSelector(); paintForestEnvironment(); }
       }
       hudShopBtn.addEventListener('click', (e) => { e.stopPropagation(); if (state === 'playing') openShop('playing'); });
+      // ===== Bölüm haritası menüsü: ses, mağaza, ana menü =====
+      { const mS = document.getElementById('mapSoundBtn'), mSh = document.getElementById('mapShopBtn'), mH = document.getElementById('mapHomeBtn');
+        const syncMS = () => { if (mS) mS.innerHTML = iconSvg(soundOn ? '🔊' : '🔇'); };
+        if (mS) { syncMS(); mS.addEventListener('click', (e) => { e.stopPropagation(); soundOn = !soundOn; soundBtn.innerHTML = iconSvg(soundOn ? '🔊' : '🔇'); syncMS(); }); }
+        if (mSh) mSh.addEventListener('click', (e) => { e.stopPropagation(); if (!mapOpen || mapBrowse) return; shopScreen.style.zIndex = '40'; openShop('map'); });
+        if (mH) mH.addEventListener('click', (e) => { e.stopPropagation(); if (!mapOpen) return; mapOpen = false; mapScreen.classList.add('hidden'); mapBrowse = false; mapOnGo = null; const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'none'; hazards = []; projectiles = []; goToMainMenu(); });
+      }
       openShopBtn.addEventListener('click', () => openShop('menu'));
       overShopBtn.addEventListener('click', () => openShop('over'));
       closeShopBtn.addEventListener('click', closeShop);
