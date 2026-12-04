@@ -2592,9 +2592,41 @@
         c.fillStyle = col; c.beginPath(); c.moveTo(x, y - sz * 1.9 * f); c.quadraticCurveTo(x + w, y - sz * 0.5, x, y + sz * 0.5); c.quadraticCurveTo(x - w, y - sz * 0.5, x, y - sz * 1.9 * f); c.fill();
         c.fillStyle = '#fffbe6'; c.beginPath(); c.ellipse(x, y - sz * 0.2, w * 0.38, sz * 0.7, 0, 0, 6.2832); c.fill();
       }
+      // Fenerin özel katmanı: dokun-ipucu halkası, dönen rün çemberi + ışık huzmeleri, bölgeye özel parçacıklar
+      function lanternGlint(c, x, y, s, col, a) {
+        c.globalAlpha = Math.max(0, Math.min(1, a)); c.fillStyle = col; c.beginPath();
+        c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s * 0.8, y); c.quadraticCurveTo(x, y, x, y + s); c.quadraticCurveTo(x, y, x - s * 0.8, y); c.quadraticCurveTo(x, y, x, y - s); c.fill();
+      }
+      function lanternAura(c, l, t, st, bi, front) {
+        const lit = l.lit, ph = l.x * 0.07, N = LOWFX ? 3 : (lit ? 8 : 4), k = lit ? 1 : 0.55;
+        c.save(); c.translate(l.x, l.y); c.lineCap = 'round';
+        if (!front) {
+          if (!lit) {
+            for (let j = 0; j < 2; j++) { const p = (t * 0.8 + ph + j * 0.5) % 1; c.strokeStyle = `rgba(${st.rgb},${0.55 * (1 - p)})`; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 14 + p * 26, 0, 6.2832); c.stroke(); }
+          } else {
+            c.save(); c.rotate(t * 0.45);
+            if (!LOWFX) { c.fillStyle = `rgba(${st.rgb},0.10)`; for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(0, 0); c.lineTo(-7, -50); c.lineTo(7, -50); c.closePath(); c.fill(); } }
+            c.strokeStyle = `rgba(${st.rgb},0.4)`; c.lineWidth = 2; c.setLineDash([5, 9]); c.beginPath(); c.arc(0, 0, 37, 0, 6.2832); c.stroke(); c.setLineDash([]);
+            c.restore();
+          }
+        } else {
+          c.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < N; i++) {
+            const p = (t * (lit ? 0.55 : 0.35) + i / N + ph) % 1, a = (1 - p) * k, s = i * 5.1 + ph;
+            if (bi === 0 || bi === 2) { c.globalAlpha = a; c.fillStyle = i % 2 ? '#ffd27a' : '#ff9a3c'; c.beginPath(); c.arc(Math.sin(s + t * 2) * 9 * (0.4 + p), -8 - p * 48, 2.4 * (1 - p) + 0.7, 0, 6.2832); c.fill(); }
+            else if (bi === 1) { c.globalAlpha = a; c.strokeStyle = '#ecfccb'; c.lineWidth = 1.2; c.beginPath(); c.arc(Math.sin(s + t) * 8, 8 - p * 44, 1.5 + p * 2.6, 0, 6.2832); c.stroke(); }
+            else if (bi === 4) { const g = t * 1.7 + i * 6.2832 / N; lanternGlint(c, Math.cos(g) * 25, Math.sin(g) * 9, 3.2, '#f5e8ff', k); }
+            else if (bi === 6) { const g = p * 8 + i; c.globalAlpha = a * 0.8; c.fillStyle = '#bae6fd'; c.beginPath(); c.arc(Math.cos(g) * (3 + p * 9), -12 - p * 48, 2.6 * (1 - p) + 0.6, 0, 6.2832); c.fill(); }
+            else { const ang = s * 1.7 + i, rad = 16 + (i * 7 % 13), sz = 1.5 + 3.2 * Math.sin(p * Math.PI); lanternGlint(c, Math.cos(ang) * rad, Math.sin(ang) * rad * 0.9 - 4, sz, bi === 5 ? '#ffe9a8' : '#ffffff', k); }
+          }
+        }
+        c.restore();
+      }
       function drawLantern(c, l, t) {
         const bi = (l.bi | 0) % 8, st = LANTERN_STYLE[bi], lit = l.lit, ph = l.x * 0.07, sw = Math.sin(t * 1.6 + ph);
+        lanternAura(c, l, t, st, bi, false);
         c.save(); c.translate(l.x, l.y); c.scale(1.25, 1.25); c.lineJoin = 'round'; c.lineCap = 'round';
+        if (bi !== 4 && bi !== 7) c.translate(0, Math.sin(t * 2.1 + ph) * 2);
         const body = '#1b2233', line = lit ? st.col : '#64748b';
         c.lineWidth = 2; c.strokeStyle = line;
         if (bi === 0) { // kâğıt fener
@@ -2644,6 +2676,7 @@
           c.closePath(); c.fill(); c.stroke();
         }
         c.restore();
+        lanternAura(c, l, t, st, bi, true);
         if (lit) { // kalan süre halkası
           c.save(); c.translate(l.x, l.y); c.strokeStyle = `rgba(${st.rgb},0.7)`; c.lineWidth = 2.5; c.lineCap = 'round';
           c.beginPath(); c.arc(0, 0, 27, -Math.PI / 2, -Math.PI / 2 + Math.max(0, Math.min(1, l.timer / 9.5)) * 6.2832); c.stroke(); c.restore();
