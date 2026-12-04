@@ -4405,7 +4405,7 @@
         c.drawImage(SPR_A, 0, 0, px, px, x0, y0, units, units);
       }
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
-      const CHR_A = {}, CHR_N = { shroom: 8 }, CHR_IDLE = { shroom: 2 }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
+      const CHR_A = {}, CHR_N = { shroom: 8, pumpkin: 8 }, CHR_SCALE = { pumpkin: 1.2 }, CHR_IDLE = { shroom: 2 }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
       ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp'; CHR_A[id] = im; });
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
       let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
@@ -4544,7 +4544,7 @@
         }
         const ci = CHR_A[charId];
         if (ci && ci.complete && ci.naturalWidth) {
-          const N = CHR_N[charId] || 4, fw = ci.naturalWidth / N, fh = ci.naturalHeight, dh = 52 * scale, dw = dh * fw / fh;
+          const N = CHR_N[charId] || 4, fw = ci.naturalWidth / N, fh = ci.naturalHeight, dh = 52 * scale * (CHR_SCALE[charId] || 1), dw = dh * fw / fh;
           const rs = rigWalk['s_' + charId] || (rigWalk['s_' + charId] = { wp: walkPhase || 0, at: 0, fly: 0, last: performance.now() }), nowMs = performance.now();
           if (Math.abs((walkPhase || 0) - rs.wp) > 0.001) { rs.wp = walkPhase; rs.at = nowMs; }
           const moving = nowMs - rs.at < 140, dtS = Math.min(0.1, (nowMs - rs.last) / 1000); rs.last = nowMs;
