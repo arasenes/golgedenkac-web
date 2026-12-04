@@ -5016,6 +5016,34 @@
         .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
       const SPR_K = { bat: 3.8, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
       function spriteFor(s) { const base = s.isBoss ? 'boss' + (s.bossKind | 0) : s.type, ids = s.isBoss && !s.isRealm ? [base + 'b', base] : [base]; for (const id of ids) { const ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; if (im && im.complete && im.naturalWidth) return im; } return null; } // ara boss (b) ve bölge boss'u farklı görsel
+      // ===== İskeletli robot (Kabus Robotu): parçalı çizim, elle yazılmış yürüme animasyonu =====
+      const ROBOT = { img: new Image(), ok: false, R: {"torso": [0, 0, 227, 175], "shL": [229, 0, 53, 120], "shR": [284, 0, 53, 119], "head": [339, 0, 97, 111], "uaR": [438, 0, 47, 108], "uaL": [0, 177, 49, 107], "faL": [51, 177, 53, 101], "faR": [106, 177, 50, 101], "thR": [158, 177, 44, 89], "thL": [204, 177, 44, 88], "handL": [250, 177, 65, 78], "handR": [317, 177, 66, 76], "neck": [385, 177, 51, 67], "hips": [0, 286, 87, 59], "ftL": [89, 286, 55, 55], "ftR": [146, 286, 77, 52]} };
+      ROBOT.img.onload = () => { ROBOT.ok = true; }; ROBOT.img.src = 'img/robot_parts.webp';
+      function drawRobotRig(c, sc, ph, amp, t) {
+        const R = ROBOT.R, im = ROBOT.img;
+        const part = (n) => { const r = R[n]; c.drawImage(im, r[0], r[1], r[2], r[3], -r[2] / 2, 0, r[2], r[3]); };
+        const sL = Math.sin(ph), sR = -sL, bob = -Math.abs(sL) * 7 * amp, breathe = 1 + Math.sin(t * 2.1) * 0.012;
+        c.save(); c.scale(sc, sc); c.translate(0, -278);
+        const leg = (side, sn, nth, nsh, nft) => {
+          const lift = Math.max(0, sn);
+          c.save(); c.translate(side * (26 + 2 * lift), 308 + bob); part(nth);
+          c.translate(0, R[nth][3] - 14); c.save(); c.scale(1, 1 - 0.22 * lift + 0.04 * (-bob / 7)); part(nsh); c.restore();
+          c.translate(0, (R[nsh][3] - 12) * (1 - 0.22 * lift)); c.rotate(-side * 0.12 * lift); part(nft); c.restore();
+        };
+        leg(-1, sL, 'thL', 'shL', 'ftL'); leg(1, sR, 'thR', 'shR', 'ftR');
+        const arm = (side, so, nua, nfa, nhd) => {
+          const th = 0.1 + 0.32 * amp * so, rf = 0.12 + 0.25 * amp * Math.sin(ph + (side < 0 ? 0 : Math.PI) + 1.2);
+          c.save(); c.translate(side * 106, 118 + bob); c.rotate(-side * th); part(nua);
+          c.translate(0, R[nua][3] - 12); c.rotate(-side * rf); part(nfa);
+          c.translate(0, R[nfa][3] - 14); c.rotate(-side * rf * 0.3); part(nhd); c.restore();
+        };
+        arm(-1, sR, 'uaL', 'faL', 'handL'); arm(1, sL, 'uaR', 'faR', 'handR');
+        c.save(); c.translate(0, 265 + bob); part('hips'); c.restore();
+        c.save(); c.translate(0, 275 + bob); c.rotate(sL * 0.03 * amp); c.scale(1, breathe); c.translate(0, -175);
+        c.save(); c.translate(0, -12); part('neck'); c.restore(); part('torso');
+        c.translate(0, 16); c.rotate(Math.sin(ph - 0.6) * 0.05 * amp); c.translate(0, -111); part('head'); c.restore();
+        c.restore();
+      }
       function drawShadowSprite(s, im, c, ghost) {
         const k = s.isBoss ? 3.35 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss && s.isRealm ? 1.08 : 1);
         const anim = !!im._anim, iw = anim ? im.naturalWidth / 4 : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
@@ -5035,7 +5063,11 @@
         if (ghost) c.globalAlpha *= 0.3;
         if (s.type === 'comet') c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); else { c.scale(s.facing || 1, 1); c.rotate(Math.sin(w * 1.3) * 0.045); }
         c.scale(1 / sq, sq); if (walkSq !== 1) c.scale(1 / walkSq, walkSq); if (s.dashTime > 0) c.scale(1.12, 0.9);
-        if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+        if (ROBOT.ok && s.isBoss && !s.isRealm && (s.bossKind | 0) === 4) {
+          if (s._rt === undefined) { s._rt = nowT; s._rp = Math.random() * 6; }
+          else if (nowT - s._rt > 5) { s._rp += Math.min(0.1, (nowT - s._rt) / 1000) * (2.6 + 6.2 * s._mv); s._rt = nowT; }
+          drawRobotRig(c, md / 550, s._rp, 0.3 + 0.7 * s._mv, nowT / 1000);
+        } else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
         if (s.isElite && s.hp > 1) { c.save(); c.strokeStyle = 'rgba(251,113,133,0.8)'; c.lineWidth = 2.2; c.beginPath(); c.arc(s.x, s.y, s.r + 4, 0, 6.2832); c.stroke(); c.restore(); }
