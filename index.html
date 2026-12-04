@@ -5115,9 +5115,9 @@
         const hid = s.isBoss && !anim ? HEADMAP.get(im) : null, himg = hid ? HEADIMG[hid] : null;
         if (himg && himg.complete && himg.naturalWidth) { // bossun gövdesi yok: sadece kafa süzülür, adımla yalpalar, bakınır
           const mv = s._mv || 0, hph = w * 1.75, tt = nowT / 1000, hw = md * 0.9, hh = hw * himg.naturalHeight / himg.naturalWidth; s._hdh = hh;
-          const hov = -hh * 0.08 - Math.abs(Math.sin(hph - 0.5)) * hh * 0.018 * mv + Math.sin(tt * 2.3 + s.x * 0.02) * hh * 0.012, tilt = Math.sin(hph - 0.7) * 0.035 * mv + Math.sin(tt * 1.3 + s.x * 0.01) * 0.02;
+          const sw = Math.sin(tt * 1.5 + s.x * 0.01) * (1 + mv * 0.8), hov = -hh * 0.08, tilt = sw * 0.045, swx = sw * hw * 0.035; // yalnızca sağa sola salınır
           c.save(); c.fillStyle = 'rgba(0,0,0,0.32)'; c.beginPath(); c.ellipse(0, hh * 0.5 + 6, hw * 0.34 * (1 + hov / hh * 0.5), hw * 0.07, 0, 0, 6.2832); c.fill(); c.restore();
-          c.save(); c.translate(0, hov); c.rotate(tilt); c.drawImage(himg, -hw / 2, -hh / 2, hw, hh); c.restore();
+          c.save(); c.translate(swx, hov); c.rotate(tilt); c.drawImage(himg, -hw / 2, -hh / 2, hw, hh); c.restore();
         } else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
