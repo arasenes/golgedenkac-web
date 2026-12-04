@@ -960,6 +960,10 @@
     #mapScreen { padding: 0; background: #070b14; backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 22; }
     #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     #mapHead { position: absolute; left: 0; right: 0; top: max(env(safe-area-inset-top, 0px), 26px); text-align: center; pointer-events: none; padding: 0 16px; }
+    #mapMods { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    #mapMods .mm { font-weight: 800; font-size: 11.5px; letter-spacing: 0.3px; padding: 5px 11px; border-radius: 11px; text-shadow: 0 1px 4px rgba(0,0,0,0.7); max-width: 92vw; }
+    #mapMods .mm.pos { background: rgba(34,197,94,0.22); color: #bbf7d0; border: 1px solid rgba(34,197,94,0.55); }
+    #mapMods .mm.neg { background: rgba(239,68,68,0.2); color: #fecaca; border: 1px solid rgba(239,68,68,0.55); }
     #mapBiome { font-family: var(--font-title); font-size: 38px; color: #fff4d6; text-shadow: 0 0 22px rgba(245, 158, 11, 0.5), 0 3px 0 rgba(0, 0, 0, 0.6); line-height: 1; }
     #mapSub { margin-top: 6px; font-weight: 800; font-size: 12px; letter-spacing: 1.6px; color: #ffe9a8; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
     #mapGoBtn { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(env(safe-area-inset-bottom, 0px), 28px); min-width: 220px; flex: none; }
@@ -1193,7 +1197,7 @@
   <!-- Bölüm haritası -->
   <div class="overlay hidden" id="mapScreen">
     <canvas id="mapCanvas"></canvas>
-    <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapStars"></div></div>
+    <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapStars"></div><div id="mapMods"></div></div>
     <button class="btn-primary" id="mapGoBtn">Devam</button>
     <button type="button" id="mapPrev" aria-label="Önceki bölge">‹</button><button type="button" id="mapNext" aria-label="Sonraki bölge">›</button><button type="button" id="mapBack">Geri</button>
   </div>
@@ -1561,6 +1565,23 @@
         { tr: 'Gece Gökyüzü', en: 'Midnight Sky', sky: ['#04061a', '#0f1538', '#27307a'], hill: ['#1b2256', '#0f1339'], tint: 'rgba(99, 102, 241, 0.5)', dark: 'rgba(4, 6, 24, 0.84)', glow: '#c7d2fe', stars: true }
       ];
       let currentBiome = 0;
+      // ===== Bölge etkileri: her bölgenin bir avantajı ve bir dezavantajı vardır (çarpanlar 1 = etkisiz) =====
+      const BIOME_MOD = [
+        { pos: { tr: '🌿 Bol ateşböceği: daha sık çıkar', en: '🌿 Plentiful fireflies spawn more often' }, neg: { tr: '👥 Gölge sürüsü: %6 daha çok düşman', en: '👥 Shadow packs: 6% more enemies' }, fly: 1.2, count: 1.06 },
+        { pos: { tr: '🌫️ Şifalı sis: ışık %12 yavaş söner', en: '🌫️ Healing mist: light fades 12% slower' }, neg: { tr: '🐾 Çamur: hızın %7 azalır', en: '🐾 Mud: your speed drops 7%' }, drain: 0.88, speed: 0.93 },
+        { pos: { tr: '🔥 Alev gücü: patlama menzili +%10', en: '🔥 Flame power: blast radius +10%' }, neg: { tr: '☀️ Kavurucu sıcak: ışık %14 hızlı söner', en: '☀️ Scorching heat: light fades 14% faster' }, blast: 1.1, drain: 1.14 },
+        { pos: { tr: '❄️ Donmuş düşmanlar: %9 yavaşlar', en: '❄️ Frozen foes: enemies 9% slower' }, neg: { tr: '🥶 Soğuk: %20 az ateşböceği', en: '🥶 Cold: 20% fewer fireflies' }, eSpeed: 0.91, fly: 0.8 },
+        { pos: { tr: '🔮 Rüya akışı: patlama %10 çabuk dolar', en: '🔮 Dream flow: blast charges 10% faster' }, neg: { tr: '🌀 Bulanık görüş: ışık alanı %10 küçülür', en: '🌀 Blurry sight: light radius 10% smaller' }, charge: 0.9, light: 0.9 },
+        { pos: { tr: '🪙 Altın bolluğu: puan ve öz +%15', en: '🪙 Golden riches: score and essence +15%' }, neg: { tr: '🌪️ Çöl rüzgârı: düşmanlar %8 hızlı', en: '🌪️ Desert wind: enemies 8% faster' }, score: 1.15, eSpeed: 1.08 },
+        { pos: { tr: '💀 Kemik tozu: çekim alanı +%25', en: '💀 Bone dust: magnet range +25%' }, neg: { tr: '⚰️ Ölü sürüsü: %12 daha çok düşman', en: '⚰️ Undead swarm: 12% more enemies' }, magnet: 1.25, count: 1.12 },
+        { pos: { tr: '🌠 Yıldız ışığı: ışık alanı +%12', en: '🌠 Starlight: light radius +12%' }, neg: { tr: '💨 Hızlı gölgeler: düşmanlar %10 hızlı', en: '💨 Swift shadows: enemies 10% faster' }, light: 1.12, eSpeed: 1.1 }
+      ];
+      const bmod = (k) => { const m = BIOME_MOD[biomeIndex(level)]; return (m && m[k]) || 1; };
+      function renderBiomeMods(bi) {
+        const el = document.getElementById('mapMods'), m = BIOME_MOD[bi % BIOME_MOD.length]; if (!el || !m) return;
+        el.innerHTML = `<div class="mm pos">${isEn() ? m.pos.en : m.pos.tr}</div><div class="mm neg">${isEn() ? m.neg.en : m.neg.tr}</div>`;
+      }
+
       function biomeIndex(lv) { return Math.floor((Math.max(1, lv) - 1) / 10) % BIOMES.length; }
 
       const WORLD_THEMES = {
@@ -2516,14 +2537,14 @@
       function getPowerMult() { return 1 + Math.min(1.8, powerLevel * 0.05); }
       function getPulseRadius() {
         const shopBonus = 1 + (save.shopLevels.blastRadius || 0) * 0.1;
-        return Math.min(430, (175 + powerLevel * 7 + (level - 1) * 10) * getChar().pulseRadiusMult * shopBonus * runMods.radiusMult);
+        return Math.min(430, (175 + powerLevel * 7 + (level - 1) * 10) * getChar().pulseRadiusMult * shopBonus * runMods.radiusMult * bmod('blast'));
       }
-      function getLightRadiusBase() { return Math.min(340, 190 + powerLevel * 3.5 + getChar().lightRadiusBonus); }
+      function getLightRadiusBase() { return Math.min(340, (190 + powerLevel * 3.5 + getChar().lightRadiusBonus) * bmod('light')); }
       function addEssence(baseAmt) {
         const greedMult = 1 + (save.shopLevels.greed || 0) * 0.25;
         const vipMult = save.vip ? 1.5 : 1;
         const potionMult = doubleEssenceActive ? 2 : 1;
-        const amt = Math.max(1, Math.round(baseAmt * greedMult * vipMult * potionMult * getChar().scoreMult));
+        const amt = Math.max(1, Math.round(baseAmt * greedMult * vipMult * potionMult * getChar().scoreMult * bmod('score')));
         save.essence += amt;
         runEssence += amt;
         persistSave();
@@ -2800,7 +2821,7 @@
           pts: specs.pts + (isElite ? 25 : 0) + Math.floor(level * 1.5),
           eyeColor: isElite ? '#fef08a' : specs.eye,
           glowColor: isElite ? '#ef4444' : specs.glow,
-          speed: (specs.speed + Math.min(220, lvBoost) + (isElite ? 18 : 0)) * (level <= 25 ? 0.82 + 0.18 * (level - 1) / 24 : 1),
+          speed: (specs.speed + Math.min(220, lvBoost) + (isElite ? 18 : 0)) * (level <= 25 ? 0.82 + 0.18 * (level - 1) / 24 : 1) * bmod('eSpeed'),
           charge: 0, dashVx: 0, dashVy: 0, dashTime: 0, scurryTimer: Math.random() * 1.2,
           knockVx: 0, knockVy: 0, wobble: Math.random() * Math.PI * 2, facing: 1
         });
@@ -2845,7 +2866,7 @@
       }
       function openMap(onGo) {
         const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length];
-        mapBi = bi % BIOMES.length;
+        mapBi = bi % BIOMES.length; renderBiomeMods(bi);
         mapNewBiome = level > 1 && (level - 1) % 10 === 0;
         mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
         mapSubEl.textContent = (mapNewBiome ? tr('YENİ BÖLGE • ', 'NEW REALM • ') : '') + tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '');
@@ -2871,7 +2892,7 @@
       // ===== Bölüm gezgini (ana menüden): bölgeleri gez, istediğin bölümden başla =====
       const mapPrev = document.getElementById('mapPrev'), mapNext = document.getElementById('mapNext'), mapBack = document.getElementById('mapBack');
       function mapBrowseRefresh() {
-        const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length]; mapBi = bi % BIOMES.length;
+        const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length]; mapBi = bi % BIOMES.length; renderBiomeMods(bi);
         mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
         mapSubEl.textContent = tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '') + '  (' + (bi + 1) + '. ' + tr('BÖLGE', 'REALM') + ')';
         mapGoBtn.textContent = tr('Buradan Başla', 'Start Here');
@@ -3042,7 +3063,7 @@
         const ch = getChar();
         const shopRed = (save.shopLevels.blastCd || 0);
         const runRed = Math.round((runMods.cdBonus || 0) * 3);
-        return Math.max(4, Math.round(10 * ch.pulseCdMult) - shopRed - runRed);
+        return Math.max(4, Math.round(10 * ch.pulseCdMult * bmod('charge')) - shopRed - runRed);
       }
 
       const SPIRIT_GLOW = { owl: '190,150,255', shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '255,190,110', fox: '253,224,71' };
@@ -3107,7 +3128,7 @@
             const killColor = s.eyeColor || '#c084fc';
             addBurst(s.x, s.y, killColor, s.isBoss ? 44 : 18, s.isBoss ? 260 : 175, 'star');
             addBurst(s.x, s.y, '#fef08a', s.isBoss ? 28 : 8, 150, 'dot');
-            const pts = Math.round((s.pts || 25) * Math.min(4, killedNow) * ch.scoreMult);
+            const pts = Math.round((s.pts || 25) * Math.min(4, killedNow) * ch.scoreMult * bmod('score'));
             score += pts;
             addFloat(s.x, s.y - 10, s.isBoss ? `BOSS YENİLDİ! +${pts}` : `YOK EDİLDİ +${pts}`, killColor);
             let wasBoss = s.isBoss;
@@ -3932,7 +3953,7 @@
         if (keys['KeyS'] || keys['ArrowDown']) ky += 1;
         if (keys['KeyA'] || keys['ArrowLeft']) kx -= 1;
         if (keys['KeyD'] || keys['ArrowRight']) kx += 1;
-        const totalSpeedMult = ch.speedMult * runMods.speedMult;
+        const totalSpeedMult = ch.speedMult * runMods.speedMult * bmod('speed');
 
         if (kx !== 0 || ky !== 0) {
           const len = Math.hypot(kx, ky), speed = (285 + speedBonus) * totalSpeedMult;
@@ -4009,7 +4030,7 @@
         if (nearLitLantern) {
           player.light = Math.min(100, player.light + 6.5 * dt);
         } else {
-          const drainRate = (4.8 + Math.min(11.5, Math.pow(level - 1, 0.55) * 0.55)) * ch.drainMult * runMods.drainMult * (chillTimer > 0 ? 1.9 : 1);
+          const drainRate = (4.8 + Math.min(11.5, Math.pow(level - 1, 0.55) * 0.55)) * ch.drainMult * runMods.drainMult * bmod('drain') * (chillTimer > 0 ? 1.9 : 1);
           player.light = Math.max(0, player.light - drainRate * dt);
         }
         if (player.light <= 0) { endGame('Işığın Söndü', 'Ateşböceklerini toplayıp orman fenerlerini yakarak ışığını canlı tut!'); return; }
@@ -4036,10 +4057,10 @@
 
         // Fireflies (scales up smoothly across 1000 levels so high-level XP stays brisk & fun!)
         flySpawnTimer -= dt;
-        const maxFlies = Math.min(16, 6 + Math.floor(Math.sqrt(level) * 0.45));
-        if (flySpawnTimer <= 0 && fireflies.length < maxFlies) { spawnFirefly(false, null, null, true); flySpawnTimer = Math.max(0.45, 1.05 - Math.sqrt(level) * 0.025); }
+        const maxFlies = Math.min(18, Math.round((6 + Math.floor(Math.sqrt(level) * 0.45)) * bmod('fly')));
+        if (flySpawnTimer <= 0 && fireflies.length < maxFlies) { spawnFirefly(false, null, null, true); flySpawnTimer = Math.max(0.45, 1.05 - Math.sqrt(level) * 0.025) / bmod('fly'); }
         const shopMag = (save.shopLevels.magnet || 0) * 22;
-        const magR = magnetTimer > 0 ? 9999 : (72 + Math.min(55, powerLevel * 2.5) + ch.magnetBonus + shopMag + runMods.magnetBonus);
+        const magR = magnetTimer > 0 ? 9999 : (72 + Math.min(55, powerLevel * 2.5) + ch.magnetBonus + shopMag + runMods.magnetBonus) * bmod('magnet');
 
         for (let i = fireflies.length - 1; i >= 0; i--) {
           const f = fireflies[i]; f.phase += dt * 3.8;
@@ -4068,7 +4089,7 @@
               }
             }
             const mult = Math.min(5, 1 + Math.floor(combo / 3));
-            const pts = Math.round((f.super ? 30 : 10) * mult * getPowerMult() * ch.scoreMult);
+            const pts = Math.round((f.super ? 30 : 10) * mult * getPowerMult() * ch.scoreMult * bmod('score'));
             score += pts;
             const lightGain = f.super ? 30 : Math.max(10, 15 - Math.floor(level * 0.45));
             player.light = Math.min(100, player.light + lightGain);
@@ -4086,7 +4107,7 @@
 
         // Respawn & Spawn Shadows (scales up hard in higher tiers!)
         for (let i = respawnQueue.length - 1; i >= 0; i--) { respawnQueue[i] -= dt; if (respawnQueue[i] <= 0) { respawnQueue.splice(i, 1); spawnShadow(); } }
-        const targetShadows = Math.min(28, 4 + Math.floor(Math.pow(level - 1, 0.58) * 0.95));
+        const targetShadows = Math.min(30, Math.round((4 + Math.floor(Math.pow(level - 1, 0.58) * 0.95)) * bmod('count')));
         shadowSpawnTimer -= dt;
         if (shadowSpawnTimer <= 0 && (shadows.length + respawnQueue.length) < targetShadows) {
           spawnShadow();
