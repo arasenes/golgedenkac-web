@@ -3176,8 +3176,8 @@
       let mapOpen = false, mapOnGo = null, mapT0 = 0, mapParts = [], mapBi = 0, mapNewBiome = false;
       const MAP_IMG = [];
       for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + '.jpg'; MAP_IMG[k] = im; }
-      // 4-8. bölgelerin ikinci arka planı (bölümlerin ikinci yarısında kullanılır)
-      const MAP_IMG_B = []; for (let k = 3; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + 'b.jpg'; MAP_IMG_B[k] = im; }
+      // Her bölgenin ikinci arka planı (bölümlerin ikinci yarısında kullanılır)
+      const MAP_IMG_B = []; for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + 'b.jpg'; MAP_IMG_B[k] = im; }
       // Bölge arka plan videoları (sesli, döngü). Hazır olanların numaraları:
       const MAP_VID_OK = [0, 1, 2];
       const MAP_VID = [];
@@ -3191,8 +3191,9 @@
         }
         return MAP_VID[k];
       }
+      function mapIsB() { const b = MAP_IMG_B[mapBi]; return !!(b && b.complete && b.naturalWidth && ((level - 1) % 10) >= 5); }
       function mapVidSync() {
-        const want = mapOpen ? mapBi : -1;
+        const want = (mapOpen && !mapIsB()) ? mapBi : -1;
         for (let k = 0; k < MAP_VID.length; k++) { const v = MAP_VID[k]; if (v && k !== want && !v.paused) v.pause(); }
         const v = want >= 0 ? mapVidGet(want) : null; if (!v || v._bad) return;
         v.muted = !(soundOn && save.settings.music !== false);
@@ -3335,10 +3336,10 @@
         // gökyüzü
         const sg = c.createLinearGradient(0, 0, 0, h); sg.addColorStop(0, bm.sky[0]); sg.addColorStop(0.55, bm.sky[1]); sg.addColorStop(1, bm.sky[2]);
         c.fillStyle = sg; c.fillRect(0, 0, w, h);
-        const mimB = MAP_IMG_B[mapBi], mim = (mimB && ((level - 1) % 10) >= 5 && mimB.complete && mimB.naturalWidth) ? mimB : MAP_IMG[mapBi], useImg = !!(mim && mim.complete && mim.naturalWidth);
+        const isB = mapIsB(), mim = isB ? MAP_IMG_B[mapBi] : MAP_IMG[mapBi], useImg = !!(mim && mim.complete && mim.naturalWidth);
         if (useImg) {
           const sc = Math.max(w / mim.naturalWidth, h / mim.naturalHeight), dw = mim.naturalWidth * sc, dh = mim.naturalHeight * sc;
-          const mv = MAP_VID[mapBi], vOk = mv && !mv._bad && mv.readyState >= 2 && mv.videoWidth;
+          const mv = isB ? null : MAP_VID[mapBi], vOk = mv && !mv._bad && mv.readyState >= 2 && mv.videoWidth;
           if (vOk) { const vs = Math.max(w / mv.videoWidth, h / mv.videoHeight), vw = mv.videoWidth * vs, vh = mv.videoHeight * vs; c.drawImage(mv, (w - vw) / 2, (h - vh) / 2, vw, vh); }
           else c.drawImage(mim, (w - dw) / 2, (h - dh) / 2, dw, dh);
           const og = c.createLinearGradient(0, 0, 0, h); og.addColorStop(0, 'rgba(0,0,0,0.5)'); og.addColorStop(0.28, 'rgba(0,0,0,0)'); og.addColorStop(0.7, 'rgba(0,0,0,0.05)'); og.addColorStop(1, 'rgba(0,0,0,0.55)');
