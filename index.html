@@ -984,6 +984,7 @@
     #mapPrev, #mapNext { top: 46%; width: 46px; height: 46px; border-radius: 50%; font-size: 30px; line-height: 1; padding-bottom: 4px; }
     #mapPrev { left: 8px; } #mapNext { right: 8px; }
     #mapBack { left: 12px; top: max(env(safe-area-inset-top, 0px), 14px); padding: 7px 14px; border-radius: 12px; font-size: 17px; }
+    #mapScene { position: absolute; right: 12px; top: max(env(safe-area-inset-top, 0px), 14px); display: none; align-items: center; justify-content: center; z-index: 3; padding: 7px 14px; border-radius: 6px 16px 6px 16px; font-size: 17px; background: rgba(10, 14, 28, 0.72); border: 2px solid rgba(255, 233, 168, 0.5); color: #fff4d6; font-family: var(--font-title); cursor: pointer; }
   
     /* ===== Ana menü v2: ortada büyük animasyonlu ruh, altında taş levha düğmeler ===== */
     #startScreen {
@@ -1496,7 +1497,7 @@
     <div id="mapHead"><div id="mapPlaque"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapDots"></div></div><div id="mapStars"></div><div id="mapMods"></div></div>
     <div id="mapMenu"><button type="button" class="mapMB" id="mapSoundBtn" aria-label="Ses">🔊</button><button type="button" class="mapMB" id="mapShopBtn">🛒 <span>Mağaza</span></button><button type="button" class="mapMB" id="mapHomeBtn">🏠 <span>Menü</span></button></div>
     <button class="btn-primary" id="mapGoBtn">Devam</button>
-    <button type="button" id="mapPrev" aria-label="Önceki bölge">‹</button><button type="button" id="mapNext" aria-label="Sonraki bölge">›</button><button type="button" id="mapBack">Geri</button>
+    <button type="button" id="mapPrev" aria-label="Önceki bölge">‹</button><button type="button" id="mapNext" aria-label="Sonraki bölge">›</button><button type="button" id="mapBack">Geri</button><button type="button" id="mapScene" aria-label="Sahne">Sahne 1/2</button>
   </div>
 
   <!-- Game Over Screen -->
@@ -3191,8 +3192,11 @@
         }
         return MAP_VID[k];
       }
-      function mapIsB() { const b = MAP_IMG_B[mapBi]; return !!(b && b.complete && b.naturalWidth && ((level - 1) % 10) >= 5); }
+      let mapForceB = null;
+      function mapIsB() { const b = MAP_IMG_B[mapBi]; if (!(b && b.complete && b.naturalWidth)) return false; if (mapBrowse && mapForceB !== null) return mapForceB; return ((level - 1) % 10) >= 5; }
+      function mapSceneUi() { const el = document.getElementById('mapScene'); if (!el) return; el.style.display = (mapOpen && mapBrowse) ? 'flex' : 'none'; el.textContent = tr('Sahne ', 'Scene ') + (mapIsB() ? '2/2' : '1/2'); }
       function mapVidSync() {
+        mapSceneUi();
         const want = (mapOpen && !mapIsB()) ? mapBi : -1;
         for (let k = 0; k < MAP_VID.length; k++) { const v = MAP_VID[k]; if (v && k !== want && !v.paused) v.pause(); }
         const v = want >= 0 ? mapVidGet(want) : null; if (!v || v._bad) return;
@@ -3233,6 +3237,7 @@
         const cb = mapOnGo; mapOnGo = null; if (cb) cb();
       }
       mapGoBtn.addEventListener('click', closeMap);
+      document.getElementById('mapScene').addEventListener('click', (e) => { e.stopPropagation(); mapForceB = !mapIsB(); mapVidSync(); });
       // ===== Bölüm gezgini (ana menüden): bölgeleri gez, istediğin bölümden başla =====
       const mapPrev = document.getElementById('mapPrev'), mapNext = document.getElementById('mapNext'), mapBack = document.getElementById('mapBack');
       function mapBrowseRefresh() {
@@ -3242,7 +3247,7 @@
         mapGoBtn.textContent = tr('Buradan Başla', 'Start Here');
         mapStarsEl.innerHTML = '';
         mapPrev.style.visibility = bi > 0 ? 'visible' : 'hidden';
-        mapT0 = performance.now(); mapDotsRefresh(); mapVidSync();
+        mapForceB = null; mapT0 = performance.now(); mapDotsRefresh(); mapVidSync();
       }
       function openBrowse() {
         if (state !== 'menu') return;
