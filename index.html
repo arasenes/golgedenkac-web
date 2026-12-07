@@ -1227,6 +1227,29 @@
     .lb-spin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(253,224,71,0.2); border-top-color: #fde047; animation: lbSpin 0.8s linear infinite; }
     @keyframes lbSpin { to { transform: rotate(360deg); } }
     #lbList { padding-right: 2px; }
+
+    /* ===== Bölüm haritası v2 ===== */
+    #mapHead { top: max(env(safe-area-inset-top, 0px), 16px); }
+    #mapPlaque { display: inline-block; min-width: 230px; max-width: 92vw; padding: 9px 22px 10px; border-radius: 8px 26px 8px 26px; border: 1.5px solid rgba(255,233,168,0.4); background: radial-gradient(ellipse 80% 120% at 50% 0%, rgba(245,158,11,0.22), transparent 70%), linear-gradient(180deg, rgba(20,25,40,0.88), rgba(7,10,18,0.9)); box-shadow: 0 8px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08); backdrop-filter: blur(5px); }
+    #mapBiome { background: linear-gradient(180deg, #fffaf0, #ffd978 55%, #f59e0b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.6)) drop-shadow(0 0 12px rgba(245,158,11,0.4)); text-shadow: none; font-size: 34px; }
+    #mapDots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    #mapDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(120,130,160,0.35); border: 1px solid rgba(255,255,255,0.15); transform: rotate(45deg); border-radius: 2px; }
+    #mapDots i.open { background: rgba(255,233,168,0.4); border-color: rgba(255,233,168,0.5); }
+    #mapDots i.done { background: #d4850a; border-color: #ffe9a8; }
+    #mapDots i.cur { background: #fde047; border-color: #fff; box-shadow: 0 0 10px rgba(253,224,71,0.9); transform: rotate(45deg) scale(1.35); }
+    #mapStars { margin-top: 10px; }
+    #mapStars .msTxt { display: inline-block; padding: 3px 12px; border-radius: 4px 12px 4px 12px; background: rgba(10,14,26,0.75); border: 1px solid rgba(255,233,168,0.25); }
+    #mapMenu .mapMB, #mapPrev, #mapNext, #mapBack {
+      background: linear-gradient(180deg, rgba(30,36,54,0.92), rgba(11,14,24,0.94)); border: 1.5px solid rgba(255,233,168,0.4); color: #ffe9a8;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 6px 16px rgba(0,0,0,0.5); transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    #mapMenu .mapMB { border-radius: 6px 18px 6px 18px; padding: 9px 16px; font-size: 18px; }
+    #mapBack { border-radius: 6px 16px 6px 16px; font-size: 19px; }
+    #mapPrev, #mapNext { border-radius: 50% 10px 50% 10px; width: 48px; height: 48px; }
+    #mapNext { border-radius: 10px 50% 10px 50%; }
+    #mapMenu .mapMB:hover, #mapPrev:hover, #mapNext:hover, #mapBack:hover { border-color: #fde047; box-shadow: 0 0 16px rgba(253,224,71,0.35), 0 6px 16px rgba(0,0,0,0.5); }
+    #mapMenu .mapMB:active, #mapPrev:active, #mapNext:active, #mapBack:active { transform: translateY(1px) scale(0.96); }
+    #mapGoBtn { font-size: 24px; padding: 13px 26px; animation: mnPlay 2.6s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -1470,7 +1493,7 @@
   <!-- Bölüm haritası -->
   <div class="overlay hidden" id="mapScreen">
     <canvas id="mapCanvas"></canvas>
-    <div id="mapHead"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapStars"></div><div id="mapMods"></div></div>
+    <div id="mapHead"><div id="mapPlaque"><div id="mapBiome"></div><div id="mapSub"></div><div id="mapDots"></div></div><div id="mapStars"></div><div id="mapMods"></div></div>
     <div id="mapMenu"><button type="button" class="mapMB" id="mapSoundBtn" aria-label="Ses">🔊</button><button type="button" class="mapMB" id="mapShopBtn">🛒 <span>Mağaza</span></button><button type="button" class="mapMB" id="mapHomeBtn">🏠 <span>Menü</span></button></div>
     <button class="btn-primary" id="mapGoBtn">Devam</button>
     <button type="button" id="mapPrev" aria-label="Önceki bölge">‹</button><button type="button" id="mapNext" aria-label="Sonraki bölge">›</button><button type="button" id="mapBack">Geri</button>
@@ -3157,6 +3180,11 @@
         const topY = h * 0.30, botY = h * 0.74;
         return { x: w / 2 + Math.sin(k * 1.15 + 0.5) * w * 0.25, y: botY - (botY - topY) * (k / 9) };
       }
+      function mapDotsRefresh() {
+        const el = document.getElementById('mapDots'); if (!el) return;
+        const cur = Math.floor((level - 1) / 10), top = Math.floor(((mapBrowse ? (save.bestLevel || 1) : level) - 1) / 10);
+        el.innerHTML = BIOMES.map((_, i) => `<i class="${i === cur ? 'cur' : i < cur ? 'done' : i <= top ? 'open' : 'lock'}"></i>`).join('');
+      }
       function openMap(onGo) {
         const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length];
         mapBi = bi % BIOMES.length; renderBiomeMods(bi); { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'flex'; }
@@ -3171,7 +3199,7 @@
         { const n = Math.max(1, Math.min(3, lastStars || 1));
           const star = (on, i) => `<svg class="ms${on ? ' on' : ''}" style="animation-delay:${0.35 + i * 0.3}s" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z"/></svg>`;
           mapStarsEl.innerHTML = level > 1 ? `<div class="msRow">${[0, 1, 2].map(i => star(i < n, i)).join('')}</div><div class="msTxt">${tr('BÖLÜM ', 'LEVEL ')}${level - 1} ${tr('TAMAMLANDI', 'CLEARED')}${n === 3 ? ' • ' + tr('+3 ÖZ BONUS', '+3 ESSENCE BONUS') : ''}</div>` : ''; }
-        mapOnGo = onGo; mapT0 = performance.now(); mapOpen = true; state = 'map';
+        mapOnGo = onGo; mapT0 = performance.now(); mapOpen = true; state = 'map'; mapDotsRefresh();
         mapScreen.classList.remove('hidden');
         requestAnimationFrame(mapLoop);
       }
@@ -3191,7 +3219,7 @@
         mapGoBtn.textContent = tr('Buradan Başla', 'Start Here');
         mapStarsEl.innerHTML = '';
         mapPrev.style.visibility = bi > 0 ? 'visible' : 'hidden';
-        mapT0 = performance.now();
+        mapT0 = performance.now(); mapDotsRefresh();
       }
       function openBrowse() {
         if (state !== 'menu') return;
@@ -3256,7 +3284,7 @@
         pathTo(9); c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = 28; c.stroke();
         pathTo(9); c.strokeStyle = 'rgba(255,240,205,0.32)'; c.lineWidth = 19; c.stroke();
         const curK = Math.max(0, Math.min(9, (level - 1) % 10));
-        if (curK > 0) { pathTo(curK); c.strokeStyle = 'rgba(255, 217, 120, 0.85)'; c.lineWidth = 8; c.stroke(); }
+        if (curK > 0) { pathTo(curK); c.save(); c.shadowColor = 'rgba(255,217,120,0.95)'; c.shadowBlur = 16; c.strokeStyle = 'rgba(255, 217, 120, 0.9)'; c.lineWidth = 8; c.stroke(); c.restore(); }
         pathTo(9); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 2; c.setLineDash([2, 12]); c.stroke(); c.setLineDash([]);
         // karakter hareketi
         const el = (nowMs - mapT0) / 1000, prog = Math.max(0, Math.min(1, (el - 0.25) / 0.9)), ease = 1 - Math.pow(1 - prog, 3);
@@ -3267,6 +3295,12 @@
           const lv = bi * 10 + 1 + k, p = pts[k], boss = lv % 5 === 0, done = (mapBrowse ? lv < (save.bestLevel || 1) : lv < level) && lv !== level, cur = lv === level;
           let r = boss ? 27 : 22;
           if (cur) { const pop = Math.max(0, Math.min(1, (el - 1.0) / 0.35)); r = (boss ? 31 : 27) * (0.4 + 0.6 * pop) + Math.sin(t * 5) * 1.6; }
+          const lock = !done && !cur;
+          if (boss) { // alev dişli dış halka
+            c.save(); c.translate(p.x, p.y); c.rotate(cur ? t * 0.5 : 0); c.fillStyle = lock ? 'rgba(127,29,44,0.55)' : 'rgba(251,113,133,0.8)'; c.beginPath();
+            for (let q = 0; q < 20; q++) { const a = q * Math.PI / 10, rr = q % 2 ? r + 3 : r + 9; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+            c.closePath(); c.fill(); c.restore();
+          }
           // ışıma
           if (cur || done) { const gg = c.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, r * 2.1); gg.addColorStop(0, cur ? 'rgba(255, 233, 168, 0.55)' : 'rgba(255, 217, 120, 0.22)'); gg.addColorStop(1, 'rgba(255, 217, 120, 0)'); c.fillStyle = gg; c.beginPath(); c.arc(p.x, p.y, r * 2.1, 0, 6.2832); c.fill(); }
           c.fillStyle = 'rgba(0,0,0,0.4)'; c.beginPath(); c.ellipse(p.x, p.y + r * 0.85, r, r * 0.38, 0, 0, 6.2832); c.fill();
@@ -3275,9 +3309,17 @@
           else if (cur) { ng.addColorStop(0, '#ffffff'); ng.addColorStop(1, '#f59e0b'); }
           else { ng.addColorStop(0, '#39425e'); ng.addColorStop(1, '#1d2338'); }
           c.fillStyle = ng; c.beginPath(); c.arc(p.x, p.y, r, 0, 6.2832); c.fill();
-          c.lineWidth = 3; c.strokeStyle = boss ? (done || cur ? '#fb7185' : '#7f1d2c') : (done || cur ? '#fff4d6' : '#5a6488'); c.stroke();
+          c.lineWidth = 3.5; c.strokeStyle = boss ? (done || cur ? '#fb7185' : '#7f1d2c') : (done || cur ? '#fff4d6' : '#5a6488'); c.stroke();
+          c.lineWidth = 1.2; c.strokeStyle = lock ? 'rgba(255,255,255,0.1)' : 'rgba(120,53,15,0.55)'; c.beginPath(); c.arc(p.x, p.y, r - 5, 0, 6.2832); c.stroke();
+          if (!lock) { c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, r - 2.5, Math.PI * 1.08, Math.PI * 1.55); c.stroke(); }
+          if (cur) { c.save(); c.translate(p.x, p.y); c.rotate(t * 1.3); c.setLineDash([5, 6]); c.strokeStyle = 'rgba(255,233,168,0.95)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r + (boss ? 15 : 9), 0, 6.2832); c.stroke(); c.restore(); c.setLineDash([]); }
           c.font = `${Math.round(r * 0.95)}px 'Pirata One', Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillStyle = done || cur ? '#2a1403' : '#8d97ba'; c.fillText(String(lv), p.x, p.y + 1);
+          if (lock) { // kilit rozeti
+            const bx = p.x + r * 0.78, by = p.y + r * 0.78;
+            c.fillStyle = '#141a2c'; c.strokeStyle = '#6b76a0'; c.lineWidth = 1.5; c.beginPath(); c.arc(bx, by, 8, 0, 6.2832); c.fill(); c.stroke();
+            c.fillStyle = '#aab3d6'; c.fillRect(bx - 3.5, by - 0.5, 7, 5); c.strokeStyle = '#aab3d6'; c.lineWidth = 1.6; c.beginPath(); c.arc(bx, by - 0.5, 2.6, Math.PI, 0); c.stroke();
+          }
           if (boss) { // taç
             c.save(); c.translate(p.x, p.y - r - 10); c.fillStyle = done || cur ? '#fb7185' : '#7f1d2c'; c.strokeStyle = '#2a0a10'; c.lineWidth = 1.5;
             c.beginPath(); c.moveTo(-10, 6); c.lineTo(-12, -6); c.lineTo(-5, 0); c.lineTo(0, -9); c.lineTo(5, 0); c.lineTo(12, -6); c.lineTo(10, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
