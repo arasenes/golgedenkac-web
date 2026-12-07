@@ -1077,6 +1077,27 @@
       .hero-portrait { width: 150px; height: 150px; } .menu-brand-title { font-size: 46px; }
       .nav-btn:not(.play-main) { min-height: 76px; padding: 10px 6px; }
     }
+
+    /* ===== Menü düğmeleri v2: renkli madalyon ikonlar ===== */
+    #levelSelBtn { --c: 74, 222, 128; }
+    .nav-btn[data-drawer="settings"] { --c: 148, 163, 184; }
+    .menu-nav .nav-btn:not(.play-main) {
+      background: radial-gradient(ellipse 80% 70% at 50% 0%, rgba(var(--c), 0.20), rgba(var(--c), 0) 70%), linear-gradient(180deg, rgba(26,31,46,0.94), rgba(11,14,24,0.96));
+      border-color: rgba(var(--c), 0.34);
+    }
+    .menu-nav .nav-btn:not(.play-main):hover { border-color: rgba(var(--c), 0.8); box-shadow: 0 0 22px rgba(var(--c), 0.28), inset 0 1px 0 rgba(255,255,255,0.08); }
+    .menu-nav .nav-btn:not(.play-main) .nb-ico {
+      width: 54px; height: 54px; padding: 8px; border-radius: 14px 22px 14px 22px;
+      background: radial-gradient(circle at 30% 24%, rgba(var(--c), 0.50), rgba(var(--c), 0.10) 72%);
+      border: 1px solid rgba(var(--c), 0.55);
+      box-shadow: 0 0 16px rgba(var(--c), 0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .nav-btn .mi { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+    .nav-btn:hover .nb-ico .mi { animation: miWob 0.7s ease-in-out; }
+    .nav-btn.play-main .nb-ico { width: 50px; height: 50px; padding: 5px; background: radial-gradient(circle at 30% 24%, rgba(255,255,255,0.45), rgba(42,20,3,0.14) 75%); border: 1px solid rgba(42,20,3,0.35); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5); border-radius: 14px 22px 14px 22px; }
+    #continueBtn .nb-ico { width: 44px; height: 44px; padding: 7px; }
+    @keyframes miWob { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-8deg) scale(1.12); } 65% { transform: rotate(6deg) scale(1.08); } }
+    @media (prefers-reduced-motion: reduce) { .nav-btn:hover .nb-ico .mi { animation: none; } }
 </style>
 </head>
 <body>
@@ -2371,6 +2392,15 @@
       }
       document.querySelectorAll('.nb-ico').forEach(el => { el.innerHTML = iconSvg(el.textContent.trim()); });
       document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = iconSvg(el.dataset.ic); });
+
+      // Ana menü: özel çizim ikonlar
+      (function () {
+        const D = "<defs>\n<linearGradient id=\"miP\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#5a2b08\"/><stop offset=\"1\" stop-color=\"#1c0d02\"/></linearGradient>\n<linearGradient id=\"miC\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#a5f3fc\"/><stop offset=\"1\" stop-color=\"#0891b2\"/></linearGradient>\n<linearGradient id=\"miM\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fbefc6\"/><stop offset=\"1\" stop-color=\"#d2a95c\"/></linearGradient>\n<linearGradient id=\"miT\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fff0a6\"/><stop offset=\"1\" stop-color=\"#f08c0a\"/></linearGradient>\n<linearGradient id=\"miS\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#f9a8d4\"/><stop offset=\"1\" stop-color=\"#9d174d\"/></linearGradient>\n<linearGradient id=\"miG\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d4fff3\"/><stop offset=\"1\" stop-color=\"#14b8a6\"/></linearGradient>\n<linearGradient id=\"miE\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#e2e8f0\"/><stop offset=\"1\" stop-color=\"#64748b\"/></linearGradient>\n</defs>", I = {"startBtn": "<path d=\"M15 8 L41 24 L15 40 Z\" fill=\"url(#miP)\" stroke=\"#fff3c4\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M19 15 L33 24 L19 27 Z\" fill=\"#ffd978\" opacity=\".38\"/><path d=\"M40 6v8M36 10h8\" stroke=\"#fff3c4\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>", "continueBtn": "<path d=\"M9 11 L23 24 L9 37\" fill=\"none\" stroke=\"url(#miC)\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M25 11 L39 24 L25 37\" fill=\"none\" stroke=\"url(#miC)\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "levelSelBtn": "<path d=\"M6 12l11-3 13 3 12-3v27l-12 3-13-3-11 3z\" fill=\"url(#miM)\" stroke=\"#fff1c9\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M17 9v27M30 12v27\" stroke=\"#a37a35\" stroke-width=\"1.1\" opacity=\".55\"/><path d=\"M11 32c5-9 9 0 14-8s8-6 10-8\" fill=\"none\" stroke=\"#7a2e12\" stroke-width=\"2\" stroke-dasharray=\"2.6 2.6\" stroke-linecap=\"round\"/><path d=\"M33 13l6 6m0-6l-6 6\" stroke=\"#e11d48\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><path d=\"M12 21l3-6 3 6z\" fill=\"#4d7c0f\"/>", "openLbBtn": "<path d=\"M14 8h20v11c0 7-4.5 11-10 11s-10-4-10-11z\" fill=\"url(#miT)\" stroke=\"#fff4c2\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/><path d=\"M14 11H8c0 6 3 9.500 7 10.500M34 11h6c0 6-3 9.500-7 10.500\" fill=\"none\" stroke=\"#f5b73c\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><rect x=\"21\" y=\"30\" width=\"6\" height=\"5\" fill=\"#e59a1c\"/><rect x=\"14\" y=\"35\" width=\"20\" height=\"6\" rx=\"2.200\" fill=\"url(#miT)\" stroke=\"#fff4c2\" stroke-width=\"1.3\"/><path d=\"M24 12.500l2.300 4.700 5.100.7-3.700 3.600.9 5.100-4.600-2.400-4.600 2.400.9-5.100-3.700-3.600 5.100-.7z\" fill=\"#fffbe6\"/>", "openShopBtn": "<path d=\"M17 7h14l-2.500 7h-9z\" fill=\"#9a6a34\" stroke=\"#f3dca4\" stroke-width=\"1.400\" stroke-linejoin=\"round\"/><path d=\"M19 14C7 22 8 41 24 42S41 22 29 14z\" fill=\"url(#miS)\" stroke=\"#fbcfe5\" stroke-width=\"1.600\" stroke-linejoin=\"round\"/><path d=\"M24 22l7 7-7 10-7-10z\" fill=\"url(#miG)\" stroke=\"#fff\" stroke-width=\"1.300\" stroke-linejoin=\"round\"/><path d=\"M17 29h14M24 22l-3.500 7 3.500 10 3.500-10z\" fill=\"none\" stroke=\"#fff\" stroke-width=\".8\" opacity=\".7\"/>", "settingsBtn": "<circle cx=\"24\" cy=\"24\" r=\"15\" fill=\"none\" stroke=\"url(#miE)\" stroke-width=\"6.500\" stroke-dasharray=\"4.700 4.700\"/><circle cx=\"24\" cy=\"24\" r=\"12.500\" fill=\"url(#miE)\" stroke=\"#f1f5f9\" stroke-width=\"1.500\"/><circle cx=\"24\" cy=\"24\" r=\"6\" fill=\"#1e293b\" stroke=\"#cbd5e1\" stroke-width=\"1.400\"/><path d=\"M24 20l3.500 4-3.500 4-3.500-4z\" fill=\"#fbbf24\"/>"};
+        const map = { startBtn: 'startBtn', continueBtn: 'continueBtn', levelSelBtn: 'levelSelBtn', openLbBtn: 'openLbBtn', openShopBtn: 'openShopBtn' };
+        const put = (el, k) => { const t = el && el.querySelector('.nb-ico'); if (t) t.innerHTML = '<svg class="mi" viewBox="0 0 48 48" aria-hidden="true">' + D + I[k] + '</svg>'; };
+        Object.keys(map).forEach(id => put(document.getElementById(id), map[id]));
+        put(document.querySelector('.nav-btn[data-drawer="settings"]'), 'settingsBtn');
+      })();
 
       // --- Quests System ---
       const QUEST_DEFS = [
