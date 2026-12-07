@@ -984,7 +984,100 @@
     #mapPrev, #mapNext { top: 46%; width: 46px; height: 46px; border-radius: 50%; font-size: 30px; line-height: 1; padding-bottom: 4px; }
     #mapPrev { left: 8px; } #mapNext { right: 8px; }
     #mapBack { left: 12px; top: max(env(safe-area-inset-top, 0px), 14px); padding: 7px 14px; border-radius: 12px; font-size: 17px; }
-  </style>
+  
+    /* ===== Ana menü v2: ortada büyük animasyonlu ruh, altında taş levha düğmeler ===== */
+    #startScreen {
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 40%, rgba(5,8,18,0.10) 0%, rgba(5,8,18,0.58) 62%, rgba(3,5,12,0.94) 100%),
+        linear-gradient(180deg, rgba(3,5,12,0.72) 0%, rgba(3,5,12,0) 26%, rgba(3,5,12,0) 58%, rgba(3,5,12,0.82) 100%);
+      justify-content: center; align-items: center; padding: 16px; overflow-y: auto;
+    }
+    .menu-shell { width: 100%; justify-content: center; }
+    .menu-rail { width: min(92vw, 380px); gap: 12px; text-align: center; align-items: stretch; margin: auto; }
+    .menu-rail > div:first-child > div:first-child { flex-direction: column; justify-content: center; position: static; }
+    #langQuickBtn { position: fixed !important; top: 12px; right: 12px; z-index: 5; }
+    .menu-brand-title {
+      font-size: clamp(50px, 14vw, 68px); text-align: center; line-height: 0.92;
+      background: linear-gradient(180deg, #fffaf0 0%, #ffe3a1 45%, #f59e0b 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+      filter: drop-shadow(0 0 18px rgba(245,158,11,0.5)) drop-shadow(0 3px 0 rgba(0,0,0,0.65));
+      text-shadow: none; animation: mnTitle 5s ease-in-out infinite;
+    }
+    .menu-brand-title::after { -webkit-text-fill-color: #f59e0b; margin-top: 10px; }
+    .menu-brand-sub { text-align: center; font-size: 12.5px; margin: 6px 6px 0; color: #c7d0e0; }
+    .menu-stats-bar { justify-content: center; margin: 0; gap: 8px; }
+    .menu-stat-chip {
+      border-radius: 4px 12px 4px 12px; padding: 5px 12px; font-size: 12.5px;
+      background: linear-gradient(180deg, rgba(30,36,54,0.88), rgba(12,15,26,0.92));
+      border: 1px solid rgba(255,233,168,0.22);
+    }
+
+    .menu-hero-mini {
+      position: relative; display: grid; grid-template-columns: 42px 1fr 42px; grid-template-areas: "p c n" "i i i";
+      align-items: center; justify-items: center; gap: 0 4px; padding: 12px 10px 14px; overflow: hidden;
+      border-radius: 8px 34px 8px 34px; border: 1px solid rgba(255,233,168,0.3);
+      background: radial-gradient(ellipse at 50% 38%, rgba(245,158,11,0.20), rgba(245,158,11,0) 66%), linear-gradient(180deg, rgba(26,31,48,0.82), rgba(9,12,21,0.9));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .menu-hero-mini::before {
+      content: ''; position: absolute; left: 50%; top: 14px; width: 176px; height: 176px; margin-left: -88px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(253,224,71,0.30) 0%, rgba(253,224,71,0.08) 58%, rgba(253,224,71,0) 72%);
+      box-shadow: 0 0 0 1.5px rgba(255,217,120,0.28), 0 0 40px rgba(245,158,11,0.28); animation: mnGlow 3.2s ease-in-out infinite;
+    }
+    .menu-hero-mini::after {
+      content: ''; position: absolute; left: 14%; right: 14%; bottom: 62px; height: 12px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0,0,0,0.5), rgba(0,0,0,0) 70%); pointer-events: none;
+    }
+    #prevCharBtn { grid-area: p; } #nextCharBtn { grid-area: n; }
+    .arrow-btn { width: 36px; height: 36px; font-size: 14px; z-index: 2; background: linear-gradient(180deg, rgba(30,36,54,0.95), rgba(12,15,26,0.95)); }
+    .arrow-btn:active { transform: scale(0.92); }
+    .hero-portrait {
+      grid-area: c; position: relative; z-index: 1; width: 190px; height: 190px; border: 0; border-radius: 0; background: none;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+    }
+    .menu-hero-mini > div:nth-of-type(1) { grid-area: i; width: 100%; text-align: center; z-index: 1; margin-top: 2px; }
+    .hero-title { font-size: 30px; line-height: 1; color: #ffe9a8; text-shadow: 0 0 16px rgba(245,158,11,0.5), 0 2px 0 rgba(0,0,0,0.6); }
+    .hero-sub { font-size: 12px; margin-top: 5px; color: #c7d0e0; }
+
+    .menu-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .nav-btn { position: relative; overflow: hidden; }
+    .nav-btn.play-main, #continueBtn { grid-column: 1 / -1; }
+    .nav-btn:not(.play-main) {
+      flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center; padding: 14px 8px 12px; min-height: 92px;
+    }
+    .nav-btn:not(.play-main) .nb-left { flex-direction: column; gap: 6px; align-items: center; }
+    .nav-btn:not(.play-main) .nb-left > span { font-size: 22px; }
+    .nav-btn:not(.play-main) .nb-ico { width: 40px; height: 40px; font-size: 22px; }
+    .nav-btn:not(.play-main) .nav-tag { font-size: 9.5px; opacity: 0.62; padding: 1px 8px; }
+    #continueBtn { flex-direction: row !important; min-height: 0 !important; justify-content: space-between !important; padding: 12px 16px !important; }
+    #continueBtn .nb-left { flex-direction: row !important; }
+    .nav-btn:hover, .nav-btn.active { transform: translateY(-2px); }
+    .nav-btn:active { transform: translateY(1px) scale(0.985); }
+    .nav-btn.play-main { padding: 16px 20px; justify-content: center; gap: 14px; animation: mnPlay 2.6s ease-in-out infinite; }
+    .nav-btn.play-main .nb-left { gap: 12px; }
+    .nav-btn.play-main .nb-left > span { font-size: 34px; }
+    .nav-btn.play-main .nav-tag { position: absolute; right: 12px; top: 8px; opacity: 0.55; color: #2a1403; }
+    .nav-btn.play-main::before {
+      content: ''; position: absolute; top: 0; bottom: 0; width: 38%; left: -50%; transform: skewX(-18deg);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent); animation: mnShine 3.8s ease-in-out infinite;
+    }
+    .nav-btn.play-main:hover { transform: translateY(-2px) scale(1.01); }
+
+    .menu-rail > * { animation: mnIn 0.55s cubic-bezier(.2,.8,.2,1) both; }
+    .menu-rail > *:nth-child(1) { animation-delay: 0.02s; } .menu-rail > *:nth-child(2) { animation-delay: 0.1s; }
+    .menu-rail > *:nth-child(3) { animation-delay: 0.18s; } .menu-rail > *:nth-child(4) { animation-delay: 0.26s; }
+    @keyframes mnIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes mnGlow { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes mnTitle { 0%,100% { filter: drop-shadow(0 0 14px rgba(245,158,11,0.4)) drop-shadow(0 3px 0 rgba(0,0,0,0.65)); } 50% { filter: drop-shadow(0 0 26px rgba(245,158,11,0.75)) drop-shadow(0 3px 0 rgba(0,0,0,0.65)); } }
+    @keyframes mnPlay { 0%,100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(120,53,15,0.45), 0 8px 22px rgba(245,158,11,0.30); } 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -3px 0 rgba(120,53,15,0.45), 0 10px 34px rgba(245,158,11,0.62); } }
+    @keyframes mnShine { 0%,55% { left: -50%; } 100% { left: 130%; } }
+    @media (prefers-reduced-motion: reduce) { .menu-rail > *, .menu-brand-title, .menu-hero-mini::before, .nav-btn.play-main, .nav-btn.play-main::before { animation: none !important; } }
+    @media (max-height: 700px) {
+      .menu-hero-mini::before { width: 140px; height: 140px; margin-left: -70px; }
+      .hero-portrait { width: 150px; height: 150px; } .menu-brand-title { font-size: 46px; }
+      .nav-btn:not(.play-main) { min-height: 76px; padding: 10px 6px; }
+    }
+</style>
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -1047,12 +1140,13 @@
 
   <!-- Start Screen (Classic Game Menu over Live Animated Forest!) -->
   <div class="overlay" id="startScreen">
+    <button type="button" class="toggle-pill" id="langQuickBtn" style="font-size:11px;padding:4px 10px;flex-shrink:0;" title="Dil / Language">🌐 TR</button>
     <div class="menu-shell">
       <div class="menu-rail">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <div class="menu-brand-title" data-i18n="gameTitle">Gölgeden Kaç</div>
-            <button type="button" class="toggle-pill" id="langQuickBtn" style="font-size:11px;padding:4px 10px;flex-shrink:0;" title="Dil / Language">🌐 TR</button>
+
           </div>
           <div class="menu-brand-sub" data-i18n="menuSub">Işığını koru, gölgeleri yok et, sınırsız bölüme çık!</div>
         </div>
@@ -1065,7 +1159,7 @@
 
         <div class="menu-hero-mini">
           <button type="button" class="arrow-btn" id="prevCharBtn" title="Önceki Karakter">◀</button>
-          <canvas id="heroPortrait" class="hero-portrait" width="144" height="144"></canvas>
+          <canvas id="heroPortrait" class="hero-portrait" width="288" height="288"></canvas>
           <div style="flex:1;min-width:0;">
             <div class="hero-title" id="heroName">Solis</div>
             <div class="hero-sub" id="heroTrait">Dengeli • Klasik Altın Ruh</div>
@@ -4702,14 +4796,18 @@
         else drawCharacterSprite(c, id, cx, cy + 1.5, fallbackScale, t, 0.25, 0, 0);
       }
 
+      function paintHeroPortrait(t) {
+        const ch = getChar(), pctx = heroPortrait.getContext('2d');
+        pctx.clearRect(0, 0, 288, 288);
+        pctx.save();
+        pctx.setTransform(5.4, 0, 0, 5.4, 0, 0);
+        drawAvatarSprite(pctx, ch.id, 26.5, 26.5, 50, t, 1.0);
+        pctx.restore();
+      }
+      setInterval(() => { try { if (startScreen && !startScreen.classList.contains('hidden') && !document.hidden) paintHeroPortrait(performance.now() / 1000); } catch (_) {} }, 50);
       function updateHeroSpotlight() {
         const ch = getChar();
-        const pctx = heroPortrait.getContext('2d');
-        pctx.clearRect(0, 0, 144, 144);
-        pctx.save();
-        pctx.setTransform(2.7, 0, 0, 2.7, 0, 0);
-        drawAvatarSprite(pctx, ch.id, 26.5, 26.5, 50, 0.8, 1.0);
-        pctx.restore();
+        paintHeroPortrait(0.8);
         heroName.textContent = ch.name;
         heroTrait.textContent = isEn() ? ch.traitEn : ch.trait;
         preloadCharSfx(ch.id);
