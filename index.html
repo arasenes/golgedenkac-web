@@ -3267,7 +3267,6 @@
       function mapLoop(now) { if (!mapOpen) return; drawMap(now / 1000, now); requestAnimationFrame(mapLoop); }
       // ===== Harita arka plan yaratıkları: her bölgeye özel çıkartma çizimleri, canlandırılmış =====
       let mapCritBi = -1, mapCritLast = 0, mapCrits = [];
-      const CRIT_IMG = []; for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/crit' + k + '.webp?v=1'; CRIT_IMG[k] = im; }
       // [hücre (0 yürüyen, 1 uçan, 2 süzülen), adet, hareket]
       const CRIT_SPEC = [
         [[0, 1, 'walk'], [1, 2, 'fly'], [2, 1, 'float']],
@@ -3363,7 +3362,6 @@
             c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.moveTo(tx, ty - th); c.lineTo(tx + th * 0.32, ty); c.lineTo(tx - th * 0.32, ty); c.closePath(); c.fill();
           }
         }
-        drawMapCritters(c, t, w, h);
         // yol
         const pts = []; for (let k = 0; k < 10; k++) pts.push(mapNodePos(k, w, h));
         c.lineCap = 'round'; c.lineJoin = 'round';
