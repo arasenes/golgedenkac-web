@@ -1772,11 +1772,11 @@
       // --- IAP / Öz Paketleri (Fiyat Listesi) ---
       const STORE_PACKS = [
         { id: 'ad_free',      icon: '🎬', name: 'Ödüllü Öz',           nameEn: 'Rewarded Essence', badge: 'ÜCRETSİZ', badgeEn: 'FREE',    desc: 'Kısa ödüllü reklam karşılığı anında +25 Öz kazan.', descEn: 'Watch a short rewarded ad for +25 Essence.', price: 'Ücretsiz', priceEn: 'Free', isAd: true, once: false, essence: 25 },
-        { id: 'pack_small',   icon: '💰', name: 'Küçük Öz Kesesi',     nameEn: 'Small Essence Pouch', badge: '', badgeEn: '', desc: 'Anında +150 Işık Özü eklenir.', descEn: 'Instantly adds +150 Light Essence.', price: '29,99 TL', priceEn: '$0.99', once: false, essence: 150 },
+        { id: 'pack_small',   icon: '💰', name: 'Küçük Öz Kesesi',     nameEn: 'Small Essence Pouch', badge: '', badgeEn: '', desc: 'Anında +150 Işık Özü + Moss karakteri!', descEn: 'Instantly +150 Light Essence + Moss hero!', price: '29,99 TL', priceEn: '$0.99', once: false, essence: 150, unlockChars: ['shroom'] },
         { id: 'pack_starter', icon: '🎁', name: 'Başlangıç Paketi',    nameEn: 'Starter Bundle', badge: 'POPÜLER', badgeEn: 'POPULAR', desc: 'Frost karakteri + 250 Öz + 3 Diriliş Taşı!', descEn: 'Frost hero + 250 Essence + 3 Revive Stones!', price: '59,99 TL', priceEn: '$1.99', once: true, essence: 250, unlockChar: 'owl', revives: 3 },
-        { id: 'pack_mid',     icon: '🧰', name: 'Orta Öz Sandığı',     nameEn: 'Medium Essence Chest', badge: '+%15', badgeEn: '+15%', desc: 'Anında +500 Işık Özü eklenir.', descEn: 'Instantly adds +500 Light Essence.', price: '89,99 TL', priceEn: '$2.99', once: false, essence: 500 },
-        { id: 'pack_vip',     icon: '👑', name: 'Işık Koruyucusu VIP', nameEn: 'Light Guardian VIP', badge: 'VIP', badgeEn: 'VIP', desc: 'Kalıcı +%50 Işık Özü kazancı ve VIP rozeti!', descEn: 'Permanent +50% Light Essence and a VIP badge!', price: '149,99 TL', priceEn: '$4.99', once: true, vip: true },
-        { id: 'pack_big',     icon: '💎', name: 'Büyük Öz Hazinesi',   nameEn: 'Grand Essence Vault', badge: '+%35', badgeEn: '+35%', desc: 'Anında +1.500 Işık Özü eklenir.', descEn: 'Instantly adds +1,500 Light Essence.', price: '219,99 TL', priceEn: '$6.99', once: false, essence: 1500 },
+        { id: 'pack_mid',     icon: '🧰', name: 'Orta Öz Sandığı',     nameEn: 'Medium Essence Chest', badge: '+%15', badgeEn: '+15%', desc: 'Anında +500 Işık Özü + Nova karakteri!', descEn: 'Instantly +500 Light Essence + Nova hero!', price: '89,99 TL', priceEn: '$2.99', once: false, essence: 500, unlockChars: ['star'] },
+        { id: 'pack_vip',     icon: '👑', name: 'Işık Koruyucusu VIP', nameEn: 'Light Guardian VIP', badge: 'VIP', badgeEn: 'VIP', desc: 'Kalıcı +%50 Işık Özü, VIP rozeti ve Volt karakteri!', descEn: 'Permanent +50% Light Essence, VIP badge and Volt hero!', price: '149,99 TL', priceEn: '$4.99', once: true, vip: true, unlockChars: ['dragon'] },
+        { id: 'pack_big',     icon: '💎', name: 'Büyük Öz Hazinesi',   nameEn: 'Grand Essence Vault', badge: '+%35', badgeEn: '+35%', desc: 'Anında +1.500 Işık Özü + Jack ve Tide karakterleri!', descEn: 'Instantly +1,500 Light Essence + Jack and Tide heroes!', price: '219,99 TL', priceEn: '$6.99', once: false, essence: 1500, unlockChars: ['pumpkin', 'coral'] },
         { id: 'pack_phoenix', icon: '🔥', name: 'Efsanevi Phoenix Paketi', nameEn: 'Legendary Phoenix Pack', badge: 'EFSANE', badgeEn: 'LEGEND', desc: 'Phoenix + Yoldaş Pet + Galaksi İzi + 500 Öz!', descEn: 'Phoenix + Companion Pet + Galaxy Trail + 500 Essence!', price: '299,99 TL', priceEn: '$9.99', once: true, essence: 500, unlockChar: 'phoenix', grantPet: true, unlockTrail: 'galaxy' }
       ];
 
@@ -3975,11 +3975,13 @@
         if (!save.boughtPacks) save.boughtPacks = [];
         if (pack.once && save.boughtPacks.includes(pack.id)) return;
         if (pack.essence) save.essence += pack.essence;
-        if (pack.unlockChar && !save.unlockedChars.includes(pack.unlockChar)) {
-          save.unlockedChars.push(pack.unlockChar);
-          selectedCharId = pack.unlockChar;
-          save.selectedChar = pack.unlockChar;
-        }
+        const wasOwned = {}; (pack.unlockChars || (pack.unlockChar ? [pack.unlockChar] : [])).forEach(c => { wasOwned[c] = save.unlockedChars.includes(c); });
+        const packChars = pack.unlockChars || (pack.unlockChar ? [pack.unlockChar] : []);
+        packChars.forEach((cid, k) => {
+          if (save.unlockedChars.includes(cid)) return;
+          save.unlockedChars.push(cid);
+          if (k === 0 || !packChars.slice(0, k).some(x => !wasOwned[x])) { selectedCharId = cid; save.selectedChar = cid; }
+        });
         if (pack.revives) save.consumables.revive = (save.consumables.revive || 0) + pack.revives;
         if (pack.vip) save.vip = true;
         if (pack.grantPet) save.shopLevels.pet = 1;
@@ -4012,14 +4014,13 @@
         const row = (inner, c, title, sub, tag) => `<div class="pk-row" style="--c:${c}">${medal(inner, c)}<div class="pk-txt"><div class="pk-t">${title}</div><div class="pk-s">${sub || ''}</div></div>${tag ? `<span class="pk-tag">${tag}</span>` : ''}</div>`;
         if (pack.essence) rows.push(row(`<span class="pk-oz">${OZ_ICON}</span>`, '45,212,191', `+${pack.essence.toLocaleString(isEn() ? 'en-US' : 'tr-TR')} ${tr('Işık Özü', 'Light Essence')}`, tr('Hemen hesabına eklenir', 'Added to your account instantly')));
         let avatarJobs = [];
-        if (pack.unlockChar) {
-          const ch = CHARACTERS.find(c => c.id === pack.unlockChar);
-          if (ch) {
-            const have = save.unlockedChars.includes(ch.id), glow = Object.assign({ owl: '147,197,253' }, CHR_GLOW)[ch.id] || '253,224,71';
-            rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><canvas class="char-avatar" id="pkAv_${ch.id}" width="76" height="76" style="--c:${glow}"></canvas><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${isEn() ? ch.traitEn : ch.trait}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
-            avatarJobs.push(ch.id);
-          }
-        }
+        (pack.unlockChars || (pack.unlockChar ? [pack.unlockChar] : [])).forEach(cid => {
+          const ch = CHARACTERS.find(c => c.id === cid);
+          if (!ch) return;
+          const have = save.unlockedChars.includes(ch.id), glow = Object.assign({ owl: '147,197,253' }, CHR_GLOW)[ch.id] || '253,224,71';
+          rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><canvas class="char-avatar" id="pkAv_${ch.id}" width="76" height="76" style="--c:${glow}"></canvas><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${isEn() ? ch.traitEn : ch.trait}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
+          avatarJobs.push(ch.id);
+        });
         if (pack.revives) rows.push(row(shopIco('💎'), '45,212,191', `${pack.revives}× ${tr('Diriliş Taşı', 'Revive Stone')}`, tr('Ölünce kaldığın yerden tam ışık ve 2 canla devam et', 'Continue where you fell with full light and 2 hearts')));
         if (pack.grantPet) { const it = SHOP_ITEMS.find(i => i.id === 'pet'); rows.push(row(shopIco('🦋'), '253,224,71', tr('Yoldaş Ateşböceği', 'Companion Firefly'), tr('Kalıcı: yakındaki ateşböceklerini otomatik toplar', 'Permanent: auto-collects nearby fireflies'), (save.shopLevels && save.shopLevels.pet) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
         if (pack.unlockTrail) { const tl = TRAIL_ITEMS.find(t => t.id === pack.unlockTrail); if (tl) rows.push(row(shopIco(tl.icon), '167,139,250', isEn() ? tl.nameEn : tl.name, tr('Karakterinin arkasında kalan özel iz', 'A special trail behind your hero'), (save.unlockedTrails || []).includes(tl.id) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
