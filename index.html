@@ -3193,7 +3193,7 @@
         return MAP_VID[k];
       }
       let mapForceB = null;
-      function mapIsB() { const b = MAP_IMG_B[mapBi]; if (!(b && b.complete && b.naturalWidth)) return false; if (mapBrowse && mapForceB !== null) return mapForceB; return ((level - 1) % 10) >= 5; }
+      function mapIsB() { const b = MAP_IMG_B[mapBi]; if (!(b && b.complete && b.naturalWidth)) return false; if (mapBrowse && mapForceB !== null) return mapForceB; if (level > 80) return true; return ((level - 1) % 10) >= 5; }
       function mapSceneUi() { const el = document.getElementById('mapScene'); if (!el) return; el.style.display = (mapOpen && mapBrowse) ? 'flex' : 'none'; el.textContent = tr('Sahne ', 'Scene ') + (mapIsB() ? '2/2' : '1/2'); }
       function mapVidSync() {
         mapSceneUi();
