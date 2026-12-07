@@ -3176,6 +3176,8 @@
       let mapOpen = false, mapOnGo = null, mapT0 = 0, mapParts = [], mapBi = 0, mapNewBiome = false;
       const MAP_IMG = [];
       for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + '.jpg'; MAP_IMG[k] = im; }
+      // 4-8. bölgelerin ikinci arka planı (bölümlerin ikinci yarısında kullanılır)
+      const MAP_IMG_B = []; for (let k = 3; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + 'b.jpg'; MAP_IMG_B[k] = im; }
       // Bölge arka plan videoları (sesli, döngü). Hazır olanların numaraları:
       const MAP_VID_OK = [0, 1, 2];
       const MAP_VID = [];
@@ -3333,7 +3335,7 @@
         // gökyüzü
         const sg = c.createLinearGradient(0, 0, 0, h); sg.addColorStop(0, bm.sky[0]); sg.addColorStop(0.55, bm.sky[1]); sg.addColorStop(1, bm.sky[2]);
         c.fillStyle = sg; c.fillRect(0, 0, w, h);
-        const mim = MAP_IMG[mapBi], useImg = !!(mim && mim.complete && mim.naturalWidth);
+        const mimB = MAP_IMG_B[mapBi], mim = (mimB && ((level - 1) % 10) >= 5 && mimB.complete && mimB.naturalWidth) ? mimB : MAP_IMG[mapBi], useImg = !!(mim && mim.complete && mim.naturalWidth);
         if (useImg) {
           const sc = Math.max(w / mim.naturalWidth, h / mim.naturalHeight), dw = mim.naturalWidth * sc, dh = mim.naturalHeight * sc;
           const mv = MAP_VID[mapBi], vOk = mv && !mv._bad && mv.readyState >= 2 && mv.videoWidth;
