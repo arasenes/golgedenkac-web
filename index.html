@@ -1862,7 +1862,8 @@
         { tr: 'Kemik Mezarlığı', en: 'Bone Graveyard', sky: ['#0d0f13', '#292d36', '#4a4f5c'], hill: ['#3a3e49', '#23262d'], tint: 'rgba(148, 163, 184, 0.45)', dark: 'rgba(8, 9, 12, 0.86)', glow: '#e2e8f0', stars: true },
         { tr: 'Gece Gökyüzü', en: 'Midnight Sky', sky: ['#04061a', '#0f1538', '#27307a'], hill: ['#1b2256', '#0f1339'], tint: 'rgba(99, 102, 241, 0.5)', dark: 'rgba(4, 6, 24, 0.84)', glow: '#c7d2fe', stars: true }
       ];
-      let currentBiome = 0;
+      let currentBiome = 0, floorVar = 0;
+      function setFloorVar(lv) { floorVar = Math.floor((Math.floor((Math.max(1, lv) - 1) / 10)) / 8) % 3; }
       // ===== Bölge etkileri: her bölgenin bir avantajı ve bir dezavantajı vardır (çarpanlar 1 = etkisiz) =====
       const BIOME_MOD = [
         { pos: { tr: '🌿 Bol ateşböceği: daha sık çıkar', en: '🌿 Plentiful fireflies spawn more often' }, neg: { tr: '👥 Gölge sürüsü: %6 daha çok düşman', en: '👥 Shadow packs: 6% more enemies' }, fly: 1.2, count: 1.06 },
@@ -2190,7 +2191,10 @@
 
       // Gemini ile üretilmiş bölge zeminleri (yüklenemezse koddan çizilen kullanılır)
       const REALM_IMG = [];
+      const REALM_IMGV = [[], []]; // [0]=b varyantı, [1]=c varyantı (her biri 8 bölgeden sonra devreye girer)
       for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.jpg'; REALM_IMG[k] = im; }
+      ['b', 'c'].forEach((sfx, vi) => { for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k && floorVar === vi + 1) paintForestEnvironment(); }; im.src = 'img/realm' + k + sfx + '.jpg'; REALM_IMGV[vi][k] = im; } });
+      function realmPick(k) { if (floorVar > 0) { const v = REALM_IMGV[floorVar - 1][k]; if (v && v.complete && v.naturalWidth) return v; } return REALM_IMG[k]; }
       function drawRealmImage(c, im, W, H) {
         c.save(); c.translate(W / 2, H / 2);
         const land = W > H; if (land) c.rotate(Math.PI / 2);
@@ -2202,8 +2206,8 @@
         const _paintForestBase = paintForestEnvironment;
         paintForestEnvironment = function () {
           const bi0 = currentBiome % BIOMES.length;
-          if (bi0 > 0) { forestCanvas.width = W; forestCanvas.height = H; const rim = REALM_IMG[bi0]; if (rim && rim.complete && rim.naturalWidth) drawRealmImage(fctx, rim, W, H); else paintRealm(fctx, bi0, W, H); return; }
-          const fim = REALM_IMG[0];
+          if (bi0 > 0) { forestCanvas.width = W; forestCanvas.height = H; const rim = realmPick(bi0); if (rim && rim.complete && rim.naturalWidth) drawRealmImage(fctx, rim, W, H); else paintRealm(fctx, bi0, W, H); return; }
+          const fim = realmPick(0);
           if (fim && fim.complete && fim.naturalWidth) {
             forestCanvas.width = W; forestCanvas.height = H; drawRealmImage(fctx, fim, W, H);
             const th0 = WORLD_THEMES[selectedCharId || 'lumi'] || WORLD_THEMES.lumi; // karaktere göre hafif renk dokunuşu
@@ -3225,7 +3229,7 @@
         const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length];
         mapBi = bi % BIOMES.length; renderBiomeMods(bi); { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'flex'; }
         mapNewBiome = level > 1 && (level - 1) % 10 === 0;
-        mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
+        mapBiomeEl.textContent = '';
         mapSubEl.textContent = (mapNewBiome ? tr('YENİ BÖLGE • ', 'NEW REALM • ') : '') + tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '');
         mapGoBtn.textContent = level % 5 === 0 ? tr('Boss\'a Git', 'Face the Boss') : tr('Devam', 'Continue');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3242,7 +3246,7 @@
       function closeMap() {
         if (!mapOpen) return;
         mapOpen = false; mapVidSync(); mapScreen.classList.add('hidden'); mapBrowse = false; { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'none'; } [mapPrev, mapNext, mapBack].forEach(e => { e.style.display = 'none'; });
-        if (mapBi !== currentBiome) { currentBiome = mapBi; paintForestEnvironment(); }
+        { const ofv = floorVar; setFloorVar(level); if (mapBi !== currentBiome || ofv !== floorVar) { currentBiome = mapBi; paintForestEnvironment(); } }
         const cb = mapOnGo; mapOnGo = null; if (cb) cb();
       }
       mapGoBtn.addEventListener('click', closeMap);
@@ -3251,8 +3255,8 @@
       const mapPrev = document.getElementById('mapPrev'), mapNext = document.getElementById('mapNext'), mapBack = document.getElementById('mapBack');
       function mapBrowseRefresh() {
         const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length]; mapBi = bi % BIOMES.length; renderBiomeMods(bi); { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'none'; }
-        mapBiomeEl.textContent = isEn() ? bm.en : bm.tr;
-        mapSubEl.textContent = tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '') + '  (' + (bi + 1) + '. ' + tr('BÖLGE', 'REALM') + ')';
+        mapBiomeEl.textContent = '';
+        mapSubEl.textContent = tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '');
         mapGoBtn.textContent = tr('Buradan Başla', 'Start Here');
         mapStarsEl.innerHTML = '';
         mapPrev.style.visibility = bi > 0 ? 'visible' : 'hidden';
@@ -3597,7 +3601,7 @@
         maxLives = ch.maxLives + (save.shopLevels.maxHp || 0);
         lives = maxLives; invulnTimer = 3; // oyun başında 3 sn dokunulmazlık
         const initLv = (typeof startLv === 'number' && startLv >= 1) ? Math.floor(startLv) : 1;
-        { const nb = biomeIndex(initLv); if (nb !== currentBiome) { currentBiome = nb; paintForestEnvironment(); } }
+        { const nb = biomeIndex(initLv), ofv = floorVar; setFloorVar(initLv); if (nb !== currentBiome || ofv !== floorVar) { currentBiome = nb; paintForestEnvironment(); } }
         levelHits = 0; hazards = []; projectiles = []; chillTimer = 0; lastStars = 0; levelTime = 0;
         score = 0; runEssence = 0; level = initLv; xp = 0; xpNeeded = calcXpNeeded(level); powerLevel = Math.min(25, Math.floor((level - 1) * 0.5));
         fliesCollected = 0; shadowsKilled = 0; elapsed = 0; combo = 0; comboTimer = 0;
