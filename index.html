@@ -5016,6 +5016,20 @@
       const WINGED = { coral: 1, dragon: 1, phoenix: 1, pumpkin: 1, sakura: 1, star: 1 };
       rigLoad('dragon', ['head', 'body', 'arm', 'leg', 'tail', 'wing'], () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} });
       
+      // Kareler arası yatay kaymayı gider: her karenin kütle merkezi ortalamaya çekilir (karakter zıplayıp kaymasın)
+      const FRAME_DX = {};
+      function frameDx(id) {
+        if (FRAME_DX[id] !== undefined) return FRAME_DX[id];
+        const ci = CHR_A[id]; if (!(ci && ci.complete && ci.naturalWidth)) return null;
+        let res = null;
+        try {
+          const N = CHR_N[id] || 4, fw = Math.floor(ci.naturalWidth / N), fh = ci.naturalHeight, cv = document.createElement('canvas'); cv.width = fw * N; cv.height = fh;
+          const cx = cv.getContext('2d'); cx.drawImage(ci, 0, 0); const d = cx.getImageData(0, 0, fw * N, fh).data, arr = [];
+          for (let f = 0; f < N; f++) { let m = 0, mx = 0; for (let y = 0; y < fh; y += 3) for (let x = 0; x < fw; x += 3) { const a = d[(y * fw * N + f * fw + x) * 4 + 3]; if (a > 40) { m += a; mx += a * x; } } arr.push(m ? mx / m / fw : 0.5); }
+          const mean = arr.reduce((a, b) => a + b, 0) / N; res = arr.map(v => v - mean);
+        } catch (_) { res = null; }
+        FRAME_DX[id] = res; return res;
+      }
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
         const rid = CHR_RIG[charId];
         if (rid && rigReady(rid) && !(HERO_STILL && CHR_A[charId] && CHR_A[charId].complete && CHR_A[charId].naturalWidth)) {
@@ -5051,12 +5065,12 @@
           }
           c.save(); c.translate(x, y + 17 * scale + bob - (winged ? hover : fl * 9 * scale));
           if (lookX < -0.15) c.scale(-1, 1);
-          c.rotate(fl * (winged ? 0.07 : 0.1));
+          // karakter hep dik durur (eğilme yok)
           const wcfg = still ? null : WARP[charId];
           if (wcfg) {
             wcfg._id = charId; rs.flapPh = (rs.flapPh || 0) + dtS * (moving ? 21 : 12); rs.amp = (rs.amp || 0.5) + ((moving ? 0.66 : 0.5) - (rs.amp || 0.3)) * Math.min(1, dtS * 6);
             if (!wcfg.calm) c.translate(0, -Math.sin(rs.flapPh + 1.0) * (moving ? 4.5 : 3) * scale); drawWarped(c, ci, wcfg, -dw / 2, -dh, dh / fh, { flap: rs.flapPh, amp: rs.amp, tail: rs.flapPh * 0.55 - 1, head: t * 4.4, breathe: Math.sin(t * 4) });
-          } else c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
+          } else { const fdx = frameDx(charId); c.drawImage(ci, fi * fw, 0, fw, fh, -dw / 2 - (fdx ? (fdx[fi] || 0) * dw : 0), -dh, dw, dh); }
           c.restore();
           return;
         }
