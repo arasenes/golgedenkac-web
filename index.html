@@ -1862,8 +1862,8 @@
         { tr: 'Kemik Mezarlığı', en: 'Bone Graveyard', sky: ['#0d0f13', '#292d36', '#4a4f5c'], hill: ['#3a3e49', '#23262d'], tint: 'rgba(148, 163, 184, 0.45)', dark: 'rgba(8, 9, 12, 0.86)', glow: '#e2e8f0', stars: true },
         { tr: 'Gece Gökyüzü', en: 'Midnight Sky', sky: ['#04061a', '#0f1538', '#27307a'], hill: ['#1b2256', '#0f1339'], tint: 'rgba(99, 102, 241, 0.5)', dark: 'rgba(4, 6, 24, 0.84)', glow: '#c7d2fe', stars: true }
       ];
-      let currentBiome = 0, floorVar = 0;
-      function setFloorVar(lv) { floorVar = Math.floor((Math.floor((Math.max(1, lv) - 1) / 10)) / 8) % 3; }
+      let currentBiome = 0, floorVar = 0, floorReg = 0;
+      function setFloorVar(lv) { floorReg = Math.floor((Math.max(1, lv) - 1) / 10); floorVar = Math.floor((Math.floor((Math.max(1, lv) - 1) / 10)) / 8) % 3; }
       // ===== Bölge etkileri: her bölgenin bir avantajı ve bir dezavantajı vardır (çarpanlar 1 = etkisiz) =====
       const BIOME_MOD = [
         { pos: { tr: '🌿 Bol ateşböceği: daha sık çıkar', en: '🌿 Plentiful fireflies spawn more often' }, neg: { tr: '👥 Gölge sürüsü: %6 daha çok düşman', en: '👥 Shadow packs: 6% more enemies' }, fly: 1.2, count: 1.06 },
@@ -2194,7 +2194,13 @@
       const REALM_IMGV = [[], []]; // [0]=b varyantı, [1]=c varyantı (her biri 8 bölgeden sonra devreye girer)
       for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.jpg'; REALM_IMG[k] = im; }
       ['b', 'c'].forEach((sfx, vi) => { for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k && floorVar === vi + 1) paintForestEnvironment(); }; im.src = 'img/realm' + k + sfx + '.jpg'; REALM_IMGV[vi][k] = im; } });
-      function realmPick(k) { if (floorVar > 0) { const v = REALM_IMGV[floorVar - 1][k]; if (v && v.complete && v.naturalWidth) return v; } return REALM_IMG[k]; }
+      const FLOORX_N = 16, FLOORX = []; // bölge 24+ için her bölgeye ayrı zemin (fx{n}.jpg, n = bölge-24); hazır olmayan varyanta düşer
+      function floorXImg() {
+        const n = floorReg - 24; if (n < 0 || n >= FLOORX_N) return null;
+        if (!FLOORX[n]) { const im = new Image(); im.onload = () => { if (floorReg - 24 === n) paintForestEnvironment(); }; im.src = 'img/fx' + n + '.jpg'; FLOORX[n] = im; }
+        const im = FLOORX[n]; return (im.complete && im.naturalWidth) ? im : null;
+      }
+      function realmPick(k) { const fx = floorXImg(); if (fx) return fx; if (floorVar > 0) { const v = REALM_IMGV[floorVar - 1][k]; if (v && v.complete && v.naturalWidth) return v; } return REALM_IMG[k]; }
       function drawRealmImage(c, im, W, H) {
         c.save(); c.translate(W / 2, H / 2);
         const land = W > H; if (land) c.rotate(Math.PI / 2);
@@ -3197,7 +3203,7 @@
         return MAP_VID[k];
       }
       // 9. bölgeden sonraki her 10 bölümlük bölge için benzersiz sahne: img/mx{n}.jpg (n = bölge no - 8)
-      const MAPX_N = 84;
+      const MAPX_N = 88;
       const MAPX = [];
       function mapXImg() {
         const r = Math.floor((level - 1) / 10) - 8;
