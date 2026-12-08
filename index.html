@@ -2194,7 +2194,7 @@
       const REALM_IMGV = [[], []]; // [0]=b varyantı, [1]=c varyantı (her biri 8 bölgeden sonra devreye girer)
       for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.jpg'; REALM_IMG[k] = im; }
       ['b', 'c'].forEach((sfx, vi) => { for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k && floorVar === vi + 1) paintForestEnvironment(); }; im.src = 'img/realm' + k + sfx + '.jpg'; REALM_IMGV[vi][k] = im; } });
-      const FLOORX_N = 32, FLOORX = []; // bölge 24+ için her bölgeye ayrı zemin (fx{n}.jpg, n = bölge-24); hazır olmayan varyanta düşer
+      const FLOORX_N = 48, FLOORX = []; // bölge 24+ için her bölgeye ayrı zemin (fx{n}.jpg, n = bölge-24); hazır olmayan varyanta düşer
       function floorXImg() {
         const n = floorReg - 24; if (n < 0 || n >= FLOORX_N) return null;
         if (!FLOORX[n]) { const im = new Image(); im.onload = () => { if (floorReg - 24 === n) paintForestEnvironment(); }; im.src = 'img/fx' + n + '.jpg'; FLOORX[n] = im; }
