@@ -4898,6 +4898,7 @@
         c.drawImage(SPR_A, 0, 0, px, px, x0, y0, units, units);
       }
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
+      let HERO_STILL = false;
       const CHR_A = {}, CHR_N = { phoenix: 8, dragon: 8, owl: 8, fox: 8, star: 8, shroom: 8, pumpkin: 8, sakura: 8, lumi: 8, coral: 8 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = { pumpkin: 1.2, lumi: 1.12 }, CHR_IDLE = { shroom: 2 }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
       ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=155'; CHR_A[id] = im; });
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
@@ -5033,12 +5034,14 @@
           const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), wp = Math.abs(walkPhase || 0);
           const winged = !!WINGED[charId];
           let fi = moving ? Math.floor(wp / (3.6 / N)) % N : (CHR_IDLE[charId] || 0);
+          const still = HERO_STILL;
           let bob = moving ? Math.sin(t * 8) * 2 * scale : Math.sin(t * 3) * 0.8 * scale;
-          if (CHR_LOOP[charId]) fi = Math.floor(t * (moving ? 13 : 8)) % N;
+          if (still) bob = Math.sin(t * 1.4) * 0.45 * scale;
+          if (CHR_LOOP[charId] && !still) fi = Math.floor(t * (moving ? 13 : 8)) % N;
           let hover = 0;
           if (winged) { // kanatlı: hep havada asılı, kanat çırpar (çerçeveler kanat pozlarını içerir); hareket edince çırpma hızlanır
-            fi = Math.floor(t * (moving ? 13 : 8)) % N;
-            hover = (7 + fl * 3) * scale; bob = WARP[charId] && WARP[charId].calm ? Math.sin(t * 2.2) * 0.8 * scale : Math.sin(t * (moving ? 7 : 4)) * (moving ? 2.4 : 2) * scale;
+            if (!still) fi = Math.floor(t * (moving ? 13 : 8)) % N;
+            hover = (7 + fl * 3) * scale; bob = WARP[charId] && WARP[charId].calm ? Math.sin(t * 2.2) * 0.8 * scale : Math.sin(t * (moving ? 7 : 4)) * (moving ? 2.4 : 2) * scale; if (still) bob = Math.sin(t * 1.4) * 0.45 * scale;
             c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 18 * scale, (11 - (bob / scale) * 0.6) * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore();
           }
           if (!(charFxOn && AURA_CHARS[charId])) { // karakter rengi hâle: duruyorken hafif (koyu karakterler karanlıkta okunsun), hareket edince havalanır ve güçlü ışık saçar
@@ -5049,7 +5052,7 @@
           c.save(); c.translate(x, y + 17 * scale + bob - (winged ? hover : fl * 9 * scale));
           if (lookX < -0.15) c.scale(-1, 1);
           c.rotate(fl * (winged ? 0.07 : 0.1));
-          const wcfg = WARP[charId];
+          const wcfg = still ? null : WARP[charId];
           if (wcfg) {
             wcfg._id = charId; rs.flapPh = (rs.flapPh || 0) + dtS * (moving ? 21 : 12); rs.amp = (rs.amp || 0.5) + ((moving ? 0.66 : 0.5) - (rs.amp || 0.3)) * Math.min(1, dtS * 6);
             if (!wcfg.calm) c.translate(0, -Math.sin(rs.flapPh + 1.0) * (moving ? 4.5 : 3) * scale); drawWarped(c, ci, wcfg, -dw / 2, -dh, dh / fh, { flap: rs.flapPh, amp: rs.amp, tail: rs.flapPh * 0.55 - 1, head: t * 4.4, breathe: Math.sin(t * 4) });
@@ -5201,7 +5204,7 @@
         pctx.save();
         pctx.setTransform(5.4, 0, 0, 5.4, 0, 0);
         const off = heroSprOffset(ch.id);
-        drawAvatarSprite(pctx, ch.id, 26.5 + off, 27.8, 50, t, 1.0);
+        HERO_STILL = true; try { drawAvatarSprite(pctx, ch.id, 26.5 + off, 27.8, 50, t, 1.0); } finally { HERO_STILL = false; }
         pctx.restore();
       }
       // Portre ortalama: karakterin görsel kütle merkezini (tüm karelerin ortalaması) dairenin ortasına çeker
