@@ -5200,8 +5200,24 @@
         pctx.clearRect(0, 0, 288, 288);
         pctx.save();
         pctx.setTransform(5.4, 0, 0, 5.4, 0, 0);
-        drawAvatarSprite(pctx, ch.id, 26.5, 26.5, 50, t, 1.0);
+        const off = heroSprOffset(ch.id);
+        drawAvatarSprite(pctx, ch.id, 26.5 + off, 27.8, 50, t, 1.0);
         pctx.restore();
+      }
+      // Portre ortalama: karakterin görsel kütle merkezini (tüm karelerin ortalaması) dairenin ortasına çeker
+      const HERO_OFF = {};
+      function heroSprOffset(id) {
+        if (HERO_OFF[id] !== undefined) return HERO_OFF[id];
+        const ci = CHR_A[id];
+        if (!(ci && ci.complete && ci.naturalWidth)) return 0;
+        let off = 0;
+        try {
+          const N = CHR_N[id] || 4, fw = Math.floor(ci.naturalWidth / N), fh = ci.naturalHeight, cv = document.createElement('canvas'); cv.width = fw * N; cv.height = fh;
+          const cx = cv.getContext('2d'); cx.drawImage(ci, 0, 0); const d = cx.getImageData(0, 0, fw * N, fh).data; let sum = 0;
+          for (let f = 0; f < N; f++) { let m = 0, mx = 0; for (let y = 0; y < fh; y += 2) for (let x = 0; x < fw; x += 2) { const a = d[(y * fw * N + f * fw + x) * 4 + 3]; if (a > 40) { m += a; mx += a * x; } } if (m) sum += mx / m / fw - 0.5; }
+          const frac = sum / N; off = -frac * (fw / fh) * 50 * 0.74 * (CHR_SCALE[id] || 1);
+        } catch (_) { return 0; }
+        HERO_OFF[id] = off; return off;
       }
       setInterval(() => { try { if (startScreen && !startScreen.classList.contains('hidden') && !document.hidden) paintHeroPortrait(performance.now() / 1000); } catch (_) {} }, 50);
       function updateHeroSpotlight() {
