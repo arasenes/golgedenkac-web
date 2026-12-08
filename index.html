@@ -4899,7 +4899,7 @@
       }
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
       let HERO_STILL = false;
-      const CHR_A = {}, CHR_N = { phoenix: 8, dragon: 8, owl: 8, fox: 8, star: 8, shroom: 8, pumpkin: 8, sakura: 8, lumi: 8, coral: 8 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = { pumpkin: 1.2, lumi: 1.12 }, CHR_IDLE = { shroom: 2 }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
+      const CHR_A = {}, CHR_N = { phoenix: 8, dragon: 8, owl: 8, fox: 8, star: 8, shroom: 8, pumpkin: 8, sakura: 8, lumi: 8, coral: 8 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = { pumpkin: 1.2, lumi: 1.12 }, CHR_IDLE = { shroom: 2, fox: 3 }, CHR_FRAMES = { fox: [3, 4, 6, 7] }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
       ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=155'; CHR_A[id] = im; });
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
       let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
@@ -5051,7 +5051,7 @@
           const still = HERO_STILL;
           let bob = moving ? Math.sin(t * 8) * 2 * scale : Math.sin(t * 3) * 0.8 * scale;
           if (still) bob = Math.sin(t * 1.4) * 0.45 * scale;
-          if (CHR_LOOP[charId] && !still) fi = Math.floor(t * (moving ? 13 : 8)) % N;
+          if (CHR_LOOP[charId] && !still && moving) { const fr = CHR_FRAMES[charId]; const q = Math.floor(t * 13); fi = fr ? fr[q % fr.length] : q % N; }
           let hover = 0;
           if (winged) { // kanatlı: hep havada asılı, kanat çırpar (çerçeveler kanat pozlarını içerir); hareket edince çırpma hızlanır
             if (!still) fi = Math.floor(t * (moving ? 13 : 8)) % N;
