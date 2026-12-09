@@ -1345,6 +1345,7 @@
           <button type="button" class="nav-btn play-main" id="startBtn"><span class="nb-left"><i class="nb-ico">▶</i><span data-i18n="navPlay">Oyuna Başla</span></span><span class="nav-tag">SPACE</span></button>
           <button type="button" class="nav-btn" id="continueBtn" style="display:none;border-color:rgba(103,232,249,0.5);background:rgba(14,116,144,0.28);"><span class="nb-left"><i class="nb-ico">⏩</i><span id="continueBtnTxt">Devam Et</span></span><span class="nav-tag" id="continueBtnTag">Bl. 1</span></button>
           <button type="button" class="nav-btn" id="levelSelBtn"><span class="nb-left"><i class="nb-ico">🗺️</i><span id="levelSelTxt">Bölümler</span></span><span class="nav-tag">8 BÖLGE</span></button>
+          <button type="button" class="nav-btn c-amber" id="testLvBtn"><span class="nb-left"><i class="nb-ico">🧪</i><span>TEST: Bölüm Seç</span></span><span class="nav-tag">1-1000</span></button>
           <button type="button" class="nav-btn c-amber" id="openLbBtn"><span class="nb-left"><i class="nb-ico">🏆</i><span>Liderlik</span></span><span class="nav-tag">Sıralama</span></button>
           <button type="button" class="nav-btn c-blue" data-drawer="profile" style="display:none" hidden><span class="nb-left"><i class="nb-ico">👤</i><span data-i18n="navProfile">Profil</span></span><span class="nav-tag" id="profileNavTag">Gezgin</span></button>
           <button type="button" class="nav-btn c-amber" data-drawer="chars" style="display:none" hidden><span class="nb-left"><i class="nb-ico">✨</i><span data-i18n="navChars">Karakterler</span></span><span class="nav-tag" data-i18n="navCharsTag">10 Ruh</span></button>
@@ -4031,6 +4032,39 @@
       startBtn.addEventListener('click', () => resetGame(1));
       if (continueBtn) continueBtn.addEventListener('click', () => resetGame(save.bestLevel || 1));
       restartBtn.addEventListener('click', () => resetGame(Math.max(1, level)));
+      // GEÇİCİ: zorluk testi için doğrudan bölüm seçici (yayından önce TEST_LEVEL_PICK = false yap)
+      const TEST_LEVEL_PICK = true;
+      (function () {
+        const tb = document.getElementById('testLvBtn'); if (!tb) return;
+        if (!TEST_LEVEL_PICK) { tb.remove(); return; }
+        tb.addEventListener('click', () => {
+          if (document.getElementById('testLvOv')) return;
+          const ov = document.createElement('div'); ov.id = 'testLvOv';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,8,20,0.88);display:flex;align-items:center;justify-content:center;padding:16px;';
+          const card = document.createElement('div');
+          card.style.cssText = 'background:#12192e;border:1px solid rgba(253,224,71,0.5);border-radius:16px;padding:18px;max-width:340px;width:100%;color:#e2e8f0;font-family:inherit;text-align:center;';
+          card.innerHTML = '<div style="font-weight:800;font-size:17px;margin-bottom:4px;">🧪 TEST: Bölüm Seç</div><div style="font-size:12px;opacity:.75;margin-bottom:12px;">Seçtiğin bölümden yeni bir tur başlar (yükseltmeler sıfır).</div>';
+          const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;';
+          const go = (lv) => { ov.remove(); resetGame(lv); };
+          [1, 10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000].forEach(lv => {
+            const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = lv;
+            bt.style.cssText = 'padding:11px 0;border-radius:10px;border:1px solid rgba(253,224,71,0.45);background:rgba(253,224,71,0.12);color:#fde047;font-weight:800;font-size:15px;';
+            bt.addEventListener('click', () => go(lv)); grid.appendChild(bt);
+          });
+          card.appendChild(grid);
+          const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;';
+          const inp = document.createElement('input'); inp.type = 'number'; inp.min = 1; inp.max = 1000; inp.placeholder = '1-1000';
+          inp.style.cssText = 'flex:1;min-width:0;padding:11px;border-radius:10px;border:1px solid rgba(148,163,184,0.5);background:#0b1020;color:#fff;font-size:15px;';
+          const okb = document.createElement('button'); okb.type = 'button'; okb.textContent = 'Başla';
+          okb.style.cssText = 'padding:11px 18px;border-radius:10px;border:0;background:#fde047;color:#1a1500;font-weight:800;font-size:15px;';
+          okb.addEventListener('click', () => { const v = Math.floor(Number(inp.value)); if (v >= 1 && v <= 1000) go(v); });
+          row.appendChild(inp); row.appendChild(okb); card.appendChild(row);
+          const cb = document.createElement('button'); cb.type = 'button'; cb.textContent = 'Vazgeç';
+          cb.style.cssText = 'padding:8px 14px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:transparent;color:#cbd5e1;font-size:13px;';
+          cb.addEventListener('click', () => ov.remove()); card.appendChild(cb);
+          ov.appendChild(card); document.body.appendChild(ov);
+        });
+      })();
       changeCharBtn.addEventListener('click', goToMainMenu);
 
       // --- Shop UI ---
