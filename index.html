@@ -1416,6 +1416,32 @@
     .essence-pill { border: 11px solid transparent !important; border-image: url(img/ui_pill.webp) 40 fill / 11px stretch !important; border-radius: 0 !important; background: transparent !important; color: #f6edcf !important; padding: 0 3px !important; box-shadow: none !important; }
     .light-bar-frame { height: 13px !important; border: 2px solid #b8924f !important; border-radius: 8px !important; background: rgba(6,20,24,0.92) !important; box-shadow: inset 0 0 4px rgba(0,0,0,0.8), 0 0 0 1px rgba(0,0,0,0.5) !important; overflow: hidden; }
     #lightBar { border-radius: 6px; }
+    /* ===== v4: Oyun bitti ekranı ===== */
+    #overScreen .card { border: 28px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 28px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important; }
+    #overTitle { font-family: var(--font-title); color: #f6d98a !important; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 16px rgba(245,180,70,0.35); background: url(img/ui_divider.webp) center bottom / 70% auto no-repeat; padding-bottom: 20px; margin-bottom: 6px; }
+    #overScreen .stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
+    #overScreen .stat-box { border: 16px solid transparent !important; border-image: url(img/ui_tile.webp) 52 fill / 16px stretch !important; border-radius: 0 !important; background: transparent !important; padding: 0 !important; }
+    #overScreen .stat-ico { display: block; width: 38px; height: 38px; margin: -4px auto 2px; background: center / contain no-repeat; font-size: 0 !important; }
+    #overScreen .stat-ico > * { display: none !important; }
+    #overScreen .stat-box.c-amber .stat-ico { background-image: url(img/ui_ov_ic_star.webp); }
+    #overScreen .stat-box.c-green .stat-ico { background-image: url(img/ui_ov_ic_tree.webp); }
+    #overScreen .stat-box.c-violet .stat-ico { background-image: url(img/ui_ov_ic_monster.webp); }
+    #overScreen .stat-box.c-blue .stat-ico { background-image: url(img/ui_ov_ic_gem.webp); }
+    #overScreen .stat-val { color: #fff2c8 !important; }
+    #overScreen .btn-revive { border: 20px solid transparent !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 4px !important; color: #fff !important; text-shadow: 0 2px 0 rgba(0,0,0,0.55); animation: none !important; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.15; margin-bottom: 8px; }
+    #overScreen .btn-revive.hidden { display: none !important; }
+    #overScreen #reviveBtn { border-image: url(img/ui_ov_purple.webp) 62 fill / 20px stretch !important; }
+    #overScreen #adLifeBtn { border-image: url(img/ui_ov_blue.webp) 62 fill / 20px stretch !important; }
+    #overScreen #essenceLifeBtn { border-image: url(img/ui_btn_gold.webp) 50 fill / 20px stretch !important; color: #3a2204 !important; text-shadow: 0 1px 0 rgba(255,236,170,0.5); }
+    #adLifeBtn .gi, #essenceLifeBtn .gi { display: none !important; }
+    #adLifeBtn::before { content: ''; width: 24px; height: 24px; background: url(img/ui_ov_ic_play.webp) center / contain no-repeat; flex: none; }
+    #essenceLifeBtn::before { content: ''; width: 22px; height: 22px; background: url(img/ui_ov_ic_spark.webp) center / contain no-repeat; flex: none; filter: brightness(0.35) sepia(1); }
+    #reviveBtn::before { content: ''; width: 24px; height: 24px; background: url(img/ui_ic_gem.webp) center / contain no-repeat; flex: none; }
+    #overScreen .btn-row { gap: 6px; align-items: stretch; }
+    #overScreen .btn-secondary { border: 14px solid transparent !important; border-image: url(img/ui_pill.webp) 40 fill / 14px stretch !important; border-radius: 0 !important; background: transparent !important; color: #f6edcf !important; box-shadow: none !important; padding: 0 2px !important; }
+    #overScreen .btn-row > .btn-secondary { flex: 0 0 auto !important; min-width: 70px; height: 48px; padding: 0 4px !important; font-size: 13px; }
+    #overScreen #restartBtn { flex: 1 1 0 !important; min-width: 0 !important; height: 48px; white-space: normal; line-height: 1.05; font-size: 14px !important; }
+    #restartBtn { border: 16px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 16px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; padding: 0 4px !important; animation: none !important; }
     #lbNameBtn { border: 14px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 14px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; animation: none !important; }
     #lbCloseBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 6px auto !important; display: block; padding: 0 8px !important; animation: none !important; }
     #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
@@ -1494,7 +1520,7 @@
         </div>
 
         <div class="menu-stats-bar">
-          <span class="menu-stat-chip"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <b id="menuEssence">0</b> <span data-i18n="ozUnit">Öz</span></span>
+          <span class="menu-stat-chip"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <b id="menuEssence">0</b> <span data-i18n="ozUnit">Elmas</span></span>
           <span class="menu-stat-chip">🏆 <b id="startBest">0</b></span>
           <span class="menu-stat-chip">🗺️ <span data-i18n="lvShort">Bl.</span><b id="startBestLv">1</b></span>
         </div>
@@ -1599,7 +1625,7 @@
               <button type="button" class="toggle-pill" id="creditsBtn">Aç</button>
             </div>
             <div class="setting-row">
-              <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Öz ve mağaza kayıtlarını temizle</div></div>
+              <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
           </div>
@@ -1631,7 +1657,7 @@
   <div class="overlay hidden" id="shopScreen">
     <div class="card">
       <div class="title" style="font-size:26px;" data-i18n="shopTitle">Orman Mağazası</div>
-      <div class="subtitle" style="margin-bottom:10px;"><span data-i18n="shopEssLbl">Işık Özün:</span> <b style="color:#fef08a;"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <span id="shopEssence">0</span></b> — <span data-i18n="shopEssSub">Bölüm tamamlayarak Işık Özü kazan!</span></div>
+      <div class="subtitle" style="margin-bottom:10px;"><span data-i18n="shopEssLbl">Elmasların:</span> <b style="color:#fef08a;"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <span id="shopEssence">0</span></b> — <span data-i18n="shopEssSub">Bölüm tamamlayarak Elmas kazan!</span></div>
       <div class="shop-tabs">
         <button class="shop-tab active" id="tabChars"><i class="tab-ico" data-ic="✨"></i><span data-i18n="tabChars">Karakter</span></button>
         <button class="shop-tab" id="tabItems"><i class="tab-ico" data-ic="🔮"></i><span data-i18n="tabItems">Kalıcı</span></button>
@@ -1678,13 +1704,13 @@
         <div class="stat-box c-amber"><i class="stat-ico" data-ic="⭐"></i><div class="stat-val" id="finalScore">0</div><div class="stat-lbl" data-i18n="statScore">Skor</div></div>
         <div class="stat-box c-green"><i class="stat-ico" data-ic="🌲"></i><div class="stat-val" id="finalLevel">1</div><div class="stat-lbl" data-i18n="statLevel">Bölüm</div></div>
         <div class="stat-box c-violet"><i class="stat-ico" data-ic="👾"></i><div class="stat-val" id="finalKills">0</div><div class="stat-lbl" data-i18n="statKills">Avlanan</div></div>
-        <div class="stat-box c-blue"><i class="stat-ico" data-ic="💎"></i><div class="stat-val" id="finalEssence">+0</div><div class="stat-lbl" data-i18n="statEss">Kazanılan Öz</div></div>
+        <div class="stat-box c-blue"><i class="stat-ico" data-ic="💎"></i><div class="stat-val" id="finalEssence">+0</div><div class="stat-lbl" data-i18n="statEss">Kazanılan Elmas</div></div>
       </div>
-      <button class="btn-revive hidden" id="reviveBtn">💎 Diriliş Taşı Kullan — Kaldığın Yerden Devam Et!</button>
+      <button class="btn-revive hidden" id="reviveBtn">Diriliş Taşı Kullan — Kaldığın Yerden Devam Et!</button>
       <div class="shop-toast" id="overToast"></div>
       <div class="btn-row" style="margin-bottom:10px;flex-direction:column;">
         <button class="btn-revive" id="adLifeBtn" style="background:linear-gradient(135deg,#38bdf8,#2563eb);border-color:#93c5fd;box-shadow:0 8px 24px rgba(37,99,235,0.4);margin-bottom:0;">🎬 Reklam İzle: +1 Can ile Devam Et</button>
-        <button class="btn-revive" id="essenceLifeBtn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);border-color:#fde68a;box-shadow:0 8px 24px rgba(234,88,12,0.4);margin-bottom:0;">✨ Öz Harca: Canlar Yenilensin</button>
+        <button class="btn-revive" id="essenceLifeBtn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);border-color:#fde68a;box-shadow:0 8px 24px rgba(234,88,12,0.4);margin-bottom:0;">✨ Elmas Harca: Canlar Yenilensin</button>
       </div>
       <div class="btn-row">
         <button class="btn-secondary" id="overShopBtn"><i class="tab-ico" data-ic="🛒"></i><span data-i18n="shopShort">Mağaza</span></button>
@@ -1887,13 +1913,13 @@
           setSoundLbl: '🔊 Ses Efektleri', setSoundSub: 'Oyun içi tınılar ve gerçek patlama sesleri',
           setDarkLbl: '🌑 Karanlık Yoğunluğu', setDarkSub: 'Ormandaki gölge koyuluğu',
           setShakeLbl: '📳 Ekran Sarsıntısı', setShakeSub: 'Patlama ve darbe titreşimi',
-          setResetLbl: 'İlerlemeyi Sıfırla', setResetSub: 'Rekor, Öz ve mağaza kayıtlarını temizle',
-          shopTitle: 'Orman Mağazası', shopEssLbl: 'Işık Özün:', shopEssSub: 'Bölüm tamamlayarak Işık Özü kazan!',
+          setResetLbl: 'İlerlemeyi Sıfırla', setResetSub: 'Rekor, Elmas ve mağaza kayıtlarını temizle',
+          shopTitle: 'Orman Mağazası', shopEssLbl: 'Elmasların:', shopEssSub: 'Bölüm tamamlayarak Elmas kazan!',
           tabChars: 'Karakter', tabItems: 'Kalıcı', tabPotions: 'İksir', tabTrails: 'İzler', tabPacks: 'Paketler',
           backBtn: 'Geri Dön', upgSub: 'Bu tur için bir yükseltme seçerek ışığını büyüt:',
-          statScore: 'Skor', statLevel: 'Bölüm', statKills: 'Avlanan', statEss: 'Kazanılan Öz',
+          statScore: 'Skor', statLevel: 'Bölüm', statKills: 'Avlanan', statEss: 'Kazanılan Elmas',
           playAgain: 'Tekrar Oyna', bestLbl: 'Rekor:', fliesLbl: 'Ateşböceği:', timeLbl: 'Süre:',
-          ozUnit: 'Öz', lvShort: 'Bl.', activeShadows: 'Aktif Gölge Yaratıkları', selectAll: 'Tümünü Seç'
+          ozUnit: 'Elmas', lvShort: 'Bl.', activeShadows: 'Aktif Gölge Yaratıkları', selectAll: 'Tümünü Seç'
         },
         en: {
           gameTitle: 'Escape the Shadow', gameTitleUpper: 'ESCAPE THE SHADOW',
@@ -1907,13 +1933,13 @@
           setSoundLbl: '🔊 Sound Effects', setSoundSub: 'Chimes and real studio blast effects',
           setDarkLbl: '🌑 Darkness Level', setDarkSub: 'Shadow intensity in the forest',
           setShakeLbl: '📳 Screen Shake', setShakeSub: 'Blast and impact camera shake',
-          setResetLbl: 'Reset Progress', setResetSub: 'Clear best score, Essence and upgrades',
-          shopTitle: 'Forest Shop', shopEssLbl: 'Your Essence:', shopEssSub: 'Clear levels to earn Light Essence!',
+          setResetLbl: 'Reset Progress', setResetSub: 'Clear best score, Diamonds and upgrades',
+          shopTitle: 'Forest Shop', shopEssLbl: 'Your Diamonds:', shopEssSub: 'Clear levels to earn Diamonds!',
           tabChars: 'Heroes', tabItems: 'Upgrades', tabPotions: 'Potions', tabTrails: 'Trails', tabPacks: 'Packs',
           backBtn: 'Back', upgSub: 'Pick an upgrade to empower your light for this run:',
-          statScore: 'Score', statLevel: 'Level', statKills: 'Banished', statEss: 'Essence Earned',
+          statScore: 'Score', statLevel: 'Level', statKills: 'Banished', statEss: 'Diamonds Earned',
           playAgain: 'Play Again', bestLbl: 'Best:', fliesLbl: 'Fireflies:', timeLbl: 'Time:',
-          ozUnit: 'Essence', lvShort: 'Lv.', activeShadows: 'Active Shadow Beasts', selectAll: 'Select All'
+          ozUnit: 'Diamonds', lvShort: 'Lv.', activeShadows: 'Active Shadow Beasts', selectAll: 'Select All'
         }
       };
       function isEn() { return (save.settings && save.settings.lang) === 'en'; }
@@ -1942,7 +1968,7 @@
           glowInner: 'rgba(167, 243, 208, 0.22)', glowMid: 'rgba(52, 211, 153, 0.14)', glowEdge: 'rgba(16, 185, 129, 0.24)', trailRgba: '110, 231, 183', pulseColor: '#34d399'
         },
         {
-          id: 'star', name: 'Nova', cost: 140, trait: '+%35 Skor & Öz • Süpernova', traitEn: '+35% Score & Essence • Supernova',
+          id: 'star', name: 'Nova', cost: 140, trait: '+%35 Skor & Elmas • Süpernova', traitEn: '+35% Score & Diamonds • Supernova',
           maxLives: 3, speedMult: 1.1, lightRadiusBonus: 18, drainMult: 0.92, pulseRadiusMult: 1.12, pulseCdMult: 0.92, magnetBonus: 28, scoreMult: 1.35, startShield: false,
           glowInner: 'rgba(245, 208, 254, 0.24)', glowMid: 'rgba(192, 132, 252, 0.15)', glowEdge: 'rgba(232, 121, 249, 0.25)', trailRgba: '232, 121, 249', pulseColor: '#e879f9'
         },
@@ -1967,7 +1993,7 @@
           glowInner: 'rgba(204, 251, 241, 0.25)', glowMid: 'rgba(20, 184, 166, 0.16)', glowEdge: 'rgba(45, 212, 191, 0.26)', trailRgba: '45, 212, 191', pulseColor: '#2dd4bf'
         },
         {
-          id: 'phoenix', name: 'Phoenix', cost: 320, trait: 'EFSANEVİ • 5 Can • +%40 Öz', traitEn: 'LEGENDARY • 5 Hearts • +40% Essence',
+          id: 'phoenix', name: 'Phoenix', cost: 320, trait: 'EFSANEVİ • 5 Can • +%40 Elmas', traitEn: 'LEGENDARY • 5 Hearts • +40% Diamonds',
           maxLives: 5, speedMult: 1.25, lightRadiusBonus: 42, drainMult: 0.74, pulseRadiusMult: 1.35, pulseCdMult: 0.7, magnetBonus: 45, scoreMult: 1.4, startShield: true,
           glowInner: 'rgba(255, 247, 205, 0.28)', glowMid: 'rgba(245, 158, 11, 0.18)', glowEdge: 'rgba(239, 68, 68, 0.28)', trailRgba: '253, 224, 71', pulseColor: '#f59e0b'
         }
@@ -1982,14 +2008,14 @@
         { id: 'blastRadius', icon: '💥', name: 'Geniş Patlama',     nameEn: 'Wide Shockwave', desc: 'Patlama menzilini kalıcı +%10 artırır.', descEn: 'Permanently increases Light Blast radius by +10%.', maxLv: 5, baseCost: 45, stepCost: 40 },
         { id: 'blastCd',     icon: '⏱️', name: 'Hızlı Şarj',        nameEn: 'Quick Charge', desc: 'Patlama için gereken ateşböceğini kalıcı -1 azaltır.', descEn: 'Permanently reduces fireflies needed per blast by -1.', maxLv: 5, baseCost: 50, stepCost: 45 },
         { id: 'magnet',      icon: '🧲', name: 'Işık Mıknatısı',    nameEn: 'Light Magnet', desc: 'Ateşböceği çekim alanını kalıcı büyütür.', descEn: 'Permanently widens firefly attraction range.', maxLv: 5, baseCost: 40, stepCost: 35 },
-        { id: 'greed',       icon: '✨', name: 'Bereket Tılsımı',   nameEn: 'Essence Charm', desc: 'Kazanılan Işık Özünü kalıcı +%25 artırır.', descEn: 'Permanently boosts Light Essence earned by +25%.', maxLv: 4, baseCost: 55, stepCost: 55 },
+        { id: 'greed',       icon: '✨', name: 'Bereket Tılsımı',   nameEn: 'Diamond Charm', desc: 'Kazanılan Elmasları kalıcı +%25 artırır.', descEn: 'Permanently boosts Diamonds earned by +25%.', maxLv: 4, baseCost: 55, stepCost: 55 },
         { id: 'startShield', icon: '🛡️', name: 'Koruyucu Kalkan',   nameEn: 'Guardian Shield', desc: 'Her oyuna 1 darbe emen Altın Kalkanla başla.', descEn: 'Start every run with a Golden Shield that absorbs 1 hit.', maxLv: 1, baseCost: 110, stepCost: 0 }
       ];
 
       // --- Consumables (Potions & Revives) ---
       const CONSUMABLE_ITEMS = [
         { id: 'revive',        icon: '💎', name: 'Diriliş Taşı', nameEn: 'Revive Stone', desc: 'Ölünce kaldığın bölümden tam ışık ve 2 canla devam et!', descEn: 'Continue right where you fell with full light and 2 hearts!', cost: 35 },
-        { id: 'doubleEssence', icon: '🧪', name: '2x Öz İksiri', nameEn: '2x Essence Potion', desc: 'Sonraki oyunda kazandığın tüm Işık Özünü 2 katına çıkarır.', descEn: 'Doubles all Light Essence earned in your next run.', cost: 25 }
+        { id: 'doubleEssence', icon: '🧪', name: '2x Elmas İksiri', nameEn: '2x Diamond Potion', desc: 'Sonraki oyunda kazandığın tüm Elmasları 2 katına çıkarır.', descEn: 'Doubles all Diamonds earned in your next run.', cost: 25 }
       ];
 
       // --- Cosmetic Trails ---
@@ -2001,15 +2027,15 @@
         { id: 'galaxy',  icon: '🔮', name: 'Galaksi Sisi',   nameEn: 'Galaxy Mist', desc: 'Arkanda mor-pembe mistik kozmik bulutlar bırakır.', descEn: 'Leaves mystic violet-pink cosmic nebula clouds.', cost: 95 }
       ];
 
-      // --- IAP / Öz Paketleri (Fiyat Listesi) ---
+      // --- IAP / Elmas Paketleri (Fiyat Listesi) ---
       const STORE_PACKS = [
-        { id: 'ad_free',      icon: '🎬', name: 'Ödüllü Öz',           nameEn: 'Rewarded Essence', badge: 'ÜCRETSİZ', badgeEn: 'FREE',    desc: 'Kısa ödüllü reklam karşılığı anında +25 Öz kazan.', descEn: 'Watch a short rewarded ad for +25 Essence.', price: 'Ücretsiz', priceEn: 'Free', isAd: true, once: false, essence: 25 },
-        { id: 'pack_small',   icon: '💰', name: 'Küçük Öz Kesesi',     nameEn: 'Small Essence Pouch', badge: '', badgeEn: '', desc: 'Anında +150 Işık Özü + Moss karakteri!', descEn: 'Instantly +150 Light Essence + Moss hero!', price: '29,99 TL', priceEn: '$0.99', once: false, essence: 150, unlockChars: ['shroom'] },
-        { id: 'pack_starter', icon: '🎁', name: 'Başlangıç Paketi',    nameEn: 'Starter Bundle', badge: 'POPÜLER', badgeEn: 'POPULAR', desc: 'Frost karakteri + 250 Öz + 3 Diriliş Taşı!', descEn: 'Frost hero + 250 Essence + 3 Revive Stones!', price: '59,99 TL', priceEn: '$1.99', once: true, essence: 250, unlockChar: 'owl', revives: 3 },
-        { id: 'pack_mid',     icon: '🧰', name: 'Orta Öz Sandığı',     nameEn: 'Medium Essence Chest', badge: '+%15', badgeEn: '+15%', desc: 'Anında +500 Işık Özü + Nova karakteri!', descEn: 'Instantly +500 Light Essence + Nova hero!', price: '89,99 TL', priceEn: '$2.99', once: false, essence: 500, unlockChars: ['star'] },
-        { id: 'pack_vip',     icon: '👑', name: 'Işık Koruyucusu VIP', nameEn: 'Light Guardian VIP', badge: 'VIP', badgeEn: 'VIP', desc: 'Kalıcı +%50 Işık Özü, VIP rozeti ve Volt karakteri!', descEn: 'Permanent +50% Light Essence, VIP badge and Volt hero!', price: '149,99 TL', priceEn: '$4.99', once: true, vip: true, unlockChars: ['dragon'] },
-        { id: 'pack_big',     icon: '💎', name: 'Büyük Öz Hazinesi',   nameEn: 'Grand Essence Vault', badge: '+%35', badgeEn: '+35%', desc: 'Anında +1.500 Işık Özü + Jack ve Tide karakterleri!', descEn: 'Instantly +1,500 Light Essence + Jack and Tide heroes!', price: '219,99 TL', priceEn: '$6.99', once: false, essence: 1500, unlockChars: ['pumpkin', 'coral'] },
-        { id: 'pack_phoenix', icon: '🔥', name: 'Efsanevi Phoenix Paketi', nameEn: 'Legendary Phoenix Pack', badge: 'EFSANE', badgeEn: 'LEGEND', desc: 'Phoenix + Yoldaş Pet + Galaksi İzi + 500 Öz!', descEn: 'Phoenix + Companion Pet + Galaxy Trail + 500 Essence!', price: '299,99 TL', priceEn: '$9.99', once: true, essence: 500, unlockChar: 'phoenix', grantPet: true, unlockTrail: 'galaxy' }
+        { id: 'ad_free',      icon: '🎬', name: 'Ödüllü Elmas',           nameEn: 'Rewarded Diamonds', badge: 'ÜCRETSİZ', badgeEn: 'FREE',    desc: 'Kısa ödüllü reklam karşılığı anında +25 Elmas kazan.', descEn: 'Watch a short rewarded ad for +25 Diamonds.', price: 'Ücretsiz', priceEn: 'Free', isAd: true, once: false, essence: 25 },
+        { id: 'pack_small',   icon: '💰', name: 'Küçük Elmas Kesesi',     nameEn: 'Small Diamond Pouch', badge: '', badgeEn: '', desc: 'Anında +150 Elmas + Moss karakteri!', descEn: 'Instantly +150 Diamonds + Moss hero!', price: '29,99 TL', priceEn: '$0.99', once: false, essence: 150, unlockChars: ['shroom'] },
+        { id: 'pack_starter', icon: '🎁', name: 'Başlangıç Paketi',    nameEn: 'Starter Bundle', badge: 'POPÜLER', badgeEn: 'POPULAR', desc: 'Frost karakteri + 250 Elmas + 3 Diriliş Taşı!', descEn: 'Frost hero + 250 Diamonds + 3 Revive Stones!', price: '59,99 TL', priceEn: '$1.99', once: true, essence: 250, unlockChar: 'owl', revives: 3 },
+        { id: 'pack_mid',     icon: '🧰', name: 'Orta Elmas Sandığı',     nameEn: 'Medium Diamond Chest', badge: '+%15', badgeEn: '+15%', desc: 'Anında +500 Elmas + Nova karakteri!', descEn: 'Instantly +500 Diamonds + Nova hero!', price: '89,99 TL', priceEn: '$2.99', once: false, essence: 500, unlockChars: ['star'] },
+        { id: 'pack_vip',     icon: '👑', name: 'Işık Koruyucusu VIP', nameEn: 'Light Guardian VIP', badge: 'VIP', badgeEn: 'VIP', desc: 'Kalıcı +%50 Elmas, VIP rozeti ve Volt karakteri!', descEn: 'Permanent +50% Diamonds, VIP badge and Volt hero!', price: '149,99 TL', priceEn: '$4.99', once: true, vip: true, unlockChars: ['dragon'] },
+        { id: 'pack_big',     icon: '💎', name: 'Büyük Elmas Hazinesi',   nameEn: 'Grand Diamond Vault', badge: '+%35', badgeEn: '+35%', desc: 'Anında +1.500 Elmas + Jack ve Tide karakterleri!', descEn: 'Instantly +1,500 Diamonds + Jack and Tide heroes!', price: '219,99 TL', priceEn: '$6.99', once: false, essence: 1500, unlockChars: ['pumpkin', 'coral'] },
+        { id: 'pack_phoenix', icon: '🔥', name: 'Efsanevi Phoenix Paketi', nameEn: 'Legendary Phoenix Pack', badge: 'EFSANE', badgeEn: 'LEGEND', desc: 'Phoenix + Yoldaş Pet + Galaksi İzi + 500 Elmas!', descEn: 'Phoenix + Companion Pet + Galaxy Trail + 500 Diamonds!', price: '299,99 TL', priceEn: '$9.99', once: true, essence: 500, unlockChar: 'phoenix', grantPet: true, unlockTrail: 'galaxy' }
       ];
 
       function getChar() { return CHARACTERS.find(c => c.id === selectedCharId) || CHARACTERS[0]; }
@@ -2036,7 +2062,7 @@
         { pos: { tr: '🔥 Alev gücü: patlama menzili +%10', en: '🔥 Flame power: blast radius +10%' }, neg: { tr: '☀️ Kavurucu sıcak: ışık %14 hızlı söner', en: '☀️ Scorching heat: light fades 14% faster' }, blast: 1.1, drain: 1.14 },
         { pos: { tr: '❄️ Donmuş düşmanlar: %9 yavaşlar', en: '❄️ Frozen foes: enemies 9% slower' }, neg: { tr: '🥶 Soğuk: %20 az ateşböceği', en: '🥶 Cold: 20% fewer fireflies' }, eSpeed: 0.91, fly: 0.8 },
         { pos: { tr: '🔮 Rüya akışı: patlama %10 çabuk dolar', en: '🔮 Dream flow: blast charges 10% faster' }, neg: { tr: '🌀 Bulanık görüş: ışık alanı %10 küçülür', en: '🌀 Blurry sight: light radius 10% smaller' }, charge: 0.9, light: 0.9 },
-        { pos: { tr: '🪙 Altın bolluğu: puan ve öz +%15', en: '🪙 Golden riches: score and essence +15%' }, neg: { tr: '🌪️ Çöl rüzgârı: düşmanlar %8 hızlı', en: '🌪️ Desert wind: enemies 8% faster' }, score: 1.15, eSpeed: 1.08 },
+        { pos: { tr: '🪙 Altın bolluğu: puan ve elmas +%15', en: '🪙 Golden riches: score and essence +15%' }, neg: { tr: '🌪️ Çöl rüzgârı: düşmanlar %8 hızlı', en: '🌪️ Desert wind: enemies 8% faster' }, score: 1.15, eSpeed: 1.08 },
         { pos: { tr: '💀 Kemik tozu: çekim alanı +%25', en: '💀 Bone dust: magnet range +25%' }, neg: { tr: '⚰️ Ölü sürüsü: %12 daha çok düşman', en: '⚰️ Undead swarm: 12% more enemies' }, magnet: 1.25, count: 1.12 },
         { pos: { tr: '🌠 Yıldız ışığı: ışık alanı +%12', en: '🌠 Starlight: light radius +12%' }, neg: { tr: '💨 Hızlı gölgeler: düşmanlar %10 hızlı', en: '💨 Swift shadows: enemies 10% faster' }, light: 1.12, eSpeed: 1.1 }
       ];
@@ -3047,7 +3073,7 @@
         for (let i = 0; i < maxLives; i++) html += `<span class="heart${i >= lives ? ' lost' : ''}" style="animation-delay:-${(i * 0.23).toFixed(2)}s"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.800-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 10c0 6.200-8 11-8 11z"/></svg></span>`;
         if (save.vip) html += `<span class="buff-pill" style="border-color:#facc15;color:#fef08a;">${emojiHtml('👑')} VIP</span>`;
         if (player.shield) html += `<span class="buff-pill">${emojiHtml('🛡️')} ${tr('KALKAN', 'SHIELD')}</span>`;
-        if (doubleEssenceActive) html += `<span class="buff-pill" style="border-color:#fde047;color:#fef08a;">${emojiHtml('🧪')} 2x ${tr('ÖZ', 'ESS')}</span>`;
+        if (doubleEssenceActive) html += `<span class="buff-pill" style="border-color:#fde047;color:#fef08a;">${emojiHtml('🧪')} 2x ${tr('ELMAS', 'DIAMONDS')}</span>`;
         if (slowTimer > 0) html += `<span class="buff-pill">${emojiHtml('⏳')} ${slowTimer.toFixed(0)}s</span>`;
         if (magnetTimer > 0) html += `<span class="buff-pill">${emojiHtml('🧲')} ${magnetTimer.toFixed(0)}s</span>`;
         livesRow.innerHTML = html;
@@ -3458,7 +3484,7 @@
         mapParts = Array.from({ length: LOWFX ? 18 : 34 }, () => ({ x: Math.random() * W, y: Math.random() * H, ph: Math.random() * 6.28, sp: 6 + Math.random() * 14, r: 1 + Math.random() * 2 }));
         { const n = Math.max(1, Math.min(3, lastStars || 1));
           const star = (on, i) => `<svg class="ms${on ? ' on' : ''}" style="animation-delay:${0.35 + i * 0.3}s" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z"/></svg>`;
-          mapStarsEl.innerHTML = level > 1 ? `<div class="msRow">${[0, 1, 2].map(i => star(i < n, i)).join('')}</div><div class="msTxt">${tr('BÖLÜM ', 'LEVEL ')}${level - 1} ${tr('TAMAMLANDI', 'CLEARED')}${n === 3 ? ' • ' + tr('+3 ÖZ BONUS', '+3 ESSENCE BONUS') : ''}</div>` : ''; }
+          mapStarsEl.innerHTML = level > 1 ? `<div class="msRow">${[0, 1, 2].map(i => star(i < n, i)).join('')}</div><div class="msTxt">${tr('BÖLÜM ', 'LEVEL ')}${level - 1} ${tr('TAMAMLANDI', 'CLEARED')}${n === 3 ? ' • ' + tr('+3 ELMAS BONUS', '+3 ESSENCE BONUS') : ''}</div>` : ''; }
         mapOnGo = onGo; mapT0 = performance.now(); mapOpen = true; state = 'map'; mapDotsRefresh(); mapVidSync();
         mapScreen.classList.remove('hidden');
         requestAnimationFrame(mapLoop);
@@ -3681,7 +3707,7 @@
         state = 'upgrade';
         upgHeader.textContent = isEn()
           ? `LEVEL ${level - 1} CLEARED! (+${earnedOz} ESSENCE) — PICK POWER!`
-          : `BÖLÜM ${level - 1} TAMAMLANDI! (+${earnedOz} ÖZ) — GÜÇ SEÇ!`;
+          : `BÖLÜM ${level - 1} TAMAMLANDI! (+${earnedOz} ELMAS) — GÜÇ SEÇ!`;
         const shuffled = [...RUN_UPGRADES].sort(() => Math.random() - 0.5).slice(0, 3);
         upgradeGrid.innerHTML = '';
         shuffled.forEach(u => {
@@ -3717,7 +3743,7 @@
           xpNeeded = calcXpNeeded(level);
           updateLevelBadge();
           const earnedOz = addEssence(5 + (lastStars === 3 ? 3 : 0));
-          addFloat(player.x, player.y - 28, `BÖLÜM TAMAM! +${earnedOz} ÖZ`, '#67e8f9');
+          addFloat(player.x, player.y - 28, `BÖLÜM TAMAM! +${earnedOz} ELMAS`, '#67e8f9');
           player.light = Math.min(100, player.light + 24);
           if (level > save.bestLevel) { save.bestLevel = level; persistSave(); }
           updateQuestProgress('maxLv', level, true);
@@ -3846,13 +3872,13 @@
         player.shield = ch.startShield || (save.shopLevels.startShield || 0) > 0;
         pet.x = player.x + 28; pet.y = player.y - 20;
 
-        // Auto-activate 2x Essence Potion if player owns one!
+        // Auto-activate 2x Diamond Potion if player owns one!
         doubleEssenceActive = false;
         if ((save.consumables.doubleEssence || 0) > 0) {
           save.consumables.doubleEssence--;
           doubleEssenceActive = true;
           persistSave();
-          showBanner('2x ÖZ İKSİRİ AKTİF!', 'Bu turda kazandığın tüm Işık Özleri 2 katına çıkacak!');
+          showBanner('2x ELMAS İKSİRİ AKTİF!', 'Bu turda kazandığın tüm Elmaslar 2 katına çıkacak!');
         }
         pointer.x = W / 2; pointer.y = H / 2;
 
@@ -3887,7 +3913,7 @@
         finalTime.textContent = Math.floor(elapsed) + 's'; finalFlies.textContent = fliesCollected;
         const revCount = save.consumables.revive || 0;
         if (revCount > 0) {
-          reviveBtn.textContent = `💎 Diriliş Taşı Kullan (${revCount} Adet) — Kaldığın Yerden Devam Et!`;
+          reviveBtn.textContent = `Diriliş Taşı Kullan (${revCount} Adet) – Kaldığın Yerden Devam Et!`;
           reviveBtn.classList.remove('hidden');
         } else {
           reviveBtn.classList.add('hidden');
@@ -3919,7 +3945,7 @@
         persistSave();
         reviveWith(2, tr('DİRİLDİN! 💎', 'REVIVED! 💎'), tr('Işığın yeniden parladı — kaldığın yerden devam!', 'Your light shines again — keep going!'));
       }
-      // Can bitince: reklam izle → +1 can, ya da Öz harca → tüm canlar yenilensin
+      // Can bitince: reklam izle → +1 can, ya da Elmas harca → tüm canlar yenilensin
       const adLifeBtn = document.getElementById('adLifeBtn'), essenceLifeBtn = document.getElementById('essenceLifeBtn'), overToast = document.getElementById('overToast');
       let overToastTimer = null;
       function showOverToast(msg) {
@@ -3929,7 +3955,7 @@
       function lifeRefillCost() { return Math.min(150, 25 + level * 5); }
       function updateLifeButtons() {
         adLifeBtn.innerHTML = iconSvg('🎬') + '<span>' + tr('Reklam İzle: +1 Can ile Devam', 'Watch Ad: +1 Life & Continue') + '</span>';
-        essenceLifeBtn.innerHTML = iconSvg('✨') + '<span>' + tr(`${lifeRefillCost()} Öz Harca: Canlar Yenilensin`, `Spend ${lifeRefillCost()} Essence: Refill Lives`) + '</span>';
+        essenceLifeBtn.innerHTML = iconSvg('✨') + '<span>' + tr(`${lifeRefillCost()} Elmas Harca: Canlar Yenilensin`, `Spend ${lifeRefillCost()} Diamonds: Refill Lives`) + '</span>';
         essenceLifeBtn.style.opacity = save.essence >= lifeRefillCost() ? '1' : '0.55';
       }
       adLifeBtn.addEventListener('click', () => {
@@ -3939,9 +3965,9 @@
       essenceLifeBtn.addEventListener('click', () => {
         if (state !== 'over') return;
         const cost = lifeRefillCost();
-        if (save.essence < cost) { showOverToast(tr(`Yeterli Öz yok (${cost} gerekli, ${save.essence} var).`, `Not enough Essence (${cost} needed, you have ${save.essence}).`)); return; }
+        if (save.essence < cost) { showOverToast(tr(`Yeterli Elmas yok (${cost} gerekli, ${save.essence} var).`, `Not enough Diamonds (${cost} needed, you have ${save.essence}).`)); return; }
         save.essence -= cost; persistSave();
-        reviveWith(maxLives, tr('CANLAR YENİLENDİ! ✨', 'LIVES REFILLED! ✨'), tr(`${cost} Öz harcandı — kaldığın yerden devam!`, `${cost} Essence spent — keep going!`));
+        reviveWith(maxLives, tr('CANLAR YENİLENDİ! ✨', 'LIVES REFILLED! ✨'), tr(`${cost} Elmas harcandı — kaldığın yerden devam!`, `${cost} Diamonds spent — keep going!`));
       });
       reviveBtn.addEventListener('click', useReviveStone);
 
@@ -4461,7 +4487,7 @@
         paintForestEnvironment();
         updateHeroSpotlight();
         renderLives();
-        showShopToast(pack.isAd ? tr('🎬 Ödül alındı: +25 Işık Özü!', '🎬 Reward received: +25 Light Essence!') : tr('✓ ' + pack.name + ' hesabına eklendi!', '✓ ' + pack.nameEn + ' added to your account!'));
+        showShopToast(pack.isAd ? tr('🎬 Ödül alındı: +25 Elmas!', '🎬 Reward received: +25 Diamonds!') : tr('✓ ' + pack.name + ' hesabına eklendi!', '✓ ' + pack.nameEn + ' added to your account!'));
         renderShop();
       }
       function handleStorePurchase(pack) {
@@ -4477,7 +4503,7 @@
         const rows = [];
         const medal = (inner, c) => `<div class="shop-icon" style="--c:${c}">${inner}</div>`;
         const row = (inner, c, title, sub, tag) => `<div class="pk-row" style="--c:${c}">${medal(inner, c)}<div class="pk-txt"><div class="pk-t">${title}</div><div class="pk-s">${sub || ''}</div></div>${tag ? `<span class="pk-tag">${tag}</span>` : ''}</div>`;
-        if (pack.essence) rows.push(row(`<span class="pk-oz">${OZ_ICON}</span>`, '45,212,191', `+${pack.essence.toLocaleString(isEn() ? 'en-US' : 'tr-TR')} ${tr('Işık Özü', 'Light Essence')}`, tr('Hemen hesabına eklenir', 'Added to your account instantly')));
+        if (pack.essence) rows.push(row(`<span class="pk-oz">${OZ_ICON}</span>`, '45,212,191', `+${pack.essence.toLocaleString(isEn() ? 'en-US' : 'tr-TR')} ${tr('Elmas', 'Diamonds')}`, tr('Hemen hesabına eklenir', 'Added to your account instantly')));
         let avatarJobs = [];
         (pack.unlockChars || (pack.unlockChar ? [pack.unlockChar] : [])).forEach(cid => {
           const ch = CHARACTERS.find(c => c.id === cid);
@@ -4490,7 +4516,7 @@
         if (pack.grantPet) { const it = SHOP_ITEMS.find(i => i.id === 'pet'); rows.push(row(shopIco('🦋'), '253,224,71', tr('Yoldaş Ateşböceği', 'Companion Firefly'), tr('Kalıcı: yakındaki ateşböceklerini otomatik toplar', 'Permanent: auto-collects nearby fireflies'), (save.shopLevels && save.shopLevels.pet) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
         if (pack.unlockTrail) { const tl = TRAIL_ITEMS.find(t => t.id === pack.unlockTrail); if (tl) rows.push(row(shopIco(tl.icon), '167,139,250', isEn() ? tl.nameEn : tl.name, tr('Karakterinin arkasında kalan özel iz', 'A special trail behind your hero'), (save.unlockedTrails || []).includes(tl.id) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
         if (pack.vip) {
-          rows.push(row(shopIco('👑'), '253,224,71', tr('Kalıcı +%50 Işık Özü', 'Permanent +50% Light Essence'), tr('Her oyunda kazandığın Öz %50 artar', 'Every run earns 50% more Essence')));
+          rows.push(row(shopIco('👑'), '253,224,71', tr('Kalıcı +%50 Elmas', 'Permanent +50% Diamonds'), tr('Her oyunda kazandığın Elmas %50 artar', 'Every run earns 50% more Diamonds')));
           rows.push(row(shopIco('⭐'), '253,224,71', tr('VIP rozeti', 'VIP badge'), tr('Profilinde altın VIP rozeti görünür', 'A golden VIP badge on your profile')));
         }
         if (pack.isAd) rows.push(row(shopIco('🎬'), '56,189,248', tr('Kısa bir reklam izle', 'Watch a short ad'), tr('Reklam bitince ödül otomatik verilir', 'The reward is granted when the ad ends')));
@@ -5567,7 +5593,7 @@
         const rows = [
           [tr('🏆 En Yüksek Skor', '🏆 Best Score'), save.bestScore || 0],
           [tr('🗺️ En Yüksek Bölüm', '🗺️ Best Level'), `${tr('Bölüm', 'Level')} ${save.bestLevel || 1}`],
-          [tr('💎 Mevcut Işık Özü', '💎 Light Essence'), save.essence || 0],
+          [tr('💎 Mevcut Elmas', '💎 Diamonds'), save.essence || 0],
           [tr('👾 Yok Edilen Gölge', '👾 Shadows Banished'), st.kills || 0],
           [tr('✨ Ateşböceği', '✨ Fireflies'), st.flies || 0],
           [tr('👑 Yenilen Boss', '👑 Bosses Defeated'), st.bosses || 0],
