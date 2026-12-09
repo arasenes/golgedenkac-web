@@ -1303,6 +1303,31 @@
     #paneSettings .setting-row > * { position: relative; z-index: 1; }
     #paneSettings .set-ico { background: none !important; border: 0 !important; box-shadow: none !important; flex: 0 0 44px !important; width: 44px !important; height: 44px !important; padding: 6px !important; margin-left: 3px; }
     #paneSettings .toggle-pill, #paneSettings .danger-btn { border-radius: 6px 12px 6px 12px !important; border: 2px solid #d3a85a !important; }
+
+    /* ===== v4: menü ikonları (mockup ile aynı) ===== */
+    .nav-btn .nb-ico { font-size: 0 !important; color: transparent !important; background-color: transparent !important; background-repeat: no-repeat !important; background-position: center !important; background-size: contain !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: 46px !important; height: 46px !important; padding: 0 !important; }
+    .nav-btn .nb-ico > * { display: none !important; }
+    .nav-btn.play-main .nb-ico { width: 54px !important; height: 54px !important; }
+    #startBtn .nb-ico { background-image: url(img/ui_ic_play.webp) !important; }
+    #levelSelBtn .nb-ico { background-image: url(img/ui_ic_map.webp) !important; }
+    #testLvBtn .nb-ico { background-image: url(img/ui_ic_flask.webp) !important; }
+    #openLbBtn .nb-ico { background-image: url(img/ui_ic_trophy.webp) !important; }
+    #openShopBtn .nb-ico { background-image: url(img/ui_ic_bag.webp) !important; }
+    .nav-btn[data-drawer="settings"] .nb-ico { background-image: url(img/ui_ic_gear.webp) !important; }
+    .menu-stat-chip { font-size: 0 !important; display: inline-flex !important; align-items: center; gap: 5px; }
+    .menu-stat-chip > svg, .menu-stat-chip .gi, .menu-stat-chip .mi, .menu-stat-chip .oz-ico-sm { display: none !important; }
+    .menu-stat-chip b, .menu-stat-chip span, .menu-stat-chip { color: #f6edcf; }
+    .menu-stat-chip b, .menu-stat-chip span { font-size: 15px; }
+    .menu-stat-chip::before { content: ''; display: inline-block; width: 22px; height: 24px; background: center / contain no-repeat; flex: none; }
+    .menu-stats-bar .menu-stat-chip:nth-child(1)::before { background-image: url(img/ui_ic_gem.webp); }
+    .menu-stats-bar .menu-stat-chip:nth-child(2)::before { background-image: url(img/ui_ic_trophy_s.webp); }
+    .menu-stats-bar .menu-stat-chip:nth-child(3)::before { background-image: url(img/ui_ic_flag.webp); }
+    .menu-hero-mini::after { left: 50% !important; right: auto !important; width: 230px !important; height: 92px !important; margin-left: -115px; bottom: 58px !important; border-radius: 0 !important; background: url(img/ui_ic_rune.webp) center / contain no-repeat !important; opacity: 0.95; }
+    .nav-btn[data-drawer="settings"] { grid-column: 1 / -1; flex-direction: row !important; justify-content: center !important; }
+    .nav-btn[data-drawer="settings"] .nb-left { flex-direction: row !important; align-items: center; gap: 10px; }
+    .nav-btn[data-drawer="settings"] .nb-ico { width: 38px !important; height: 38px !important; }
+    .nav-btn[data-drawer="settings"] .nav-tag { margin-left: 8px; }
+    .nav-btn.play-main .nav-tag { background: rgba(255,244,214,0.92) !important; color: #5a3a0a !important; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
     #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
 </style>
 </head>
