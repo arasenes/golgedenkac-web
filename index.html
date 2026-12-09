@@ -3132,11 +3132,11 @@
         { const rm = REALM_MON[biomeIndex(level)]; if (!forceType && rm && activeList.length >= SHADOW_TYPES.length && Math.random() < 0.38) type = rm.id; }
         const specs = SHADOW_MAP[type] || REALM_MAP[type] || SHADOW_TYPES[0];
 
-        // Smooth 1000-level tiered scaling: speed, Elites (Lv.25+), Multi-HP Armor (Lv.150 / 450 / 800)
-        const lvBoost = Math.pow(level - 1, 0.72) * 3.1;
-        const eliteChance = level >= 20 ? Math.min(0.75, 0.08 + (level - 20) * 0.0012) : 0;
+        // Smooth 1000-level tiered scaling: speed, Elites (Lv.25+), Multi-HP Armor (Lv.200 / 500 / 800)
+        const lvBoost = Math.pow(level - 1, 0.62) * 3.1;
+        const eliteChance = level >= 20 ? Math.min(0.75, 0.08 + (level - 20) * 0.00068) : 0;
         const isElite = !['golem', 'comet', 'bonelet'].includes(type) && Math.random() < eliteChance;
-        const tierHpBonus = (level >= 150 ? 1 : 0) + (level >= 450 ? 1 : 0) + (level >= 800 ? 1 : 0);
+        const tierHpBonus = (level >= 200 ? 1 : 0) + (level >= 500 ? 1 : 0) + (level >= 800 ? 1 : 0);
         const hp = specs.hp + (isElite ? 1 : 0) + (isElite || type === 'golem' ? tierHpBonus : 0);
 
         shadows.push({
@@ -3148,7 +3148,7 @@
           pts: specs.pts + (isElite ? 25 : 0) + Math.floor(level * 1.5),
           eyeColor: isElite ? '#fef08a' : specs.eye,
           glowColor: isElite ? '#ef4444' : specs.glow,
-          speed: (specs.speed + Math.min(220, lvBoost) + (isElite ? 18 : 0)) * (level <= 25 ? 0.92 + 0.08 * (level - 1) / 24 : 1) * bmod('eSpeed') * DIFF.spd,
+          speed: (specs.speed + Math.min(225, lvBoost) + (isElite ? 18 : 0)) * (level <= 25 ? 0.92 + 0.08 * (level - 1) / 24 : 1) * bmod('eSpeed') * DIFF.spd,
           charge: 0, dashVx: 0, dashVy: 0, dashTime: 0, scurryTimer: Math.random() * 1.2,
           knockVx: 0, knockVy: 0, wobble: Math.random() * Math.PI * 2, facing: 1
         });
@@ -3236,8 +3236,8 @@
         mapBi = bi % BIOMES.length; renderBiomeMods(bi); { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'flex'; }
         mapNewBiome = level > 1 && (level - 1) % 10 === 0;
         mapBiomeEl.textContent = '';
-        mapSubEl.textContent = (mapNewBiome ? tr('YENİ BÖLGE • ', 'NEW REALM • ') : '') + tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '');
-        mapGoBtn.textContent = level % 5 === 0 ? tr('Boss\'a Git', 'Face the Boss') : tr('Devam', 'Continue');
+        mapSubEl.textContent = (mapNewBiome ? tr('YENİ BÖLGE • ', 'NEW REALM • ') : '') + tr('BÖLÜM ', 'LEVEL ') + level + (level % 10 === 0 ? ' • BOSS' : '');
+        mapGoBtn.textContent = level % 10 === 0 ? tr('Boss\'a Git', 'Face the Boss') : tr('Devam', 'Continue');
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         mapCanvas.width = Math.round(W * dpr); mapCanvas.height = Math.round(H * dpr);
         mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3262,7 +3262,7 @@
       function mapBrowseRefresh() {
         const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length]; mapBi = bi % BIOMES.length; renderBiomeMods(bi); { const mm = document.getElementById('mapMenu'); if (mm) mm.style.display = 'none'; }
         mapBiomeEl.textContent = '';
-        mapSubEl.textContent = tr('BÖLÜM ', 'LEVEL ') + level + (level % 5 === 0 ? ' • BOSS' : '');
+        mapSubEl.textContent = tr('BÖLÜM ', 'LEVEL ') + level + (level % 10 === 0 ? ' • BOSS' : '');
         mapGoBtn.textContent = tr('Buradan Başla', 'Start Here');
         mapStarsEl.innerHTML = '';
         mapPrev.style.visibility = bi > 0 ? 'visible' : 'hidden';
@@ -3404,7 +3404,7 @@
         const cx = from.x + (to.x - from.x) * ease, cy = from.y + (to.y - from.y) * ease;
         // düğümler
         for (let k = 0; k < 10; k++) {
-          const lv = bi * 10 + 1 + k, p = pts[k], boss = lv % 5 === 0, done = (mapBrowse ? lv < (save.bestLevel || 1) : lv < level) && lv !== level, cur = lv === level;
+          const lv = bi * 10 + 1 + k, p = pts[k], boss = lv % 10 === 0, done = (mapBrowse ? lv < (save.bestLevel || 1) : lv < level) && lv !== level, cur = lv === level;
           let r = boss ? 27 : 22;
           if (cur) { const pop = Math.max(0, Math.min(1, (el - 1.0) / 0.35)); r = (boss ? 31 : 27) * (0.4 + 0.6 * pop) + Math.sin(t * 5) * 1.6; }
           const lock = !done && !cur;
@@ -3472,7 +3472,7 @@
             openMap(() => {
               hazards = []; projectiles = [];
               state = 'playing'; invulnTimer = Math.max(invulnTimer, 1.5);
-              if (level % 5 === 0 && !shadows.some(s => s.isBoss)) spawnBoss();
+              if (level % 10 === 0 && !shadows.some(s => s.isBoss)) spawnBoss();
             });
           });
           upgradeGrid.appendChild(btn);
@@ -3647,7 +3647,7 @@
         save.stats.runs = (save.stats.runs || 0) + 1;
         persistSave();
         state = 'playing';
-        if (initLv > 1 && initLv % 5 === 0) spawnBoss();
+        if (initLv > 1 && initLv % 10 === 0) spawnBoss();
       }
 
       function endGame(reasonTitle, reasonText) {
@@ -4638,7 +4638,7 @@
         if (nearLitLantern) {
           player.light = Math.min(100, player.light + 6.5 * dt);
         } else {
-          const drainRate = (4.8 + Math.min(11.5, Math.pow(level - 1, 0.55) * 0.55)) * ch.drainMult * runMods.drainMult * bmod('drain') * (chillTimer > 0 ? 1.9 : 1);
+          const drainRate = (4.8 + Math.min(11.5, Math.pow(level - 1, 0.45) * 0.513)) * ch.drainMult * runMods.drainMult * bmod('drain') * (chillTimer > 0 ? 1.9 : 1);
           player.light = Math.max(0, player.light - drainRate * dt);
         }
         if (player.light <= 0) { endGame('Işığın Söndü', 'Ateşböceklerini toplayıp orman fenerlerini yakarak ışığını canlı tut!'); return; }
@@ -4715,7 +4715,7 @@
 
         // Respawn & Spawn Shadows (scales up hard in higher tiers!)
         for (let i = respawnQueue.length - 1; i >= 0; i--) { respawnQueue[i] -= dt; if (respawnQueue[i] <= 0) { respawnQueue.splice(i, 1); spawnShadow(); } }
-        const targetShadows = Math.min(30, Math.round((4 + Math.floor(Math.pow(level - 1, 0.58) * 0.95)) * bmod('count') * DIFF.cnt));
+        const targetShadows = Math.min(30, Math.round((4 + Math.floor(Math.pow(level - 1, 0.47) * 0.95)) * bmod('count') * DIFF.cnt));
         shadowSpawnTimer -= dt;
         if (shadowSpawnTimer <= 0 && (shadows.length + respawnQueue.length) < targetShadows) {
           spawnShadow();
