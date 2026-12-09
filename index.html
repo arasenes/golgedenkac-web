@@ -3716,6 +3716,7 @@
       const VFX_V4 = new Image(); VFX_V4.src = 'img/vfx_volt4.webp';
       const VFX_V6 = new Image(); VFX_V6.src = 'img/vfx_volt6.webp';
       const BLAST_VIS = 0.7; // patlama efektinin görsel boyutu (hasar alanı değişmez)
+      const TEST_NO_DARK = true; // GEÇİCİ: karanlık örtüsünü kaldırır, denemek için (yayından önce false yap)
       const TEST_BLAST = false; // GEÇİCİ: patlamaları denemek için sınırsız patlama (yayından önce false yap)
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
@@ -6258,6 +6259,7 @@
         let overlayColor = BIOMES[currentBiome % BIOMES.length].dark || curTheme.darkOverlay;
         if (dkMode === 'light') overlayColor = overlayColor.replace(/0\.\d+\)/, '0.62)');
         else if (dkMode === 'deep') overlayColor = overlayColor.replace(/0\.\d+\)/, '0.94)');
+        if (TEST_NO_DARK) overlayColor = 'rgba(0,0,0,0)';
         dctx.fillStyle = overlayColor;
         dctx.fillRect(0, 0, W, H);
         dctx.globalCompositeOperation = 'destination-out';
