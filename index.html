@@ -1290,6 +1290,19 @@
     .shop-tabs { gap: 3px !important; }
     .shop-tab { font-size: 10px !important; }
     .buy-btn:disabled { text-shadow: none !important; background-color: transparent !important; outline: none; }
+
+    /* ===== v4: Ayarlar / çekmece paneli ===== */
+    .menu-drawer.open { position: fixed !important; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(94vw, 420px) !important; max-height: 92vh !important; z-index: 40; box-shadow: 0 0 0 200vmax rgba(2,6,12,0.55) !important; }
+    .menu-drawer { border: 34px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 34px stretch !important; border-radius: 0 !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important; }
+    .drawer-head { border-bottom: 0 !important; background: url(img/ui_divider.webp) center bottom / 78% auto no-repeat; padding-bottom: 20px !important; margin-bottom: 8px !important; }
+    .drawer-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-title); font-size: 30px !important; font-weight: 400 !important; color: #f6d98a !important; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 14px rgba(245,180,70,0.35); }
+    .drawer-title svg { width: 38px; height: 38px; }
+    .drawer-close { width: 38px !important; height: 38px !important; border-radius: 0 !important; border: 0 !important; background: url(img/ui_sq.webp) center / 100% 100% no-repeat !important; color: #f6d98a !important; font-size: 15px !important; }
+    #paneSettings .setting-row { position: relative; border: 18px solid transparent !important; border-image: url(img/ui_row_norm.webp) 48 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; }
+    #paneSettings .setting-row::after { content: ''; position: absolute; left: -11px; right: -11px; top: -11px; bottom: -11px; background: linear-gradient(90deg, rgba(var(--c), 0.28), rgba(var(--c), 0.10)); border-radius: 6px; pointer-events: none; }
+    #paneSettings .setting-row > * { position: relative; z-index: 1; }
+    #paneSettings .set-ico { background: none !important; border: 0 !important; box-shadow: none !important; flex: 0 0 44px !important; width: 44px !important; height: 44px !important; padding: 6px !important; margin-left: 3px; }
+    #paneSettings .toggle-pill, #paneSettings .danger-btn { border-radius: 6px 12px 6px 12px !important; border: 2px solid #d3a85a !important; }
     #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
 </style>
 </head>
