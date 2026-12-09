@@ -1701,12 +1701,8 @@
         startBest.textContent = save.bestScore;
         startBestLv.textContent = save.bestLevel;
         if (profileNavTag) profileNavTag.textContent = (save.profile && save.profile.name) ? save.profile.name : 'Gezgin';
-        if (continueBtn) {
-          const bl = save.bestLevel || 1;
-          continueBtn.style.display = bl > 1 ? 'flex' : 'none';
-          if (continueBtnTxt) continueBtnTxt.textContent = isEn() ? 'Continue' : 'Kaldığın Yerden';
-          if (continueBtnTag) continueBtnTag.textContent = `${isEn() ? 'Lv.' : 'Bl.'} ${bl}`;
-        }
+        if (continueBtn) continueBtn.style.display = 'none'; // "Kaldığın Yerden" kaldırıldı: Oyuna Başla zaten kaldığı bölümden devam eder
+        { const bl = save.bestLevel || 1, st = startBtn && startBtn.querySelector('.nav-tag'); if (st) st.textContent = bl > 1 ? `${isEn() ? 'Lv.' : 'Bl.'} ${bl}` : 'SPACE'; }
       }
 
       // --- Localization (TR / EN) ---
@@ -3821,7 +3817,7 @@
           e.preventDefault();
           if (state === 'playing') triggerLightPulse(false);
           else if (state === 'over') resetGame(Math.max(1, level));
-          else if (state === 'menu') resetGame();
+          else if (state === 'menu') resetGame(save.bestLevel || 1);
         } else if ((e.code === 'Escape' || e.code === 'KeyP') && (state === 'playing' || state === 'paused')) {
           togglePause();
         }
@@ -4029,7 +4025,7 @@
         seedMenuShadows();
       }
       hudMenuBtn.addEventListener('click', (e) => { e.stopPropagation(); goToMainMenu(); });
-      startBtn.addEventListener('click', () => resetGame(1));
+      startBtn.addEventListener('click', () => resetGame(save.bestLevel || 1));
       if (continueBtn) continueBtn.addEventListener('click', () => resetGame(save.bestLevel || 1));
       restartBtn.addEventListener('click', () => resetGame(Math.max(1, level)));
       // GEÇİCİ: zorluk testi için doğrudan bölüm seçici (yayından önce TEST_LEVEL_PICK = false yap)
