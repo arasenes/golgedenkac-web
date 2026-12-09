@@ -1372,6 +1372,10 @@
     .lb-row.t2::after { animation-delay: 1.1s; } .lb-row.t3::after { animation-delay: 2.2s; }
     .lb-row.top .lb-rank { animation: lbMedal 1.8s ease-in-out infinite; }
     @media (prefers-reduced-motion: reduce) { .lb-row.top, .lb-row.top::after, .lb-row.top .lb-rank { animation: none !important; } }
+
+    /* karakter rengine göre parlama + rün çemberi */
+    .menu-hero-mini::before { background: radial-gradient(circle, rgba(var(--hg, 253,224,71), 0.30) 0%, rgba(var(--hg, 253,224,71), 0.08) 58%, rgba(var(--hg, 253,224,71), 0) 72%) !important; box-shadow: 0 0 0 1.5px rgba(var(--hg, 253,224,71), 0.38), 0 0 40px rgba(var(--hg, 253,224,71), 0.30) !important; }
+    .menu-hero-mini::after { filter: hue-rotate(var(--hrot, 0deg)) saturate(1.15) brightness(1.05); }
     #lbNameBtn { border: 14px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 14px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; animation: none !important; }
     #lbCloseBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 6px auto !important; display: block; padding: 0 8px !important; animation: none !important; }
     #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
@@ -5424,7 +5428,7 @@
       // Küçük karakter simgeleri (menü portresi, mağaza, profil, seçim kartı): kutuya tam sığar, ortalanır, karakter renginde ışıkla
       function drawAvatarSprite(c, id, cx, cy, box, t, fallbackScale) {
         const gc = CHR_GLOW[id] || (id === 'owl' ? '190,150,255' : null);
-        if (gc) { const pg = c.createRadialGradient(cx, cy, 1, cx, cy, box * 0.52); pg.addColorStop(0, `rgba(${gc},0.42)`); pg.addColorStop(1, `rgba(${gc},0)`); c.fillStyle = pg; c.fillRect(cx - box, cy - box, box * 2, box * 2); }
+        if (gc && !HERO_STILL) { const pg = c.createRadialGradient(cx, cy, 1, cx, cy, box * 0.52); pg.addColorStop(0, `rgba(${gc},0.42)`); pg.addColorStop(1, `rgba(${gc},0)`); c.fillStyle = pg; c.fillRect(cx - box, cy - box, box * 2, box * 2); }
         const ci = CHR_A[id], new_ = (ci && ci.complete && ci.naturalWidth) || CHR_RIG[id];
         if (new_) { const sc = box * 0.74 / 52; drawCharacterSprite(c, id, cx, cy + 10.5 * sc, sc, t, 0.25, 0, 0); }
         else drawCharacterSprite(c, id, cx, cy + 1.5, fallbackScale, t, 0.25, 0, 0);
@@ -5443,7 +5447,10 @@
           try {
             const d = pctx.getImageData(0, 0, 288, 288).data; let x0 = 999, x1 = -1, y0 = 999, y1 = -1;
             for (let y = 0; y < 288; y += 2) for (let x = 0; x < 288; x += 2) if (d[(y * 288 + x) * 4 + 3] > 200) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-            if (x1 > 0) { HERO_ADJ[ch.id] = { x: (144 - (x0 + x1) / 2) / 5.4, y: (144 - (y0 + y1) / 2) / 5.4, s: Math.min(1, 210 / Math.max(x1 - x0, y1 - y0, 1)) }; paintHeroPortrait(t); }
+            let sx = 0, sn = 0; const yLim = y0 + (y1 - y0) * 0.68; // gövde+kafa: kuyruk/etek ortalamayı bozmasın
+            for (let y = y0; y < yLim; y += 2) for (let x = 0; x < 288; x += 2) if (d[(y * 288 + x) * 4 + 3] > 200) { sx += x; sn++; }
+            const bodyCx = sn > 50 ? sx / sn : (x0 + x1) / 2;
+            if (x1 > 0) { HERO_ADJ[ch.id] = { x: (144 - bodyCx) / 5.4, y: (144 - (y0 + y1) / 2) / 5.4, s: Math.min(1, 210 / Math.max(x1 - x0, y1 - y0, 1)) }; paintHeroPortrait(t); }
           } catch (_) { HERO_ADJ[ch.id] = { x: 0, y: 0, s: 1 }; }
         }
       }
@@ -5467,6 +5474,7 @@
       function updateHeroSpotlight() {
         const ch = getChar();
         paintHeroPortrait(0.8);
+        { const hc = document.querySelector('.menu-hero-mini'); if (hc) { const gc = (Object.assign({ owl: '147,197,253' }, CHR_GLOW)[ch.id]) || '253,224,71', [r, g, b] = gc.split(',').map(Number).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn; let hh = 0; if (dl > 0) { hh = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; hh *= 60; if (hh < 0) hh += 360; } hc.style.setProperty('--hg', gc); hc.style.setProperty('--hrot', ((hh - 48 + 360) % 360) + 'deg'); } }
         heroName.textContent = ch.name;
         heroTrait.textContent = isEn() ? ch.traitEn : ch.trait;
         preloadCharSfx(ch.id);
