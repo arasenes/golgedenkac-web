@@ -1358,13 +1358,14 @@
     .lb-row .lb-rank.m3 { background: radial-gradient(circle at 35% 30%, #f6c08a, #b45f24 75%) !important; border: 2px solid #6e3a12 !important; color: #2e1503 !important; }
 
     /* ===== Liderlik ilk 3 efektleri ===== */
-    @keyframes lbShine { 0% { transform: translateX(-130%) skewX(-20deg); } 55%, 100% { transform: translateX(330%) skewX(-20deg); } }
+    @keyframes lbShine { 0% { background-position: 160% 0; } 55%, 100% { background-position: -60% 0; } }
     @keyframes lbGlow1 { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,214,90,0.45)); } 50% { filter: drop-shadow(0 0 11px rgba(255,214,90,0.95)); } }
     @keyframes lbGlow2 { 0%, 100% { filter: drop-shadow(0 0 3px rgba(200,215,235,0.35)); } 50% { filter: drop-shadow(0 0 9px rgba(210,225,245,0.8)); } }
     @keyframes lbGlow3 { 0%, 100% { filter: drop-shadow(0 0 3px rgba(230,140,70,0.35)); } 50% { filter: drop-shadow(0 0 9px rgba(240,150,80,0.85)); } }
     @keyframes lbMedal { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-    .lb-row.top { position: relative; overflow: hidden; }
-    .lb-row.top::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 28%; background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 100%); pointer-events: none; animation: lbShine 3.4s ease-in-out infinite; }
+    .lb-row.top { position: relative; overflow: visible; }
+    .lb-row.top::after { content: ''; position: absolute; inset: -13px; background: linear-gradient(100deg, rgba(255,255,255,0) 38%, rgba(255,255,255,0.34) 50%, rgba(255,255,255,0) 62%) 160% 0 / 260% 100% no-repeat; pointer-events: none; animation: lbShine 3.4s ease-in-out infinite; }
+    .lb-row.me.top::after { inset: -16px; }
     .lb-row.t1 { animation: lbGlow1 2.2s ease-in-out infinite; }
     .lb-row.t2 { animation: lbGlow2 2.6s ease-in-out infinite; }
     .lb-row.t3 { animation: lbGlow3 2.6s ease-in-out infinite; }
