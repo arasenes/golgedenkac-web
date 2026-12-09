@@ -1328,6 +1328,19 @@
     .nav-btn[data-drawer="settings"] .nb-ico { width: 38px !important; height: 38px !important; }
     .nav-btn[data-drawer="settings"] .nav-tag { margin-left: 8px; }
     .nav-btn.play-main .nav-tag { background: rgba(255,244,214,0.92) !important; color: #5a3a0a !important; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
+    /* --- ayarlar düzeltme: telefon genişliği --- */
+    .menu-drawer { border-width: 24px !important; border-image-width: 24px !important; }
+    .menu-drawer.open { display: flex !important; flex-direction: column; overflow: hidden !important; max-height: 94vh !important; width: min(96vw, 420px) !important; }
+    .menu-drawer .drawer-head { flex: none; padding: 4px 6px 16px !important; }
+    .menu-drawer .menu-pane.active { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 4px 4px; }
+    .drawer-title { font-size: 26px !important; }
+    #paneSettings .settings-list { gap: 8px; }
+    #paneSettings .setting-row { border: 13px solid transparent !important; border-image: url(img/ui_pill.webp) 40 fill / 13px stretch !important; gap: 8px; }
+    #paneSettings .setting-row::after { left: -8px; right: -8px; top: -8px; bottom: -8px; border-radius: 5px; }
+    #paneSettings .set-ico { flex: 0 0 40px !important; width: 40px !important; height: 40px !important; margin-left: 0 !important; padding: 7px !important; border: 1.5px solid rgba(var(--c), 0.7) !important; border-radius: 7px !important; background: rgba(var(--c), 0.2) !important; box-shadow: inset 0 0 8px rgba(var(--c), 0.25) !important; }
+    #paneSettings .setting-lbl { font-size: 16px; }
+    #paneSettings .setting-sub { font-size: 10.5px; margin-top: 2px; }
+    #paneSettings .toggle-pill, #paneSettings .danger-btn { min-width: 62px !important; padding: 7px 9px !important; font-size: 11.5px !important; }
     #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
 </style>
 </head>
