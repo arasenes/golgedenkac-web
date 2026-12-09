@@ -2192,12 +2192,12 @@
       // Gemini ile üretilmiş bölge zeminleri (yüklenemezse koddan çizilen kullanılır)
       const REALM_IMG = [];
       const REALM_IMGV = [[], []]; // [0]=b varyantı, [1]=c varyantı (her biri 8 bölgeden sonra devreye girer)
-      for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.jpg'; REALM_IMG[k] = im; }
-      ['b', 'c'].forEach((sfx, vi) => { for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k && floorVar === vi + 1) paintForestEnvironment(); }; im.src = 'img/realm' + k + sfx + '.jpg'; REALM_IMGV[vi][k] = im; } });
+      for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k) paintForestEnvironment(); }; im.src = 'img/realm' + k + '.webp'; REALM_IMG[k] = im; }
+      ['b', 'c'].forEach((sfx, vi) => { for (let k = 0; k < 8; k++) { const im = new Image(); im.onload = () => { if (currentBiome % BIOMES.length === k && floorVar === vi + 1) paintForestEnvironment(); }; im.src = 'img/realm' + k + sfx + '.webp'; REALM_IMGV[vi][k] = im; } });
       const FLOORX_N = 76, FLOORX = []; // bölge 24+ için her bölgeye ayrı zemin (fx{n}.jpg, n = bölge-24); hazır olmayan varyanta düşer
       function floorXImg() {
         const n = floorReg - 24; if (n < 0 || n >= FLOORX_N) return null;
-        if (!FLOORX[n]) { const im = new Image(); im.onload = () => { if (floorReg - 24 === n) paintForestEnvironment(); }; im.src = 'img/fx' + n + '.jpg'; FLOORX[n] = im; }
+        if (!FLOORX[n]) { const im = new Image(); im.onload = () => { if (floorReg - 24 === n) paintForestEnvironment(); }; im.src = 'img/fx' + n + '.webp'; FLOORX[n] = im; }
         const im = FLOORX[n]; return (im.complete && im.naturalWidth) ? im : null;
       }
       function realmPick(k) { const fx = floorXImg(); if (fx) return fx; if (floorVar > 0) { const v = REALM_IMGV[floorVar - 1][k]; if (v && v.complete && v.naturalWidth) return v; } return REALM_IMG[k]; }
@@ -3186,9 +3186,9 @@
       let mapBrowse = false, mapSavedLevel = 1;
       let mapOpen = false, mapOnGo = null, mapT0 = 0, mapParts = [], mapBi = 0, mapNewBiome = false;
       const MAP_IMG = [];
-      for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + '.jpg'; MAP_IMG[k] = im; }
+      for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + '.webp'; MAP_IMG[k] = im; }
       // Her bölgenin ikinci arka planı (bölümlerin ikinci yarısında kullanılır)
-      const MAP_IMG_B = []; for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + 'b.jpg'; MAP_IMG_B[k] = im; }
+      const MAP_IMG_B = []; for (let k = 0; k < 8; k++) { const im = new Image(); im.src = 'img/map' + k + 'b.webp'; MAP_IMG_B[k] = im; }
       // Bölge arka plan videoları (sesli, döngü). Hazır olanların numaraları:
       const MAP_VID_OK = [0, 1, 2, 3, 4, 5, 6, 7];
       const MAP_VID = [];
@@ -3208,7 +3208,7 @@
       function mapXImg() {
         const r = Math.floor((level - 1) / 10) - 8;
         if (r < 0 || r >= MAPX_N) return null;
-        if (!MAPX[r]) { const im = new Image(); im.src = 'img/mx' + r + '.jpg'; MAPX[r] = im; }
+        if (!MAPX[r]) { const im = new Image(); im.src = 'img/mx' + r + '.webp'; MAPX[r] = im; }
         const im = MAPX[r]; return (im.complete && im.naturalWidth) ? im : null;
       }
       let mapForceB = null;
