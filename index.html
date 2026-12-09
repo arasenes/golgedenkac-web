@@ -1251,6 +1251,20 @@
     #mapMenu .mapMB:hover, #mapPrev:hover, #mapNext:hover, #mapBack:hover { border-color: #fde047; box-shadow: 0 0 16px rgba(253,224,71,0.35), 0 6px 16px rgba(0,0,0,0.5); }
     #mapMenu .mapMB:active, #mapPrev:active, #mapNext:active, #mapBack:active { transform: translateY(1px) scale(0.96); }
     #mapGoBtn { font-size: 24px; padding: 13px 26px; animation: mnPlay 2.6s ease-in-out infinite; }
+
+    /* ===== Bölüm haritası v3 (yeni arayüz parçaları) ===== */
+    #mapHead { top: max(env(safe-area-inset-top, 0px), 10px); }
+    #mapPlaque { display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(88vw, 380px); aspect-ratio: 720 / 184; padding: 0 12%; box-sizing: border-box; min-width: 0; max-width: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; background: url(img/ui_header.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.5)); }
+    #mapBiome:empty { display: none; }
+    #mapSub { margin: 2px 0 0; font-family: var(--font-title); font-size: clamp(18px, 5.4vw, 24px); letter-spacing: 1px; color: #f6edcf; text-shadow: 0 2px 0 rgba(0,0,0,0.6), 0 0 10px rgba(255,200,100,0.35); }
+    #mapDots { display: flex; justify-content: center; align-items: center; gap: 3px; margin-top: 3px; }
+    #mapDots img { width: 12px; height: 14px; display: block; }
+    #mapDots img.cur { transform: scale(1.3); filter: drop-shadow(0 0 5px rgba(253,224,71,0.95)); }
+    #mapMenu { bottom: max(env(safe-area-inset-bottom, 0px), 14px); gap: 8px; align-items: center; }
+    #mapMenu .mapMB { background: url(img/ui_btn_wide.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; backdrop-filter: none; width: 150px; height: 54px; padding: 0 !important; justify-content: center; color: #f6edcf !important; font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,0.6); }
+    #mapMenu #mapSoundBtn { background-image: url(img/ui_btn_sq.webp) !important; width: 54px; }
+    #mapGoBtn { display: none !important; }
+    #mapBack, #mapScene { top: calc(max(env(safe-area-inset-top, 0px), 10px) + 84px) !important; }
 </style>
 </head>
 <body>
@@ -3219,14 +3233,63 @@
         v.muted = !(soundOn && save.settings.music !== false);
         const pr = v.play(); if (pr && pr.catch) pr.catch(() => { v.muted = true; v.play().catch(() => {}); });
       }
+      const MAPUI = {};
+      ['header', 'node_lock', 'node_cur', 'node_done', 'node_boss', 'lock', 'ribbon', 'chest', 'stone0', 'stone1', 'stone2', 'gem_on', 'gem_off', 'btn_wide', 'btn_sq'].forEach(n => { const im = new Image(); im.src = 'img/ui_' + n + '.webp'; MAPUI[n] = im; });
+      function mui(n) { const im = MAPUI[n]; return (im && im.complete && im.naturalWidth) ? im : null; }
+      let mapHit = null, mapCurD = 0;
+      function mapNodeUI(c, p, lv, boss, done, cur, lock, t, el, w) {
+        const sp = mui(boss ? 'node_boss' : cur ? 'node_cur' : done ? 'node_done' : 'node_lock'); if (!sp) return 0;
+        let d = Math.max(46, Math.min(60, w * 0.145)) * (boss ? 1.2 : 1);
+        if (cur) { const pop = Math.max(0, Math.min(1, (el - 1.0) / 0.35)); d = d * 1.2 * (0.45 + 0.55 * pop) + Math.sin(t * 5) * 1.4; }
+        const dh = d * sp.naturalHeight / sp.naturalWidth, cyOff = boss ? dh * 0.58 : dh / 2;
+        if (cur || done) { const gg = c.createRadialGradient(p.x, p.y, d * 0.3, p.x, p.y, d * 1.15); gg.addColorStop(0, cur ? 'rgba(255,233,168,0.55)' : 'rgba(255,217,120,0.2)'); gg.addColorStop(1, 'rgba(255,217,120,0)'); c.fillStyle = gg; c.beginPath(); c.arc(p.x, p.y, d * 1.15, 0, 6.2832); c.fill(); }
+        c.fillStyle = 'rgba(0,0,0,0.38)'; c.beginPath(); c.ellipse(p.x, p.y + d * 0.42, d * 0.46, d * 0.14, 0, 0, 6.2832); c.fill();
+        if (boss && lock) c.globalAlpha = 0.72;
+        c.drawImage(sp, p.x - d / 2, p.y - cyOff, d, dh); c.globalAlpha = 1;
+        c.font = `${Math.round(d * 0.4)}px 'Pirata One', Georgia, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        const ty = p.y + (boss ? d * 0.02 : lock ? -d * 0.07 : 0), txt = String(lv);
+        c.lineJoin = 'round'; c.lineWidth = Math.max(3, d * 0.08); c.strokeStyle = cur ? 'rgba(255,245,200,0.7)' : 'rgba(0,0,0,0.7)'; c.strokeText(txt, p.x, ty);
+        c.fillStyle = cur ? '#3b2204' : lock && !boss ? '#cfdcd6' : '#fff4d6'; c.fillText(txt, p.x, ty);
+        if (boss && lock) { const lk = mui('lock'); if (lk) { const lw = d * 0.3; c.drawImage(lk, p.x + d * 0.22, p.y + d * 0.14, lw, lw * lk.naturalHeight / lk.naturalWidth); } }
+        if (cur) {
+          const rb = mui('ribbon');
+          if (rb) {
+            const rw = d * 1.55, rh = rw * rb.naturalHeight / rb.naturalWidth, rx = p.x - rw / 2, ry = p.y + d * 0.36;
+            c.drawImage(rb, rx, ry, rw, rh);
+            c.font = `${Math.round(rh * 0.5)}px 'Pirata One', Georgia, serif`; c.fillStyle = '#4a2a05'; c.textBaseline = 'middle';
+            c.fillText(boss ? tr('BOSS', 'BOSS') : tr('OYNA', 'PLAY'), p.x, ry + rh * 0.5);
+            mapHit = { x: p.x, y: p.y, r: d * 0.55, rx, ry, rw, rh };
+          } else mapHit = { x: p.x, y: p.y, r: d * 0.6, rx: 0, ry: 0, rw: 0, rh: 0 };
+        }
+        return d;
+      }
+      function mapStones(c, pts, bi, w) {
+        const st = [mui('stone0'), mui('stone1'), mui('stone2')]; if (!st[0] || !st[1] || !st[2]) return false;
+        const P = (i) => pts[Math.max(0, Math.min(9, i))], lim = mapBrowse ? (save.bestLevel || 1) : level;
+        const cm = (a, b, c2, d2, u) => 0.5 * ((2 * b) + (-a + c2) * u + (2 * a - 5 * b + 4 * c2 - d2) * u * u + (-a + 3 * b - 3 * c2 + d2) * u * u * u);
+        const sw = Math.max(44, Math.min(66, w * 0.155));
+        for (let k = 0; k < 9; k++) {
+          const lit = (bi * 10 + 2 + k) <= lim;
+          for (let j = 0; j < 3; j++) {
+            const u = (j + 1) / 4, x = cm(P(k - 1).x, P(k).x, P(k + 1).x, P(k + 2).x, u), y = cm(P(k - 1).y, P(k).y, P(k + 1).y, P(k + 2).y, u);
+            const x2 = cm(P(k - 1).x, P(k).x, P(k + 1).x, P(k + 2).x, u + 0.05), y2 = cm(P(k - 1).y, P(k).y, P(k + 1).y, P(k + 2).y, u + 0.05);
+            const ang = Math.atan2(y2 - y, x2 - x) * 0.3, im = st[(k * 3 + j) % 3], sh = sw * im.naturalHeight / im.naturalWidth;
+            if (lit) { const gg = c.createRadialGradient(x, y, 2, x, y, sw * 0.7); gg.addColorStop(0, 'rgba(255,217,120,0.5)'); gg.addColorStop(1, 'rgba(255,217,120,0)'); c.fillStyle = gg; c.beginPath(); c.arc(x, y, sw * 0.7, 0, 6.2832); c.fill(); }
+            c.save(); c.translate(x, y); c.rotate(ang); c.globalAlpha = lit ? 1 : 0.82; c.drawImage(im, -sw / 2, -sh / 2, sw, sh); c.restore();
+          }
+        }
+        return true;
+      }
       function mapNodePos(k, w, h) {
-        const topY = h * 0.30, botY = h * 0.74;
-        return { x: w / 2 + Math.sin(k * 1.15 + 0.5) * w * 0.25, y: botY - (botY - topY) * (k / 9) };
+        const topY = h * 0.23, botY = h * 0.77;
+        return { x: w / 2 + Math.sin(k * 1.15 + 0.5) * w * 0.27, y: botY - (botY - topY) * (k / 9) };
       }
       function mapDotsRefresh() {
         const el = document.getElementById('mapDots'); if (!el) return;
-        const cur = Math.floor((level - 1) / 10), top = Math.floor(((mapBrowse ? (save.bestLevel || 1) : level) - 1) / 10);
-        el.innerHTML = BIOMES.map((_, i) => `<i class="${i === cur ? 'cur' : i < cur ? 'done' : i <= top ? 'open' : 'lock'}"></i>`).join('');
+        const bi = Math.floor((level - 1) / 10), lim = mapBrowse ? (save.bestLevel || 1) : level;
+        const on = MAPUI.gem_on && MAPUI.gem_on.src, off = MAPUI.gem_off && MAPUI.gem_off.src;
+        let h = ''; for (let k = 0; k < 10; k++) { const lv = bi * 10 + 1 + k, lit = lv <= lim; h += `<img class="${lv === level ? 'cur' : ''}" src="${lit ? on : off}" alt="">`; }
+        el.innerHTML = h;
       }
       function openMap(onGo) {
         const bi = Math.floor((level - 1) / 10), bm = BIOMES[bi % BIOMES.length];
@@ -3281,8 +3344,10 @@
       mapNext.addEventListener('click', () => { level = (Math.floor((level - 1) / 10) + 1) * 10 + 1; mapBrowseRefresh(); });
       mapBack.addEventListener('click', closeBrowse);
       mapCanvas.addEventListener('click', (e) => {
-        if (!mapBrowse) return;
         const rc = mapCanvas.getBoundingClientRect(), x = (e.clientX - rc.left) * (W / rc.width), y = (e.clientY - rc.top) * (H / rc.height), bi = Math.floor((level - 1) / 10);
+        // seçili (altın) bölüm ya da "OYNA" kurdelesi: başlat
+        if (mapHit) { const hh = mapHit; if (Math.hypot(hh.x - x, hh.y - y) < hh.r || (x >= hh.rx && x <= hh.rx + hh.rw && y >= hh.ry && y <= hh.ry + hh.rh)) { closeMap(); return; } }
+        if (!mapBrowse) return;
         let best = -1, bd = 34;
         for (let k = 0; k < 10; k++) { const q = mapNodePos(k, W, H), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = k; } }
         if (best >= 0) { level = bi * 10 + 1 + best; mapBrowseRefresh(); }
@@ -3390,11 +3455,15 @@
         const pts = []; for (let k = 0; k < 10; k++) pts.push(mapNodePos(k, w, h));
         c.lineCap = 'round'; c.lineJoin = 'round';
         const pathTo = (n) => { c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for (let k = 1; k <= n; k++) { const m = { x: (pts[k - 1].x + pts[k].x) / 2, y: (pts[k - 1].y + pts[k].y) / 2 }; c.quadraticCurveTo(pts[k - 1].x, pts[k - 1].y, m.x, m.y); if (k === n) c.lineTo(pts[k].x, pts[k].y); } };
+        const curK = Math.max(0, Math.min(9, (level - 1) % 10));
+        mapHit = null; mapCurD = 0;
+        if (!mapStones(c, pts, bi, w)) {
         pathTo(9); c.strokeStyle = 'rgba(0,0,0,0.55)'; c.lineWidth = 28; c.stroke();
         pathTo(9); c.strokeStyle = 'rgba(255,240,205,0.32)'; c.lineWidth = 19; c.stroke();
         const curK = Math.max(0, Math.min(9, (level - 1) % 10));
         if (curK > 0) { pathTo(curK); c.save(); c.shadowColor = 'rgba(255,217,120,0.95)'; c.shadowBlur = 16; c.strokeStyle = 'rgba(255, 217, 120, 0.9)'; c.lineWidth = 8; c.stroke(); c.restore(); }
         pathTo(9); c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 2; c.setLineDash([2, 12]); c.stroke(); c.setLineDash([]);
+        }
         // karakter hareketi
         const el = (nowMs - mapT0) / 1000, prog = Math.max(0, Math.min(1, (el - 0.25) / 0.9)), ease = 1 - Math.pow(1 - prog, 3);
         const fromK = curK > 0 ? curK - 1 : 0, from = pts[fromK], to = pts[curK];
@@ -3405,6 +3474,8 @@
           let r = boss ? 27 : 22;
           if (cur) { const pop = Math.max(0, Math.min(1, (el - 1.0) / 0.35)); r = (boss ? 31 : 27) * (0.4 + 0.6 * pop) + Math.sin(t * 5) * 1.6; }
           const lock = !done && !cur;
+          const uiD = mapNodeUI(c, p, lv, boss, done, cur, lock, t, el, w); if (cur && uiD) mapCurD = uiD;
+          if (!uiD) {
           if (boss) { // alev dişli dış halka
             c.save(); c.translate(p.x, p.y); c.rotate(cur ? t * 0.5 : 0); c.fillStyle = lock ? 'rgba(127,29,44,0.55)' : 'rgba(251,113,133,0.8)'; c.beginPath();
             for (let q = 0; q < 20; q++) { const a = q * Math.PI / 10, rr = q % 2 ? r + 3 : r + 9; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -3433,10 +3504,11 @@
             c.save(); c.translate(p.x, p.y - r - 10); c.fillStyle = done || cur ? '#fb7185' : '#7f1d2c'; c.strokeStyle = '#2a0a10'; c.lineWidth = 1.5;
             c.beginPath(); c.moveTo(-10, 6); c.lineTo(-12, -6); c.lineTo(-5, 0); c.lineTo(0, -9); c.lineTo(5, 0); c.lineTo(12, -6); c.lineTo(10, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
           }
+          }
           if (done) { // 3 yıldız
             const sn = (lv === level - 1 && !mapBrowse) ? Math.max(1, lastStars) : (save.levelStars[lv] || 1);
             for (let si = 0; si < 3; si++) {
-              const sx = p.x + (si - 1) * 14, sy = p.y + r + 13 + (si === 1 ? 2 : 0);
+              const sx = p.x + (si - 1) * 14, sy = p.y + (uiD ? uiD * 0.62 : r + 13) + (si === 1 ? 2 : 0);
               const pop = (lv === level - 1 && !mapBrowse) ? Math.max(0, Math.min(1, (el - 0.5 - si * 0.22) / 0.22)) : 1;
               const sc = si < sn ? pop * (1 + 0.5 * Math.sin(pop * Math.PI)) : 1;
               c.fillStyle = si < sn ? '#fde047' : '#3a4260'; c.beginPath();
@@ -3448,7 +3520,7 @@
         // karakter
         const ch = getChar(), bob = Math.sin(t * 2.2) * 0.9, moving = prog < 1;
         c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(cx, cy + 4, 14, 5, 0, 0, 6.2832); c.fill();
-        drawCharacterSprite(c, ch.id, cx, cy - 36 + bob - (moving ? Math.abs(Math.sin(el * 14)) * 2 : 0), 1.15, t * 0.2, 0.3, 0, moving ? el * 14 : 0);
+        drawCharacterSprite(c, ch.id, cx, cy - (mapCurD ? mapCurD * 0.5 + 10 : 36) + bob - (moving ? Math.abs(Math.sin(el * 14)) * 2 : 0), 1.15, t * 0.2, 0.3, 0, moving ? el * 14 : 0);
       }
 
       function openUpgradePicker(earnedOz = 0) {
