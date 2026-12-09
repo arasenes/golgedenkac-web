@@ -1265,6 +1265,32 @@
     #mapMenu #mapSoundBtn { background-image: url(img/ui_btn_sq.webp) !important; width: 54px; }
     #mapGoBtn { display: none !important; }
     #mapBack, #mapScene { top: calc(max(env(safe-area-inset-top, 0px), 10px) + 84px) !important; }
+
+    /* ===== v4: Ana menü + mağaza yeni arayüz (ui_*.webp parçaları) ===== */
+    #startScreen { background: linear-gradient(180deg, rgba(4,8,16,0.50) 0%, rgba(4,8,16,0.18) 38%, rgba(4,8,16,0.62) 100%), url(img/map1.webp) center / cover no-repeat !important; }
+    .menu-hero-mini { border: 26px solid transparent !important; border-image: url(img/ui_panel_card.webp) 70 fill / 26px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 0 4px !important; overflow: visible !important; }
+    .menu-hero-mini::before { top: 4px; }
+    .menu-stat-chip { border: 14px solid transparent !important; border-image: url(img/ui_pill.webp) 40 fill / 14px stretch !important; border-radius: 0 !important; background: transparent !important; padding: 0 4px !important; color: #f6edcf !important; }
+    .arrow-btn { background: url(img/ui_sq.webp) center / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; width: 40px !important; height: 40px !important; color: #f6edcf !important; box-shadow: none !important; }
+    .nav-btn:not(.play-main) { border: 18px solid transparent !important; border-image: url(img/ui_tile.webp) 52 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; overflow: visible !important; padding: 2px 0 !important; }
+    .nav-btn:not(.play-main)::before, .nav-btn:not(.play-main)::after { display: none !important; }
+    .nav-btn.play-main { border: 24px solid transparent !important; border-image: url(img/ui_gold_wide.webp) 62 fill / 24px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible !important; padding: 0 2px !important; }
+    .nav-btn.play-main::before, .nav-btn.play-main::after { display: none !important; }
+    #shopScreen .card { border: 34px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 34px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important; }
+    .shop-tab { border: 9px solid transparent !important; border-image: url(img/ui_pill.webp) 40 fill / 9px stretch !important; border-radius: 0 !important; background: transparent !important; color: #e8dfc4 !important; padding: 3px 0 !important; }
+    .shop-tab.active { border-image-source: url(img/ui_btn_gold.webp) !important; border-image-slice: 50 !important; color: #fff6dc !important; }
+    .shop-item { border: 18px solid transparent !important; border-image: url(img/ui_row_norm.webp) 48 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; padding: 0 2px !important; }
+    .shop-item.sel { border-image-source: url(img/ui_row_sel.webp) !important; }
+    .shop-item.leg { border-image-source: url(img/ui_row_leg.webp) !important; }
+    .shop-item .char-avatar, .shop-item .shop-icon { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+    .buy-btn { border: 15px solid transparent !important; border-image: url(img/ui_btn_green.webp) 50 fill / 15px stretch !important; border-radius: 0 !important; background: transparent !important; color: #effff3 !important; text-shadow: 0 1px 0 rgba(0,0,0,0.6); box-shadow: none !important; min-width: 76px; padding: 4px 4px !important; }
+    .buy-btn:disabled, .buy-btn.owned:disabled { border-image-source: url(img/ui_pill.webp) !important; border-image-slice: 40 !important; opacity: 1 !important; filter: none !important; color: #8fe8b8 !important; }
+    #startScreen:not(.hidden) { display: block !important; overflow-y: auto; text-align: center; padding: 14px 0 20px !important; }
+    #startScreen .menu-shell { margin: 0 auto !important; }
+    .shop-tabs { gap: 3px !important; }
+    .shop-tab { font-size: 10px !important; }
+    .buy-btn:disabled { text-shadow: none !important; background-color: transparent !important; outline: none; }
+    #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
 </style>
 </head>
 <body>
@@ -4369,7 +4395,7 @@
             const owned = save.unlockedChars.includes(ch.id);
             const active = selectedCharId === ch.id;
             const row = document.createElement('div');
-            row.className = 'shop-item';
+            row.className = 'shop-item' + (active ? ' sel' : '') + (ch.id === 'phoenix' ? ' leg' : '');
 
             const left = document.createElement('div'); left.className = 'shop-item-left';
             const av = document.createElement('canvas'); av.width = 76; av.height = 76; av.className = 'char-avatar';
