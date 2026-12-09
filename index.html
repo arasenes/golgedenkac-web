@@ -1459,6 +1459,9 @@
     .upg-card[data-u="heal"] .upg-ico { background-image: url(img/ui_upg_heal.webp) !important; }
     .upg-card[data-u="shield"] .upg-ico { background-image: url(img/ui_upg_shield.webp) !important; }
     .upg-card[data-u="mag"] .upg-ico { background-image: url(img/ui_upg_mag.webp) !important; }
+    /* Elmasla yalnızca karakter + ekstra hamle alınır: kalıcı güçlendirme ve izler kapalı */
+    #tabItems, #tabTrails { display: none !important; }
+    .shop-tabs { grid-template-columns: repeat(3, 1fr) !important; }
     #lbNameBtn { border: 14px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 14px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; animation: none !important; }
     #lbCloseBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 6px auto !important; display: block; padding: 0 8px !important; animation: none !important; }
     #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
@@ -1932,7 +1935,7 @@
           setShakeLbl: '📳 Ekran Sarsıntısı', setShakeSub: 'Patlama ve darbe titreşimi',
           setResetLbl: 'İlerlemeyi Sıfırla', setResetSub: 'Rekor, Elmas ve mağaza kayıtlarını temizle',
           shopTitle: 'Orman Mağazası', shopEssLbl: 'Elmasların:', shopEssSub: 'Bölüm tamamlayarak Elmas kazan!',
-          tabChars: 'Karakter', tabItems: 'Kalıcı', tabPotions: 'İksir', tabTrails: 'İzler', tabPacks: 'Paketler',
+          tabChars: 'Karakter', tabItems: 'Kalıcı', tabPotions: 'Ekstra Hamle', tabTrails: 'İzler', tabPacks: 'Paketler',
           backBtn: 'Geri Dön', upgSub: 'Bu tur için bir yükseltme seçerek ışığını büyüt:',
           statScore: 'Skor', statLevel: 'Bölüm', statKills: 'Avlanan', statEss: 'Kazanılan Elmas',
           playAgain: 'Tekrar Oyna', bestLbl: 'Rekor:', fliesLbl: 'Ateşböceği:', timeLbl: 'Süre:',
@@ -1952,7 +1955,7 @@
           setShakeLbl: '📳 Screen Shake', setShakeSub: 'Blast and impact camera shake',
           setResetLbl: 'Reset Progress', setResetSub: 'Clear best score, Diamonds and upgrades',
           shopTitle: 'Forest Shop', shopEssLbl: 'Your Diamonds:', shopEssSub: 'Clear levels to earn Diamonds!',
-          tabChars: 'Heroes', tabItems: 'Upgrades', tabPotions: 'Potions', tabTrails: 'Trails', tabPacks: 'Packs',
+          tabChars: 'Heroes', tabItems: 'Upgrades', tabPotions: 'Extra Moves', tabTrails: 'Trails', tabPacks: 'Packs',
           backBtn: 'Back', upgSub: 'Pick an upgrade to empower your light for this run:',
           statScore: 'Score', statLevel: 'Level', statKills: 'Banished', statEss: 'Diamonds Earned',
           playAgain: 'Play Again', bestLbl: 'Best:', fliesLbl: 'Fireflies:', timeLbl: 'Time:',
@@ -2031,8 +2034,7 @@
 
       // --- Consumables (Potions & Revives) ---
       const CONSUMABLE_ITEMS = [
-        { id: 'revive',        icon: '💎', name: 'Diriliş Taşı', nameEn: 'Revive Stone', desc: 'Ölünce kaldığın bölümden tam ışık ve 2 canla devam et!', descEn: 'Continue right where you fell with full light and 2 hearts!', cost: 35 },
-        { id: 'doubleEssence', icon: '🧪', name: '2x Elmas İksiri', nameEn: '2x Diamond Potion', desc: 'Sonraki oyunda kazandığın tüm Elmasları 2 katına çıkarır.', descEn: 'Doubles all Diamonds earned in your next run.', cost: 25 }
+        { id: 'revive',        icon: '💎', name: 'Diriliş Taşı', nameEn: 'Revive Stone', desc: 'Ölünce kaldığın bölümden tam ışık ve 2 canla devam et!', descEn: 'Continue right where you fell with full light and 2 hearts!', cost: 35 }
       ];
 
       // --- Cosmetic Trails ---
