@@ -6027,8 +6027,8 @@
       }
 
       // ===== Gemini ile üretilmiş canavar ve boss görselleri =====
-      const SPR_NF = { goblin: 8, imp: 8, bat: 8 }; // animasyon karesi (yoksa 4)
-      const SPR = {}, SPRA = {}, SPR_FR = { goblin: 1.7, imp: 1.7, bat: 0.7, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
+      const SPR_NF = { goblin: 24, imp: 24, bat: 24 }; // animasyon karesi (yoksa 4)
+      const SPR = {}, SPRA = {}, SPR_FR = { goblin: 2.55, imp: 2.55, bat: 1.1, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
       ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem', 'bog', 'ember', 'frost', 'phantom', 'scarab', 'skeleton', 'bonelet', 'comet', 'boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7', 'boss0b', 'boss1b', 'boss2b', 'boss3b', 'boss4b', 'boss5b', 'boss6b', 'boss7b']
         .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
       const SPR_K = { goblin: 4.3, imp: 4.6, bat: 4.6, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
