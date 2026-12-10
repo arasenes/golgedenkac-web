@@ -1283,6 +1283,11 @@
     .shop-item.sel { border-image-source: url(img/ui_row_sel.webp) !important; }
     .shop-item.leg { border-image-source: url(img/ui_row_leg.webp) !important; }
     .shop-item .char-avatar, .shop-item .shop-icon { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+    .shop-item.chr { border-image-source: url(img/ui_row_norm_plain.webp) !important; }
+    .shop-item.chr.sel { border-image-source: url(img/ui_row_sel_plain.webp) !important; }
+    .shop-item.chr.leg { border-image-source: url(img/ui_row_leg_plain.webp) !important; }
+    .char-art { flex: 0 0 auto; display: block; width: 66px; height: 77px; object-fit: cover; border-radius: 8px; border: 2px solid #c9a45c; box-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 10px rgba(var(--c, 253,224,71), 0.35); }
+    .pk-row .char-art { width: 48px; height: 56px; }
     .buy-btn { border: 15px solid transparent !important; border-image: url(img/ui_btn_green.webp) 50 fill / 15px stretch !important; border-radius: 0 !important; background: transparent !important; color: #effff3 !important; text-shadow: 0 1px 0 rgba(0,0,0,0.6); box-shadow: none !important; min-width: 76px; padding: 4px 4px !important; }
     .buy-btn:disabled, .buy-btn.owned:disabled { border-image-source: url(img/ui_pill.webp) !important; border-image-slice: 40 fill !important; opacity: 1 !important; filter: none !important; color: #8fe8b8 !important; }
     #startScreen:not(.hidden) { display: block !important; overflow-y: auto; text-align: center; padding: 14px 0 20px !important; }
@@ -1711,7 +1716,7 @@
   </div>
   <div class="overlay hidden" id="shopScreen">
     <div class="card">
-      <div class="title" style="font-size:26px;" data-i18n="shopTitle">Orman Mağazası</div>
+      <div class="title" style="font-size:26px;" data-i18n="shopTitle">Mağaza</div>
       <div class="subtitle" style="margin-bottom:10px;"><span data-i18n="shopEssLbl">Elmasların:</span> <b style="color:#fef08a;"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <span id="shopEssence">0</span></b> — <span data-i18n="shopEssSub">Bölüm tamamlayarak Elmas kazan!</span></div>
       <div class="shop-tabs">
         <button class="shop-tab active" id="tabChars"><i class="tab-ico" data-ic="✨"></i><span data-i18n="tabChars">Karakter</span></button>
@@ -1969,7 +1974,7 @@
           setDarkLbl: '🌑 Karanlık Yoğunluğu', setDarkSub: 'Ormandaki gölge koyuluğu',
           setShakeLbl: '📳 Ekran Sarsıntısı', setShakeSub: 'Patlama ve darbe titreşimi',
           setResetLbl: 'İlerlemeyi Sıfırla', setResetSub: 'Rekor, Elmas ve mağaza kayıtlarını temizle',
-          shopTitle: 'Orman Mağazası', shopEssLbl: 'Elmasların:', shopEssSub: 'Bölüm tamamlayarak Elmas kazan!',
+          shopTitle: 'Mağaza', shopEssLbl: 'Elmasların:', shopEssSub: 'Bölüm tamamlayarak Elmas kazan!',
           tabChars: 'Karakter', tabItems: 'Kalıcı', tabPotions: 'Ekstra Hamle', tabTrails: 'İzler', tabPacks: 'Paketler',
           backBtn: 'Geri Dön', upgSub: 'Bu tur için bir yükseltme seçerek ışığını büyüt:',
           statScore: 'Skor', statLevel: 'Bölüm', statKills: 'Avlanan', statEss: 'Kazanılan Elmas',
@@ -1989,7 +1994,7 @@
           setDarkLbl: '🌑 Darkness Level', setDarkSub: 'Shadow intensity in the forest',
           setShakeLbl: '📳 Screen Shake', setShakeSub: 'Blast and impact camera shake',
           setResetLbl: 'Reset Progress', setResetSub: 'Clear best score, Diamonds and upgrades',
-          shopTitle: 'Forest Shop', shopEssLbl: 'Your Diamonds:', shopEssSub: 'Clear levels to earn Diamonds!',
+          shopTitle: 'Shop', shopEssLbl: 'Your Diamonds:', shopEssSub: 'Clear levels to earn Diamonds!',
           tabChars: 'Heroes', tabItems: 'Upgrades', tabPotions: 'Extra Moves', tabTrails: 'Trails', tabPacks: 'Packs',
           backBtn: 'Back', upgSub: 'Pick an upgrade to empower your light for this run:',
           statScore: 'Score', statLevel: 'Level', statKills: 'Banished', statEss: 'Diamonds Earned',
@@ -4820,7 +4825,7 @@
           const ch = CHARACTERS.find(c => c.id === cid);
           if (!ch) return;
           const have = save.unlockedChars.includes(ch.id), glow = Object.assign({ owl: '147,197,253' }, CHR_GLOW)[ch.id] || '253,224,71';
-          rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><canvas class="char-avatar" id="pkAv_${ch.id}" width="76" height="76" style="--c:${glow}"></canvas><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${isEn() ? ch.traitEn : ch.trait}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
+          rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><img class="char-art" alt="" src="img/card_${ch.id}.webp"><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${isEn() ? ch.traitEn : ch.trait}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
           avatarJobs.push(ch.id);
         });
         if (pack.revives) rows.push(row(shopIco('💎'), '45,212,191', `${pack.revives}× ${tr('Diriliş Taşı', 'Revive Stone')}`, tr('Ölünce kaldığın yerden tam ışık ve 2 canla devam et', 'Continue where you fell with full light and 2 hearts')));
@@ -4861,12 +4866,10 @@
             const owned = save.unlockedChars.includes(ch.id);
             const active = selectedCharId === ch.id;
             const row = document.createElement('div');
-            row.className = 'shop-item' + (active ? ' sel' : '') + (ch.id === 'phoenix' ? ' leg' : '');
+            row.className = 'shop-item chr' + (active ? ' sel' : '') + (ch.id === 'phoenix' ? ' leg' : '');
 
             const left = document.createElement('div'); left.className = 'shop-item-left';
-            const av = document.createElement('canvas'); av.width = 76; av.height = 76; av.className = 'char-avatar';
-            const actx = av.getContext('2d'); actx.setTransform(1.9, 0, 0, 1.9, 0, 0);
-            drawAvatarSprite(actx, ch.id, 20, 20, 37, 0.6, 0.88);
+            const av = document.createElement('img'); av.className = 'char-art'; av.alt = ch.name; av.src = 'img/card_' + ch.id + '.webp';
             const txt = document.createElement('div');
             txt.innerHTML = `<div class="shop-name">${ch.name}</div><div class="shop-desc">${isEn() ? ch.traitEn : ch.trait}</div>`;
             left.appendChild(av); left.appendChild(txt);
