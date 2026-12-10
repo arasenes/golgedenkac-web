@@ -1454,6 +1454,12 @@
     .upg-card:hover { transform: translateY(-2px) !important; filter: brightness(1.12); }
     .upg-card .upg-ico { width: 64px !important; height: 64px !important; margin: -6px auto 4px !important; background: center / contain no-repeat !important; border: 0 !important; box-shadow: none !important; font-size: 0 !important; }
     .upg-card .upg-ico > * { display: none !important; }
+    /* ikonun üzerinden soldan sağa geçen hafif ışık hüzmesi */
+    .upg-card .upg-ico { position: relative; overflow: hidden; border-radius: 13px !important; }
+    .upg-card .upg-ico::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 30%, rgba(255,236,170,0.18) 42%, rgba(255,252,232,0.6) 50%, rgba(255,236,170,0.18) 58%, transparent 70%); mix-blend-mode: screen; transform: translateX(-100%); animation: upgSheen 2.6s ease-in-out infinite; }
+    .upg-card:nth-child(2) .upg-ico::after { animation-delay: 0.22s; }
+    .upg-card:nth-child(3) .upg-ico::after { animation-delay: 0.44s; }
+    @keyframes upgSheen { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(100%); } }
     .upg-card .upg-title { color: #fff2c8 !important; font-family: var(--font-title); font-size: 19px !important; font-weight: 400 !important; }
     .upg-card .upg-desc { color: #dfe6ee !important; font-size: 12px !important; }
     .upg-card[data-u="rad"] .upg-ico { background-image: url(img/ui_upg_rad.webp) !important; }
