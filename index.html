@@ -5275,7 +5275,7 @@
       ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=240'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=240'; CHR_F[id] = f; });
       // döngü süreleri (sn): [durma, uçuş]
       const CHR_SIZE = { lumi: 1, fox: 1.02, owl: 1, star: 1, sakura: 1.33, pumpkin: 1.23, phoenix: 1.17, shroom: 1.15, dragon: 1.21, coral: 1.21 }; // oyunda hepsi aynı görsel boyda
-      const CHR_T = { lumi: [1.33, .65], fox: [1.33, .65], owl: [1.33, .65], star: [1.1, .65], sakura: [1.05, .58], pumpkin: [1.55, .6], phoenix: [1.5, .85], shroom: [1.7, .8], dragon: [1.7, .6], coral: [1.55, .6] };
+      const CHR_T = { lumi: [1.33, .65], fox: [1.33, .65], owl: [1.33, .65], star: [1.1, .65], sakura: [1.05, .58], pumpkin: [1.55, .6], phoenix: [1.5, .85], shroom: [3.0, 1.25], dragon: [3.0, 1.2], coral: [1.55, .6] };
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
       let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
       function drawCharacterSprite(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
@@ -5429,7 +5429,7 @@
           let im = moving && fim && fim.complete && fim.naturalWidth ? fim : idle, slow = null;
           if ((HERO_SLOW || HERO_LIVE) && !moving) { slow = CHR_S[charId]; if (!slow) { slow = CHR_S[charId] = new Image(); slow.src = 'img/chr_' + charId + '_s.webp?v=240'; } if (slow.complete && slow.naturalWidth) im = slow; else slow = null; }
           let per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
-          const NF = slow ? Math.round(slow.naturalWidth / (idle.naturalWidth / 16)) : 16; if (slow) per = (charId === 'shroom' || charId === 'dragon' ? 2 : 1) * 4.5; // menü ve harita: her karakter 4,5 sn'de bir kanat vurur (bu ikisinin döngüsünde 2 vuruş var)
+          const NF = slow ? Math.round(slow.naturalWidth / (idle.naturalWidth / 16)) : 16; if (slow) per = (charId === 'shroom' || charId === 'dragon' ? 2 * 6.5 : 4.5); // menü ve harita: 4,5 sn'de bir kanat; Volt ve Moss geniş kanatlı, 6,5 sn (döngülerinde 2 vuruş var)
           rs.ph = (rs.ph + dtS / (HERO_STILL && !slow ? per * 1.5 : per)) % 1; // menü vitrininde daha yavaş
           const N = NF, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
           // boy ölçeği süzülme şeridinden alınır; uçuş şeridi aynı ölçekle çizilir (gövde küçülüp büyümesin)
