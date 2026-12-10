@@ -3896,7 +3896,7 @@
             addBurst(s.x, s.y, '#fef08a', s.isBoss ? 28 : 8, 150, 'dot');
             const pts = Math.round((s.pts || 25) * Math.min(4, killedNow) * ch.scoreMult * bmod('score'));
             score += pts;
-            addFloat(s.x, s.y - 10, s.isBoss ? `BOSS YENİLDİ! +${pts}` : `YOK EDİLDİ +${pts}`, killColor);
+            addFloat(s.x, s.y - 10, s.isBoss ? `BOSS YENİLDİ! +${pts}` : `+${pts}`, killColor);
             let wasBoss = s.isBoss;
             if (wasBoss) {
               bossBarWrap.classList.remove('show'); projectiles = [];
