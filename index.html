@@ -5259,9 +5259,11 @@
         c.drawImage(SPR_A, 0, 0, px, px, x0, y0, units, units);
       }
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
-      let HERO_STILL = false;
-      const CHR_A = {}, CHR_N = { phoenix: 8, dragon: 8, owl: 8, fox: 8, star: 8, shroom: 8, pumpkin: 8, sakura: 8, lumi: 8, coral: 8 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = { pumpkin: 1.2, lumi: 1.12 }, CHR_IDLE = { shroom: 2, fox: 3 }, CHR_FRAMES = { fox: [3, 4, 6, 7] }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
-      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=181'; CHR_A[id] = im; });
+      let HERO_STILL = false, HERO_LIVE = false;
+      const CHR_A = {}, CHR_F = {}, CHR_N = { phoenix: 16, dragon: 16, owl: 16, fox: 16, star: 16, shroom: 16, pumpkin: 16, sakura: 16, lumi: 16, coral: 16 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = {}, CHR_IDLE = { shroom: 2, fox: 3 }, CHR_FRAMES = { fox: [3, 4, 6, 7] }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
+      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=231'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=231'; CHR_F[id] = f; });
+      // döngü süreleri (sn): [durma, uçuş]
+      const CHR_T = { lumi: [1.33, .65], fox: [1.33, .65], owl: [1.33, .65], star: [1.1, .65], sakura: [1.05, .58], pumpkin: [1.55, .6], phoenix: [1.5, .85], shroom: [1.7, .8], dragon: [1.7, .6], coral: [1.55, .6] };
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
       let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
       function drawCharacterSprite(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
@@ -5392,6 +5394,32 @@
         FRAME_DX[id] = res; return res;
       }
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
+        const idle = CHR_A[charId];
+        if (idle && idle.complete && idle.naturalWidth) { // uçan ruhlar: durunca süzülme şeridi, hareket edince uçuş şeridi
+          const rs = rigWalk['s_' + charId] || (rigWalk['s_' + charId] = { wp: walkPhase || 0, at: -1e9, fly: 0, ph: 0, last: performance.now() }), nowMs = performance.now();
+          if (Math.abs((walkPhase || 0) - rs.wp) > 0.001) { rs.wp = walkPhase; rs.at = nowMs; }
+          const moving = !HERO_STILL && nowMs - rs.at < 140, dtS = Math.min(0.1, (nowMs - rs.last) / 1000); rs.last = nowMs;
+          rs.fly = Math.max(0, Math.min(1, rs.fly + (moving ? 1 : -1) * dtS * 5));
+          const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), fim = CHR_F[charId], im = moving && fim && fim.complete && fim.naturalWidth ? fim : idle;
+          const per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
+          rs.ph = (rs.ph + dtS / per) % 1;
+          const N = 16, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
+          let dh = (charFxOn ? 68 : 60) * scale, dw = dh * fw / fh;
+          const maxW = (charFxOn ? 92 : 66) * scale;
+          if (dw > maxW) { dh *= maxW / dw; dw = maxW; }
+          const bob = HERO_STILL ? Math.sin(t * 1.4) * 0.45 * scale : Math.sin(t * (moving ? 7 : 3)) * (moving ? 2 : 2.2) * scale;
+          if (!HERO_STILL) { c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 20 * scale, (12 - (bob / scale) * 0.6) * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore(); }
+          if (!HERO_STILL && !(charFxOn && AURA_CHARS[charId])) { // karakter rengi hâle (koyu karakterler karanlıkta okunsun)
+            c.save(); c.globalCompositeOperation = 'lighter';
+            const gcol = CHR_GLOW[charId] || '200,255,200', g = c.createRadialGradient(x, y - 12 * scale, 2, x, y - 12 * scale, (34 + 6 * fl) * scale); g.addColorStop(0, `rgba(${gcol},${0.26 + 0.3 * fl})`); g.addColorStop(1, `rgba(${gcol},0)`);
+            c.fillStyle = g; c.beginPath(); c.arc(x, y - 12 * scale, 40 * scale, 0, 6.2832); c.fill(); c.restore();
+          }
+          c.save(); c.translate(x, y - (14 + fl * 4) * scale + bob);
+          if (lookX < -0.15) c.scale(-1, 1);
+          c.drawImage(im, fi * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
+          c.restore();
+          return;
+        }
         const rid = CHR_RIG[charId];
         if (rid && rigReady(rid) && !(HERO_STILL && CHR_A[charId] && CHR_A[charId].complete && CHR_A[charId].naturalWidth)) {
           const rs = rigWalk[charId] || (rigWalk[charId] = { wp: walkPhase || 0, at: 0 }), nowMs = performance.now();
@@ -5580,7 +5608,7 @@
         pctx.setTransform(5.4, 0, 0, 5.4, 0, 0);
         const ci = CHR_A[ch.id], ready = (ci && ci.complete && ci.naturalWidth) || CHR_RIG[ch.id], adj = HERO_ADJ[ch.id] || { x: 0, y: 0, s: 1 };
         pctx.translate(26.67, 26.67); pctx.scale(adj.s, adj.s); pctx.translate(-26.67, -26.67);
-        HERO_STILL = true; try { drawAvatarSprite(pctx, ch.id, 26.5 + adj.x, 26.5 + adj.y, 50, t, 1.0); } finally { HERO_STILL = false; }
+        HERO_STILL = true; HERO_LIVE = !!HERO_ADJ[ch.id]; try { drawAvatarSprite(pctx, ch.id, 26.5 + adj.x, 26.5 + adj.y, 50, t, 1.0); } finally { HERO_STILL = false; HERO_LIVE = false; }
         pctx.restore();
         if (ready && !HERO_ADJ[ch.id]) { // ilk çizimde karakterin gerçek sınırını ölç, daire merkezine oturt
           try {
