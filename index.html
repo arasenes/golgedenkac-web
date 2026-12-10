@@ -5406,7 +5406,7 @@
           rs.ph = (rs.ph + dtS / per) % 1;
           const N = 16, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
           // boy ölçeği süzülme şeridinden alınır; uçuş şeridi aynı ölçekle çizilir (gövde küçülüp büyümesin)
-          const iw = idle.naturalWidth / N, ih = idle.naturalHeight, k = Math.min((charFxOn ? 68 : 60) * scale / ih, (charFxOn ? 92 : 66) * scale / iw) * (charFxOn ? CHR_SIZE[charId] || 1 : 1), dw = fw * k, dh = fh * k;
+          const iw = idle.naturalWidth / N, ih = idle.naturalHeight, k = Math.min((charFxOn ? 68 : 60) * scale / ih, (charFxOn ? 92 : 66) * scale / iw) * (charFxOn ? CHR_SIZE[charId] || 1 : 1), kk = im === idle ? k : k * 0.8, dw = fw * kk, dh = fh * kk; // yatay uçuş pozu daha büyük göründüğü için %20 küçük
           const bob = HERO_STILL ? Math.sin(t * 1.4) * 0.45 * scale : Math.sin(t * (moving ? 7 : 3)) * (moving ? 2 : 2.2) * scale;
           if (!HERO_STILL) { c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 20 * scale, (12 - (bob / scale) * 0.6) * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore(); }
           if (!HERO_STILL && !(charFxOn && AURA_CHARS[charId])) { // karakter rengi hâle (koyu karakterler karanlıkta okunsun)
