@@ -6027,10 +6027,11 @@
       }
 
       // ===== Gemini ile üretilmiş canavar ve boss görselleri =====
-      const SPR = {}, SPRA = {}, SPR_FR = { bat: 0.8, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
+      const SPR_NF = { goblin: 8, imp: 8, bat: 8 }; // animasyon karesi (yoksa 4)
+      const SPR = {}, SPRA = {}, SPR_FR = { goblin: 1.7, imp: 1.7, bat: 0.7, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
       ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem', 'bog', 'ember', 'frost', 'phantom', 'scarab', 'skeleton', 'bonelet', 'comet', 'boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7', 'boss0b', 'boss1b', 'boss2b', 'boss3b', 'boss4b', 'boss5b', 'boss6b', 'boss7b']
         .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
-      const SPR_K = { bat: 3.8, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
+      const SPR_K = { goblin: 4.3, imp: 4.6, bat: 4.6, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
       function spriteFor(s) { const base = s.isBoss ? 'boss' + (s.bossKind | 0) : s.type, ids = s.isBoss && !s.isRealm ? [base + 'b', base] : [base]; for (const id of ids) { const ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; if (im && im.complete && im.naturalWidth) return im; } return null; } // ara boss (b) ve bölge boss'u farklı görsel
       // ===== İskeletli robot (Kabus Robotu): parçalı çizim, elle yazılmış yürüme animasyonu =====
       const ROBOT = { img: new Image(), ok: false, R: {"torso": [0, 0, 227, 175], "shL": [229, 0, 53, 120], "shR": [284, 0, 53, 119], "head": [339, 0, 97, 111], "uaR": [438, 0, 47, 108], "uaL": [0, 177, 49, 107], "faL": [51, 177, 53, 101], "faR": [106, 177, 50, 101], "thR": [158, 177, 44, 89], "thL": [204, 177, 44, 88], "handL": [250, 177, 65, 78], "handR": [317, 177, 66, 76], "neck": [385, 177, 51, 67], "hips": [0, 286, 87, 59], "ftL": [89, 286, 55, 55], "ftR": [146, 286, 77, 52]} };
@@ -6111,8 +6112,8 @@
       }
       function drawShadowSprite(s, im, c, ghost) {
         const k = s.isBoss ? 3.35 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss && s.isRealm ? 1.08 : 1);
-        const anim = !!im._anim, iw = anim ? im.naturalWidth / 4 : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
-        const w = s.wobble || 0, fly = !!SPR_FLY[s.type], bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % 4 : 0;
+        const anim = !!im._anim, nf = (!s.isBoss && SPR_NF[s.type]) || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
+        const w = s.wobble || 0, fly = !!SPR_FLY[s.type], bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
         const jit = s.charge > 0 ? (Math.random() - 0.5) * 5 : 0;
         // yürüme animasyonu: gerçek yer değiştirmeden hız ölçülür; yürürken adım adım zıplar, yalpalar, iner inmez ezilir
         const nowT = performance.now();
