@@ -3302,7 +3302,7 @@
         const cycle = Math.floor((level - 1) / 80) + 1;
         const baseName = (isEn() ? B.en : B.tr)[isRealm ? 1 : 0];
         const bName = (isMega ? '👑 MEGA ' : '') + baseName + (cycle > 1 ? ` Mk.${cycle}` : '');
-        const maxHp = 2; // her boss 2 patlamada ölür
+        const maxHp = 3; // her boss 3 patlamada ölür (diğerleri en çok 2)
         shadows.push({
           x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)) + (isRealm ? 4 : 0), type: 'boss', isBoss: true, isRealm, isMega, bossName: bName, bossKind: bi,
           hp: maxHp, maxHp, pts: (250 + bossTier * 45) * (isMega ? 2 : 1) * (isRealm ? 1.5 : 1), eyeColor: isMega ? '#fef08a' : B.eye, glowColor: isMega ? '#f59e0b' : B.glow,
@@ -3372,7 +3372,7 @@
         const eliteChance = level >= 20 ? Math.min(0.75, 0.08 + (level - 20) * 0.00068) : 0;
         const isElite = !['golem', 'comet', 'bonelet'].includes(type) && Math.random() < eliteChance;
         const tierHpBonus = (level >= 200 ? 1 : 0) + (level >= 500 ? 1 : 0) + (level >= 800 ? 1 : 0);
-        const hp = specs.hp + (isElite ? 1 : 0) + (isElite || type === 'golem' ? tierHpBonus : 0);
+        const hp = Math.min(2, specs.hp + (isElite && level >= 200 ? 1 : 0)); // bosstan (3 can) hep daha az: en çok 2
 
         shadows.push({
           x, y, vx: 0, vy: 0,
