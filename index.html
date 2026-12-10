@@ -3771,7 +3771,7 @@
         // karakter
         const ch = getChar(), bob = Math.sin(t * 2.2) * 0.9, moving = prog < 1;
         c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(cx, cy + 4, 14, 5, 0, 0, 6.2832); c.fill();
-        drawCharacterSprite(c, ch.id, cx, cy - (mapCurD ? mapCurD * 0.5 + 10 : 36) + bob - (moving ? Math.abs(Math.sin(el * 14)) * 2 : 0), 1.15, t * 0.2, 0.3, 0, moving ? el * 14 : 0);
+        HERO_SLOW = true; try { drawCharacterSprite(c, ch.id, cx, cy - (mapCurD ? mapCurD * 0.5 + 10 : 36) + bob - (moving ? Math.abs(Math.sin(el * 14)) * 2 : 0), 1.15, t * 0.2, 0.3, 0, moving ? el * 14 : 0); } finally { HERO_SLOW = false; }
       }
 
       function openUpgradePicker(earnedOz = 0) {
@@ -5263,7 +5263,8 @@
         c.drawImage(SPR_A, 0, 0, px, px, x0, y0, units, units);
       }
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
-      let HERO_STILL = false, HERO_LIVE = false;
+      let HERO_STILL = false, HERO_LIVE = false, HERO_SLOW = false; // HERO_SLOW: harita üzerinde ağır çekim süzülme
+      const CHR_S = {}; // ağır çekim şeritleri (tüm kaynak kareler), gerektiğinde yüklenir
       const CHR_A = {}, CHR_F = {}, CHR_N = { phoenix: 16, dragon: 16, owl: 16, fox: 16, star: 16, shroom: 16, pumpkin: 16, sakura: 16, lumi: 16, coral: 16 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = {}, CHR_IDLE = { shroom: 2, fox: 3 }, CHR_FRAMES = { fox: [3, 4, 6, 7] }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
       ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=232'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=232'; CHR_F[id] = f; });
       // döngü süreleri (sn): [durma, uçuş]
@@ -5401,19 +5402,22 @@
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
         const idle = CHR_A[charId];
         if (idle && idle.complete && idle.naturalWidth) { // uçan ruhlar: durunca süzülme şeridi, hareket edince uçuş şeridi
-          const rs = rigWalk['s_' + charId] || (rigWalk['s_' + charId] = { wp: walkPhase || 0, at: -1e9, fly: 0, ph: 0, last: performance.now() }), nowMs = performance.now();
+          const rk = (HERO_SLOW ? 'm_' : 's_') + charId, rs = rigWalk[rk] || (rigWalk[rk] = { wp: walkPhase || 0, at: -1e9, fly: 0, ph: 0, last: performance.now() }), nowMs = performance.now();
           if (Math.abs((walkPhase || 0) - rs.wp) > 0.001) { rs.wp = walkPhase; rs.at = nowMs; }
           const moving = !HERO_STILL && nowMs - rs.at < 140, dtS = Math.min(0.1, (nowMs - rs.last) / 1000); rs.last = nowMs;
           rs.fly = Math.max(0, Math.min(1, rs.fly + (moving ? 1 : -1) * dtS * 5));
-          const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), fim = CHR_F[charId], im = moving && fim && fim.complete && fim.naturalWidth ? fim : idle;
-          const per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
+          const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), fim = CHR_F[charId];
+          let im = moving && fim && fim.complete && fim.naturalWidth ? fim : idle, slow = null;
+          if (HERO_SLOW && !moving) { slow = CHR_S[charId]; if (!slow) { slow = CHR_S[charId] = new Image(); slow.src = 'img/chr_' + charId + '_s.webp?v=238'; } if (slow.complete && slow.naturalWidth) im = slow; else slow = null; }
+          let per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
+          const NF = slow ? Math.round(slow.naturalWidth / (idle.naturalWidth / 16)) : 16; if (slow) per = NF / 24 * 2.2; // kaynak videonun 2,2 kat yavaşı
           rs.ph = (rs.ph + dtS / (HERO_STILL ? per * 1.5 : per)) % 1; // menü vitrininde daha yavaş
-          const N = 16, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
+          const N = NF, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
           // boy ölçeği süzülme şeridinden alınır; uçuş şeridi aynı ölçekle çizilir (gövde küçülüp büyümesin)
-          const iw = idle.naturalWidth / N, ih = idle.naturalHeight, k = Math.min((charFxOn ? 68 : 60) * scale / ih, (charFxOn ? 92 : 66) * scale / iw) * (charFxOn ? CHR_SIZE[charId] || 1 : 1), dw = fw * k, dh = fh * k;
+          const iw = idle.naturalWidth / 16, ih = idle.naturalHeight, k = Math.min((charFxOn ? 68 : 60) * scale / ih, (charFxOn ? 92 : 66) * scale / iw) * (charFxOn ? CHR_SIZE[charId] || 1 : 1), dw = fw * k, dh = fh * k;
           const bob = HERO_STILL ? Math.sin(t * 1.4) * 0.45 * scale : Math.sin(t * (moving ? 7 : 3)) * (moving ? 2 : 2.2) * scale;
           if (!HERO_STILL) { c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 20 * scale, (12 - (bob / scale) * 0.6) * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore(); }
-          if (!HERO_STILL && !charFxOn) { // karakter rengi hâle (koyu karakterler karanlıkta okunsun)
+          if (!HERO_STILL && !charFxOn && !HERO_SLOW) { // karakter rengi hâle (koyu karakterler karanlıkta okunsun)
             c.save(); c.globalCompositeOperation = 'lighter';
             const gcol = CHR_GLOW[charId] || '200,255,200', g = c.createRadialGradient(x, y - 12 * scale, 2, x, y - 12 * scale, (34 + 6 * fl) * scale); g.addColorStop(0, `rgba(${gcol},${0.26 + 0.3 * fl})`); g.addColorStop(1, `rgba(${gcol},0)`);
             c.fillStyle = g; c.beginPath(); c.arc(x, y - 12 * scale, 40 * scale, 0, 6.2832); c.fill(); c.restore();
@@ -5451,7 +5455,7 @@
             hover = (7 + fl * 3) * scale; bob = WARP[charId] && WARP[charId].calm ? Math.sin(t * 2.2) * 0.8 * scale : Math.sin(t * (moving ? 7 : 4)) * (moving ? 2.4 : 2) * scale; if (still) bob = Math.sin(t * 1.4) * 0.45 * scale;
             c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 18 * scale, (11 - (bob / scale) * 0.6) * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore();
           }
-          if (!HERO_STILL && !charFxOn) { // karakter rengi hâle: duruyorken hafif (koyu karakterler karanlıkta okunsun), hareket edince havalanır ve güçlü ışık saçar
+          if (!HERO_STILL && !charFxOn && !HERO_SLOW) { // karakter rengi hâle: duruyorken hafif (koyu karakterler karanlıkta okunsun), hareket edince havalanır ve güçlü ışık saçar
             c.save(); c.globalCompositeOperation = 'lighter';
             const g = c.createRadialGradient(x, y - 4 * scale, 2, x, y - 4 * scale, (30 + 6 * fl) * scale); const gcol = CHR_GLOW[charId] || '200,255,200'; g.addColorStop(0, `rgba(${gcol},${0.26 + 0.3 * fl})`); g.addColorStop(1, `rgba(${gcol},0)`);
             c.fillStyle = g; c.beginPath(); c.arc(x, y - 4 * scale, 34 * scale, 0, 6.2832); c.fill(); c.restore();
