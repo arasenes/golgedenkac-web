@@ -3916,6 +3916,11 @@
         player.shield = ch.startShield || (save.shopLevels.startShield || 0) > 0;
         pet.x = player.x + 28; pet.y = player.y - 20;
 
+        // Devam bonusu: kaldigi bolumden baslayan oyuncu yukseltmesiz kalmasin (her 10 bolume 1, en cok 12)
+        const devamN = Math.min(12, Math.floor((initLv - 1) / 10));
+        const DEVAM_SIRA = ['rad', 'drain', 'cd', 'heal', 'shield', 'spd', 'rad', 'mag', 'drain', 'heal', 'cd', 'rad'];
+        DEVAM_SIRA.slice(0, devamN).forEach(id => RUN_UPGRADES.find(u => u.id === id).apply());
+
         // Auto-activate 2x Diamond Potion if player owns one!
         doubleEssenceActive = false;
         if ((save.consumables.doubleEssence || 0) > 0) {
@@ -3941,6 +3946,7 @@
         save.stats.runs = (save.stats.runs || 0) + 1;
         persistSave();
         state = 'playing';
+        if (devamN > 0) showBanner(isEn() ? 'WELCOME BACK!' : 'DEVAM BONUSU!', isEn() ? `${devamN} free power-ups` : `${devamN} güçlendirme hediye`);
         if (initLv > 1 && initLv % 10 === 0) spawnBoss();
       }
 
