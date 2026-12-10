@@ -3842,20 +3842,150 @@
       }
 
       const SPIRIT_GLOW = { owl: '190,150,255', shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '255,190,110', fox: '253,224,71' };
-      const VFX_PHX = new Image(); VFX_PHX.src = 'img/vfx_phoenix.webp';
-      const VFX_COR = new Image(); VFX_COR.src = 'img/vfx_coral.webp';
-      const VFX_STAR = new Image(); VFX_STAR.src = 'img/vfx_star.webp';
-      const VFX_FOX = new Image(); VFX_FOX.src = 'img/vfx_fox.webp';
-      const VFX_LUMI = new Image(); VFX_LUMI.src = 'img/vfx_lumi.webp';
-      const VFX_JACK = new Image(); VFX_JACK.src = 'img/vfx_jack.webp';
-      const VFX_MOSS = new Image(); VFX_MOSS.src = 'img/vfx_moss.webp';
-      const VFX_SAK = new Image(); VFX_SAK.src = 'img/vfx_sakura.webp';
-      const VFX_FRO = new Image(); VFX_FRO.src = 'img/vfx_frost.webp';
-      const VFX_V4 = new Image(); VFX_V4.src = 'img/vfx_volt4.webp';
-      const VFX_V6 = new Image(); VFX_V6.src = 'img/vfx_volt6.webp';
       const BLAST_VIS = 0.7; // patlama efektinin görsel boyutu (hasar alanı değişmez)
       const TEST_NO_DARK = true; // GEÇİCİ: karanlık örtüsünü kaldırır, denemek için (yayından önce false yap)
       const TEST_BLAST = false; // GEÇİCİ: patlamaları denemek için sınırsız patlama (yayından önce false yap)
+      // ===== Karaktere özel patlama efektleri (vitrin kartlarındaki temalar) =====
+      const FXS = {}; // parçacık resimleri bir kez çizilip saklanır (telefonda hızlı olsun)
+      function fxSprite(key, s, draw) {
+        let cv = FXS[key]; if (cv) return cv;
+        cv = FXS[key] = document.createElement('canvas'); cv.width = cv.height = s;
+        const g = cv.getContext('2d'); g.translate(s / 2, s / 2); draw(g, s / 2); return cv;
+      }
+      const fxGlow = (rgb) => fxSprite('g' + rgb, 128, (g, h) => { const r = g.createRadialGradient(0, 0, 0, 0, 0, h); r.addColorStop(0, `rgba(${rgb},1)`); r.addColorStop(0.4, `rgba(${rgb},0.45)`); r.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = r; g.fillRect(-h, -h, h * 2, h * 2); });
+      const fxFeather = (a, b) => fxSprite('f' + a + b, 64, (g) => { const l = g.createLinearGradient(-28, 0, 28, 0); l.addColorStop(0, a); l.addColorStop(1, b); g.fillStyle = l; g.beginPath(); g.moveTo(-28, 0); g.quadraticCurveTo(-4, -14, 30, -2); g.quadraticCurveTo(4, 12, -28, 0); g.fill(); g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-30, 0); g.lineTo(24, -1); g.stroke(); });
+      const fxStar = (col) => fxSprite('s' + col, 48, (g) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 4 : 22; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); });
+      const fxFlake = () => fxSprite('flake', 64, (g) => { g.strokeStyle = '#e8fbff'; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -28); g.moveTo(0, -17); g.lineTo(-8, -24); g.moveTo(0, -17); g.lineTo(8, -24); g.stroke(); } });
+      const fxLeaf = (col) => fxSprite('l' + col, 48, (g) => { g.fillStyle = col; g.beginPath(); g.moveTo(-21, 0); g.quadraticCurveTo(0, -17, 21, 0); g.quadraticCurveTo(0, 17, -21, 0); g.fill(); g.strokeStyle = 'rgba(240,255,200,0.85)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-19, 0); g.lineTo(19, 0); g.stroke(); });
+      const fxPetal = () => fxSprite('petal', 48, (g) => { const l = g.createLinearGradient(-20, 0, 20, 0); l.addColorStop(0, '#ff7fb6'); l.addColorStop(1, '#ffe3ef'); g.fillStyle = l; g.beginPath(); g.moveTo(-20, 0); g.bezierCurveTo(-8, -17, 14, -17, 21, -6); g.lineTo(14, 0); g.lineTo(21, 6); g.bezierCurveTo(14, 17, -8, 17, -20, 0); g.fill(); });
+      const fxBubble = () => fxSprite('bubble', 64, (g) => { g.fillStyle = 'rgba(150,235,255,0.2)'; g.beginPath(); g.arc(0, 0, 28, 0, 6.2832); g.fill(); g.strokeStyle = '#c9f6ff'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-10, -11, 7, 4.5, -0.7, 0, 6.2832); g.fill(); });
+      const fxFlame = (a, b, c3) => fxSprite('fl' + a + b + c3, 96, (g) => { const l = g.createLinearGradient(-44, 0, 44, 0); l.addColorStop(0, a); l.addColorStop(0.5, b); l.addColorStop(1, c3); g.fillStyle = l; g.beginPath(); g.moveTo(-40, 0); g.bezierCurveTo(-36, -24, -6, -22, 8, -10); g.quadraticCurveTo(22, -2, 46, -9); g.quadraticCurveTo(26, 4, 14, 8); g.bezierCurveTo(0, 20, -34, 22, -40, 0); g.fill(); });
+      const fxRock = () => fxSprite('rock', 48, (g) => { g.fillStyle = '#26140f'; g.strokeStyle = '#ff7a1a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-18, -6); g.lineTo(-4, -20); g.lineTo(16, -10); g.lineTo(20, 8); g.lineTo(2, 18); g.lineTo(-14, 12); g.closePath(); g.fill(); g.stroke(); });
+      const fxRnd = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+      function fxDraw(c, img, x, y, size, ang, alpha) { if (alpha <= 0.01 || size <= 0.5) return; c.save(); c.globalAlpha = Math.min(1, alpha); c.translate(x, y); if (ang) c.rotate(ang); c.drawImage(img, -size / 2, -size / 2, size, size); c.restore(); }
+      // dışa saçılan parçacık halkası: spin > 0 ise döne döne açılır
+      function fxFly(c, img, n, R, p, seed, A, size, spin, face) {
+        const e = 1 - Math.pow(1 - p, 2.4);
+        for (let i = 0; i < n; i++) {
+          const r1 = fxRnd(i, seed), r2 = fxRnd(i + 40, seed), a = (i / n) * 6.2832 + r1 * 0.7 + seed + spin * e * (0.6 + r2), d = R * (0.2 + 0.8 * e * (0.5 + 0.5 * r2));
+          fxDraw(c, img, Math.cos(a) * d, Math.sin(a) * d, size * (0.7 + 0.6 * r1), face ? a + spin * 0.9 : r1 * 6.28 + p * 7 * (r2 - 0.5), A);
+        }
+      }
+      function fxRing(c, R, col, w, A) { c.globalAlpha = A; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(0, 0, Math.max(1, R), 0, 6.2832); c.stroke(); }
+      function fxBolt(c, ang, len, seed) {
+        c.beginPath(); c.moveTo(0, 0); const n = 8;
+        for (let k = 1; k <= n; k++) { const d = len * k / n, off = k === n ? 0 : (fxRnd(k, seed) - 0.5) * len * 0.2; c.lineTo(Math.cos(ang) * d - Math.sin(ang) * off, Math.sin(ang) * d + Math.cos(ang) * off); }
+        c.stroke();
+      }
+      function drawThemedBlast(c, style, R, p, seed) {
+        const A = Math.min(1, p * 9) * Math.min(1, (1 - p) * 2.2), e = 1 - Math.pow(1 - p, 2.6), pop = Math.sin(Math.min(1, p * 2) * Math.PI / 2);
+        c.save(); c.shadowBlur = 0; c.shadowColor = 'transparent'; c.lineCap = 'round'; c.lineJoin = 'round';
+        const glow = (rgb, s, a) => fxDraw(c, fxGlow(rgb), 0, 0, s, 0, a);
+        if (style === 'lumi') { // Solis: doğan güneş, altın ışınlar ve tüyler
+          glow('255,205,80', R * 1.9, A * 0.75);
+          c.save(); c.rotate(p * 0.9 + seed);
+          for (let i = 0; i < 18; i++) { const long = i % 2 === 0, len = R * (long ? 1 : 0.68); c.rotate(6.2832 / 18); c.globalAlpha = A * (long ? 0.6 : 0.4); c.fillStyle = '#ffd257'; c.beginPath(); c.moveTo(R * 0.17, -R * 0.045); c.lineTo(len, 0); c.lineTo(R * 0.17, R * 0.045); c.closePath(); c.fill(); }
+          c.restore();
+          glow('255,250,220', R * 0.85 * pop, A); fxRing(c, R * 0.96, '#ffe9a0', 4, A * 0.8);
+          fxFly(c, fxFeather('#c9811c', '#ffe6a3'), 14, R, p, seed, A, 40, 0.5, true);
+          fxFly(c, fxStar('#fff3c4'), 16, R * 1.05, p, seed + 2, A, 18, 0, false);
+        } else if (style === 'fox') { // Pyro: mor bulutsu ve takımyıldız
+          glow('120,60,230', R * 2.05, A * 0.7); glow('230,120,255', R * 0.9, A * 0.5);
+          const pts = [];
+          for (let i = 0; i < 13; i++) { const a = i * 2.4 + seed + p * 0.5, d = R * (0.22 + 0.74 * fxRnd(i, seed)) * (0.35 + 0.65 * e); pts.push([Math.cos(a) * d, Math.sin(a) * d]); }
+          pts.sort((u, v) => Math.atan2(u[1], u[0]) - Math.atan2(v[1], v[0]));
+          const lines = Math.min(pts.length, p * 26);
+          c.globalAlpha = A * 0.85; c.strokeStyle = '#ffd98a'; c.lineWidth = 2; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i <= lines; i++) { const q = pts[i % pts.length]; c.lineTo(q[0], q[1]); }
+          c.stroke();
+          pts.forEach((q, i) => { fxDraw(c, fxGlow('255,215,140'), q[0], q[1], 22, 0, A * 0.8); fxDraw(c, fxStar('#fff6d8'), q[0], q[1], 18 + 10 * Math.sin(p * 18 + i), 0, A); });
+          c.globalCompositeOperation = 'source-over';
+          fxFly(c, fxFeather('#2a1250', '#8f55d8'), 12, R * 0.98, p, seed + 1, A, 42, 0.9, true);
+          c.globalCompositeOperation = 'lighter'; fxRing(c, R * 0.98, '#b78bff', 3, A * 0.8);
+        } else if (style === 'owl') { // Frost: dev buz kristali, buz dikenleri, kar
+          glow('90,190,255', R * 2, A * 0.6); glow('225,248,255', R * 0.8 * pop, A * 0.8);
+          fxDraw(c, fxFlake(), 0, 0, R * 1.35 * pop, p * 1.2 + seed, A * 0.95);
+          for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832 + seed, h = R * (i % 2 ? 0.2 : 0.34) * pop, r0 = R * 0.94 - h; c.save(); c.rotate(a); c.globalAlpha = A * 0.85; c.fillStyle = i % 2 ? '#7fd4ff' : '#dff7ff'; c.beginPath(); c.moveTo(r0, 0); c.lineTo(r0 + h * 0.45, -h * 0.17); c.lineTo(r0 + h * 1.25, 0); c.lineTo(r0 + h * 0.45, h * 0.17); c.closePath(); c.fill(); c.restore(); }
+          fxRing(c, R * 0.93, '#bfeaff', 5, A * 0.8); fxRing(c, R * 0.6, '#8fd8ff', 2, A * 0.6);
+          fxFly(c, fxFlake(), 18, R * 1.05, p, seed + 3, A, 24, 0.7, false);
+        } else if (style === 'shroom') { // Moss: orman rün çemberi, yapraklar, çiçekler
+          glow('60,220,90', R * 1.95, A * 0.55);
+          for (const [k, dir, n] of [[0.86, 1, 18], [0.55, -1, 11]]) {
+            fxRing(c, R * (k + 0.09), '#8dff9a', 2, A * 0.7); fxRing(c, R * (k - 0.09), '#8dff9a', 2, A * 0.7);
+            c.save(); c.rotate(dir * p * 1.4 + seed); c.globalAlpha = A; c.strokeStyle = '#e4ffc2'; c.lineWidth = 2.2;
+            const h = R * 0.055;
+            for (let i = 0; i < n; i++) { c.rotate(6.2832 / n); c.save(); c.translate(R * k, 0); c.beginPath(); c.moveTo(-h, -h * 0.5); c.lineTo(h, 0); c.lineTo(-h, h * 0.5); if (i % 3 === 0) { c.moveTo(0, -h * 0.8); c.lineTo(0, h * 0.8); } else if (i % 3 === 1) { c.moveTo(-h, h * 0.8); c.lineTo(h, -h * 0.8); } c.stroke(); c.restore(); }
+            c.restore();
+          }
+          c.globalCompositeOperation = 'source-over';
+          fxFly(c, fxLeaf('#4fae3a'), 16, R * 1.02, p, seed, A, 28, 1.6, false); fxFly(c, fxLeaf('#a4d84a'), 10, R * 0.85, p, seed + 4, A, 22, -1.6, false);
+          c.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 + seed + 0.3, d = R * (0.3 + 0.6 * e); const x = Math.cos(a) * d, y = Math.sin(a) * d; for (let k = 0; k < 5; k++) { const b = k * 1.2566 + p * 3; fxDraw(c, fxGlow('255,230,90'), x + Math.cos(b) * 6, y + Math.sin(b) * 6, 13, 0, A); } fxDraw(c, fxGlow('255,255,255'), x, y, 8, 0, A); }
+        } else if (style === 'star') { // Nova: alev patlaması ve korlar
+          glow('255,110,20', R * 2.05, A * 0.75); glow('255,235,150', R * pop, A);
+          const f = fxFlame('#fff2a8', '#ff9a1f', '#e5360b');
+          for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832 + seed + p * 0.7, s = R * 0.46 * (0.8 + 0.35 * Math.sin(p * 22 + i * 2)); fxDraw(c, f, Math.cos(a) * (R - s * 0.42), Math.sin(a) * (R - s * 0.42), s, a + 0.35, A * 0.95); }
+          for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832 - seed - p * 1.4, s = R * 0.4; fxDraw(c, f, Math.cos(a) * R * 0.42 * e, Math.sin(a) * R * 0.42 * e, s, a - 0.4, A * 0.8); }
+          fxFly(c, fxGlow('255,190,60'), 30, R * 1.12, p, seed + 5, A, 14, 0.3, false);
+        } else if (style === 'dragon') { // Volt: dallanan şimşekler
+          glow('40,180,255', R * 1.9, A * 0.6); glow('220,250,255', R * 0.65, A);
+          const tick = Math.floor(p * 16); // şimşek her karede yeniden kırılır
+          for (let i = 0; i < 9; i++) {
+            const a = i / 9 * 6.2832 + seed + (fxRnd(i, tick) - 0.5) * 0.35, len = R * (0.75 + 0.25 * fxRnd(i + 9, tick)), sd = i * 13 + tick * 7 + seed;
+            c.globalAlpha = A * 0.5; c.strokeStyle = '#2fbfff'; c.lineWidth = 10; fxBolt(c, a, len, sd);
+            c.globalAlpha = A; c.strokeStyle = '#eaffff'; c.lineWidth = 2.6; fxBolt(c, a, len, sd);
+            c.save(); c.translate(Math.cos(a) * len * 0.55, Math.sin(a) * len * 0.55); c.lineWidth = 1.8; fxBolt(c, a + (i % 2 ? 0.8 : -0.8), len * 0.38, sd + 3); c.restore();
+            fxDraw(c, fxStar('#fff7a8'), Math.cos(a) * len, Math.sin(a) * len, 24, tick, A);
+          }
+          c.globalAlpha = A * 0.9; c.strokeStyle = '#8ee8ff'; c.lineWidth = 3; c.beginPath();
+          for (let i = 0; i <= 48; i++) { const a = i / 48 * 6.2832, r = R * 0.95 + (fxRnd(i % 48, tick + 2) - 0.5) * R * 0.13; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+          c.stroke();
+        } else if (style === 'sakura') { // Sakura: kiraz çiçeği girdabı
+          glow('255,120,180', R * 1.95, A * 0.55); glow('255,225,238', R * 0.7 * pop, A * 0.8);
+          for (let i = 0; i < 4; i++) { const a = i * 1.5708 + seed + e * 3.2; c.globalAlpha = A * 0.55; c.strokeStyle = '#ffc2dc'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, R * (0.42 + i * 0.16), a, a + 1.9); c.stroke(); c.globalAlpha = A * 0.9; c.lineWidth = 2; c.strokeStyle = '#ffffff'; c.stroke(); }
+          c.globalCompositeOperation = 'source-over';
+          for (let i = 0; i < 5; i++) fxDraw(c, fxPetal(), Math.cos(i * 1.2566 + p * 2) * R * 0.19 * pop, Math.sin(i * 1.2566 + p * 2) * R * 0.19 * pop, R * 0.42 * pop, i * 1.2566 + p * 2, A * 0.95);
+          fxDraw(c, fxGlow('255,225,90'), 0, 0, R * 0.22, 0, A);
+          fxFly(c, fxPetal(), 26, R * 1.04, p, seed, A, 27, 2.1, false);
+        } else if (style === 'pumpkin') { // Jack: lav çatlakları, kayalar, kızıl alev
+          glow('220,50,10', R * 2.05, A * 0.75);
+          for (let i = 0; i < 10; i++) {
+            const a = i / 10 * 6.2832 + seed, len = R * e * (0.7 + 0.3 * fxRnd(i, seed));
+            c.globalAlpha = A * 0.65; c.strokeStyle = '#e23c05'; c.lineWidth = 11; fxBolt(c, a, len, i * 5 + seed);
+            c.globalAlpha = A; c.strokeStyle = '#ffc04a'; c.lineWidth = 3; fxBolt(c, a, len, i * 5 + seed);
+          }
+          const f = fxFlame('#ffd35a', '#f4540c', '#8f1204');
+          for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832 - seed, s = R * 0.38 * (0.8 + 0.3 * Math.sin(p * 20 + i)); fxDraw(c, f, Math.cos(a) * (R - s * 0.4), Math.sin(a) * (R - s * 0.4), s, a, A * 0.95); }
+          glow('255,200,90', R * 0.75 * pop, A);
+          c.globalCompositeOperation = 'source-over'; fxFly(c, fxRock(), 14, R * 1.08, p, seed + 6, A, 24, 0.2, false);
+        } else if (style === 'coral') { // Tide: su halkaları, dalga ve baloncuklar
+          glow('30,200,220', R * 1.95, A * 0.5);
+          for (let k = 0; k < 3; k++) {
+            const rr = R * (1 - k * 0.27);
+            c.globalAlpha = A * (0.95 - k * 0.2); c.strokeStyle = k === 1 ? '#5fe6e0' : '#c6fbff'; c.lineWidth = 6 - k * 1.4; c.beginPath();
+            for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, r = rr * (1 + Math.sin(a * 9 + p * 14 + k * 2) * 0.035); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+            c.stroke();
+          }
+          for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832 + seed + p * 0.8; c.save(); c.rotate(a); c.translate(R * 0.8, 0); c.globalAlpha = A * 0.85; c.strokeStyle = '#dffdff'; c.lineWidth = 3.5; c.beginPath(); c.arc(0, R * 0.04, R * 0.12 * pop, -1.9, 1.1); c.stroke(); c.restore(); }
+          glow('200,250,255', R * 0.6 * pop, A * 0.8);
+          fxFly(c, fxBubble(), 22, R * 1.05, p, seed, A, 24, 0.5, false);
+        } else { // Phoenix: mor-altın alev kanatları
+          glow('140,50,230', R * 2.05, A * 0.7); glow('255,200,80', R * 0.55 * pop, A * 0.7);
+          c.globalCompositeOperation = 'source-over';
+          const outer = fxFlame('#ffd75a', '#c04be0', '#5b1fb0'), inner = fxFlame('#ffffff', '#ffc23a', '#f06a1a'), open = Math.min(1, p * 2.6);
+          for (const side of [-1, 1]) {
+            c.save(); c.scale(side, 1);
+            for (let i = 0; i < 8; i++) { const a = 0.55 - i * 0.22 * open, len = R * (0.62 + 0.4 * Math.sin((i + 1) / 9 * Math.PI)) * (0.45 + 0.55 * open); fxDraw(c, outer, Math.cos(a) * len * 0.55, Math.sin(a) * len * 0.55, len, a, A * 0.95); fxDraw(c, inner, Math.cos(a) * len * 0.33, Math.sin(a) * len * 0.33, len * 0.6, a, A * 0.85); }
+            c.restore();
+          }
+          c.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < 3; i++) fxDraw(c, inner, (i - 1) * R * 0.13, R * (0.36 + 0.14 * e), R * (i === 1 ? 0.62 : 0.46), 1.5708 + (i - 1) * -0.28 + Math.sin(p * 16 + i) * 0.14, A);
+          fxRing(c, R * 0.98, '#c98bff', 4, A * 0.85); fxRing(c, R * 0.9, '#ffd36a', 1.6, A * 0.7);
+          fxFly(c, fxGlow('255,200,90'), 18, R * 1.1, p, seed + 7, A, 15, 0.8, false); fxFly(c, fxFeather('#6a22b8', '#ffc857'), 10, R * 1.05, p, seed, A, 30, 0.6, true);
+        }
+        c.restore();
+      }
+
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (TEST_BLAST) { player.charges = Math.max(1, player.charges); player.light = Math.max(player.light, 40); }
@@ -6558,361 +6688,9 @@
         ctx.globalCompositeOperation = 'lighter';
         for (const sw of shockwaves) {
           const p = Math.min(1, (sw.age || 0) / (sw.duration || 0.62));
-          const spiritOn = !!SPIRIT_GLOW[sw.style], figK = spiritOn ? 0 : 1, spirit = false; // yeni çizimli karakterlerde eski kodla çizilen figür yerine karakterin kendisi yükselir
-          ctx.save(); ctx.translate(sw.x, sw.y); ctx.globalAlpha = sw.alpha;
+          ctx.save(); ctx.translate(sw.x, sw.y);
           if (sw.follow) ctx.scale(BLAST_VIS, BLAST_VIS); // efekt gözü yormasın diye alanın bir kısmı kadar çizilir
-          if (sw.style === 'fox') {
-            // Dolkyns Magic VFX (Chain Lightning, Infernal): merkezden dışarı çakan 8 altın şimşek
-            if (VFX_FOX.complete && VFX_FOX.naturalWidth) {
-              const S = sw.r * 1.6;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
-              for (let i = 0; i < 8; i++) {
-                const q = (p - i * 0.035) / 0.7; if (q < 0 || q >= 1) continue;
-                const fi = Math.min(23, Math.floor(q * 24));
-                ctx.save(); ctx.rotate(sw.rot + (i / 8) * Math.PI * 2); ctx.translate(sw.r * 0.2, 0); if (i % 2) ctx.scale(1, -1);
-                ctx.globalAlpha = 1;
-                ctx.drawImage(VFX_FOX, fi * 128, 0, 128, 128, -S / 2, -S / 2, S, S);
-                ctx.restore();
-              }
-              ctx.restore();
-            }
-
-            // ALEVCIK: Rising Nine-Tailed Flame Fox Spirit!
-            const fScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.85) * Math.max(0.85, sw.maxR / 210) * figK;
-            const fAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.75);
-            ctx.save(); ctx.translate(0, -p * 52); ctx.scale(fScale, fScale); ctx.globalAlpha = fAlpha;
-            ctx.shadowColor = '#f97316'; ctx.shadowBlur = 22 * FXB;
-            // 7 Fanning Fiery Fox Tails
-            for (let t = -3; t <= 3; t++) {
-              const ta = t * 0.36 + Math.sin(p * 12 + t) * 0.08;
-              ctx.save(); ctx.rotate(ta);
-              const tg = ctx.createLinearGradient(0, 10, 0, -95);
-              tg.addColorStop(0, '#fef08a'); tg.addColorStop(0.55, '#f97316'); tg.addColorStop(1, '#dc2626');
-              ctx.fillStyle = tg;
-              ctx.beginPath(); ctx.moveTo(0, 12); ctx.quadraticCurveTo(-18, -36, 0, -96); ctx.quadraticCurveTo(18, -36, 0, 12); ctx.fill();
-              ctx.restore();
-            }
-            // Fiery Fox Head & Tall Pointed Ears
-            ctx.fillStyle = '#fffbeb';
-            ctx.beginPath(); ctx.moveTo(-26, -18); ctx.lineTo(-36, -54); ctx.lineTo(-8, -28); ctx.lineTo(8, -28); ctx.lineTo(36, -54); ctx.lineTo(26, -18);
-            ctx.quadraticCurveTo(32, 6, 0, 26); ctx.quadraticCurveTo(-32, 6, -26, -18); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#ea580c';
-            ctx.beginPath(); ctx.moveTo(-22, -20); ctx.lineTo(-30, -44); ctx.lineTo(-12, -26); ctx.moveTo(22, -20); ctx.lineTo(30, -44); ctx.lineTo(12, -26); ctx.fill();
-            // Fierce Glowing Eyes
-            ctx.fillStyle = '#fef08a'; ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 12 * FXB;
-            ctx.beginPath(); ctx.ellipse(-11, -6, 6, 2.8, 0.3, 0, Math.PI * 2); ctx.ellipse(11, -6, 6, 2.8, -0.3, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          } else if (sw.style === 'owl') {
-            // CodeManu Pixel Effects (nebula, kamu malı): 64 karelik buz kristali patlaması, keskin piksel olarak çizilir
-            if (VFX_FRO.complete && VFX_FRO.naturalWidth) {
-              const fi = Math.min(63, Math.floor(p * 64)), S = sw.r * 2.78;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = false;
-              ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
-              ctx.drawImage(VFX_FRO, (fi % 8) * 100, Math.floor(fi / 8) * 100, 100, 100, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-            // BUZUL: Swooping Crystal Frost Owl!
-            const oScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.88) * Math.max(0.85, sw.maxR / 210) * figK;
-            const oAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.75);
-            const oFlap = Math.sin(p * Math.PI * 3.0) * 0.28;
-            ctx.save(); ctx.translate(0, -p * 64); ctx.scale(oScale, oScale); ctx.globalAlpha = oAlpha;
-            ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 24 * FXB;
-            for (const side of [-1, 1]) {
-              ctx.save(); ctx.scale(side, 1); ctx.rotate(oFlap);
-              const iwg = ctx.createLinearGradient(0, 0, 108, -20);
-              iwg.addColorStop(0, '#ffffff'); iwg.addColorStop(0.5, '#7dd3fc'); iwg.addColorStop(1, '#0284c7');
-              ctx.fillStyle = iwg;
-              ctx.beginPath(); ctx.moveTo(8, -8); ctx.lineTo(48, -42); ctx.lineTo(108, -28); ctx.lineTo(82, -2); ctx.lineTo(94, 14); ctx.lineTo(54, 16); ctx.lineTo(10, 14); ctx.closePath(); ctx.fill();
-              ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.8; ctx.stroke();
-              ctx.restore();
-            }
-            // Faceted Owl Body, Ear Tufts & Glowing Cyan Eyes
-            ctx.fillStyle = '#e0f2fe';
-            ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(18, -14); ctx.lineTo(12, 26); ctx.lineTo(0, 38); ctx.lineTo(-12, 26); ctx.lineTo(-18, -14); ctx.closePath(); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(-14, -22); ctx.lineTo(-24, -44); ctx.lineTo(-4, -28); ctx.moveTo(14, -22); ctx.lineTo(24, -44); ctx.lineTo(4, -28); ctx.fill();
-            ctx.fillStyle = '#0ea5e9';
-            ctx.beginPath(); ctx.arc(-7, -14, 4.5, 0, Math.PI * 2); ctx.arc(7, -14, 4.5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(-7, -14, 2, 0, Math.PI * 2); ctx.arc(7, -14, 2, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          } else if (sw.style === 'shroom') {
-            // PIPOYA Time Magic (btleffect209, yeşil): 15 karelik saat büyü çemberi, patlamanın ortasında döner
-            if (VFX_MOSS.complete && VFX_MOSS.naturalWidth) {
-              const fi = Math.min(14, Math.floor(p * 15)), fw = VFX_MOSS.naturalWidth / 5, fh = VFX_MOSS.naturalHeight / 3, S = sw.r * 2.9;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
-              ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
-              ctx.drawImage(VFX_MOSS, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-
-            // YOSUN: Giant Bioluminescent Fairy Mushroom Sprouting Upward!
-            const mPop = Math.sin(Math.min(1, p * 1.6) * Math.PI * 0.5);
-            const mScale = (0.45 + mPop * 0.95) * Math.max(0.85, sw.maxR / 210) * figK;
-            const mAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
-            ctx.save(); ctx.translate(0, 26 - mPop * 46); ctx.scale(mScale, mScale); ctx.globalAlpha = mAlpha;
-            ctx.shadowColor = '#34d399'; ctx.shadowBlur = 24 * FXB;
-            // Curling luminous forest vines
-            ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-            for (const s of [-1, 1]) {
-              ctx.beginPath(); ctx.moveTo(s * 12, 34); ctx.bezierCurveTo(s * 54, 24, s * 62, -16, s * 36, -34); ctx.stroke();
-            }
-            // Glowing Mushroom Stem
-            ctx.fillStyle = '#d1fae5';
-            ctx.beginPath(); ctx.moveTo(-14, 34); ctx.quadraticCurveTo(-18, 4, -10, -14); ctx.lineTo(10, -14); ctx.quadraticCurveTo(18, 4, 14, 34); ctx.closePath(); ctx.fill();
-            // Massive Bioluminescent Cap
-            const mg = ctx.createRadialGradient(0, -34, 6, 0, -24, 58);
-            mg.addColorStop(0, '#fef08a'); mg.addColorStop(0.55, '#10b981'); mg.addColorStop(1, '#047857');
-            ctx.fillStyle = mg;
-            ctx.beginPath(); ctx.ellipse(0, -18, 54, 30, 0, Math.PI, Math.PI * 2); ctx.quadraticCurveTo(54, -4, 0, -6); ctx.quadraticCurveTo(-54, -4, -54, -18); ctx.fill();
-            // Glowing Polka Spots
-            ctx.fillStyle = '#fef9c3';
-            for (const [sx, sy, sr] of [[-26, -24, 7], [-4, -36, 9], [22, -26, 7.5], [36, -18, 5], [-38, -16, 4.5]]) {
-              ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-            }
-            ctx.restore();
-          } else if (sw.style === 'star') {
-            // YILDIZ: Cosmic Supernova Galaxy & Planetary Rings!
-            // PIPOYA Hex Shield (mora çevrildi): 20 karelik altıgen küre belirir, ışık tarar, tel kafese dönüp söner
-            if (VFX_STAR.complete && VFX_STAR.naturalWidth) {
-              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_STAR.naturalWidth / 5, fh = VFX_STAR.naturalHeight / 4, S = sw.r * 2.41;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
-              ctx.drawImage(VFX_STAR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-
-            // Centerpiece: Dual Tilted Saturn Rings + Giant Pulsing 8-Point Supernova + Orbiting Comets
-            const sAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
-            const sScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.85) * Math.max(0.85, sw.maxR / 210) * figK;
-            ctx.save(); ctx.scale(sScale, sScale); ctx.globalAlpha = sAlpha;
-            ctx.shadowColor = '#c084fc'; ctx.shadowBlur = 24 * FXB;
-            for (const [ang, col] of [[0.42 + p * 1.2, '#f0abfc'], [-0.42 - p * 1.2, '#7dd3fc']]) {
-              ctx.save(); ctx.rotate(ang);
-              ctx.strokeStyle = col; ctx.lineWidth = 4;
-              ctx.beginPath(); ctx.ellipse(0, 0, 88, 26, 0, 0, Math.PI * 2); ctx.stroke();
-              ctx.restore();
-            }
-            ctx.save(); ctx.rotate(-p * 2.2);
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            for (let i = 0; i < 16; i++) {
-              const a = (i / 16) * Math.PI * 2, rr = i % 2 === 0 ? 52 : 14;
-              if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-            }
-            ctx.closePath(); ctx.fill(); ctx.restore();
-            ctx.restore();
-          } else if (sw.style === 'dragon') {
-            // GÖKÇE: Roaring Lightning Dragon Head & Storm Bolts!
-            // Frostwindz Lightning Animations (VFX4/VFX6): halkanın çevresine art arda şimşek çakar, ortada sarı kıvılcım halkası döner
-            if (VFX_V4.complete && VFX_V4.naturalWidth) {
-              const sc = (sw.maxR / 210) * 0.62 * Math.min(1, sw.r / (sw.maxR * 0.55)), H = 150 * sc, W2 = H / 2;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
-              for (let i = 0; i < 9; i++) {
-                const ring = i < 6 ? 0.8 : 0.4, ang = sw.rot + (i < 6 ? i / 6 : (i - 6) / 3 + 0.17) * Math.PI * 2, st = 0.04 + (i % 3) * 0.1 + (i >= 6 ? 0.16 : 0), q = (p - st) / 0.42;
-                if (q < 0 || q >= 1) continue;
-                const fi = Math.min(4, Math.floor(q * 5)), dist = Math.max(0, Math.min(sw.r * ring, sw.r - H * 0.53)), px = Math.cos(ang) * dist, py = Math.sin(ang) * dist; // şimşeğin tamamı alanın içinde kalır
-                ctx.globalAlpha = Math.min(1, (1 - q) * 3);
-                ctx.drawImage(VFX_V4, fi * 128, 0, 128, 256, px - W2, py - H * 0.5, W2 * 2, H);
-              }
-              ctx.restore();
-            }
-            if (VFX_V6.complete && VFX_V6.naturalWidth) {
-              const fi = Math.min(7, Math.floor(p * 8)), S = sw.r * 1.0;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 8) * Math.min(1, (1 - p) * 2.4);
-              ctx.drawImage(VFX_V6, (fi % 5) * 128, Math.floor(fi / 5) * 128, 128, 128, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-            // Roaring Electric Dragon Silhouette Rising!
-            const dScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.9) * Math.max(0.85, sw.maxR / 210) * figK;
-            const dAlpha = Math.min(1, p * 6) * Math.pow(1 - p, 0.72);
-            ctx.save(); ctx.translate(0, -p * 62); ctx.scale(dScale, dScale); ctx.globalAlpha = dAlpha;
-            ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 26 * FXB;
-            // Swept Dragon Horns & Crest
-            ctx.fillStyle = '#38bdf8';
-            ctx.beginPath();
-            ctx.moveTo(-16, -24); ctx.lineTo(-56, -72); ctx.lineTo(-26, -34); ctx.lineTo(-42, -52); ctx.lineTo(-10, -24);
-            ctx.moveTo(16, -24); ctx.lineTo(56, -72); ctx.lineTo(26, -34); ctx.lineTo(42, -52); ctx.lineTo(10, -24);
-            ctx.fill();
-            // Fierce Dragon Head & Jaw
-            const dg = ctx.createLinearGradient(0, -34, 0, 36);
-            dg.addColorStop(0, '#e0f2fe'); dg.addColorStop(0.55, '#38bdf8'); dg.addColorStop(1, '#0284c7');
-            ctx.fillStyle = dg;
-            ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(30, -14); ctx.lineTo(22, 16); ctx.lineTo(0, 38); ctx.lineTo(-22, 16); ctx.lineTo(-30, -14); ctx.closePath(); ctx.fill();
-            // Glowing Lightning Eyes & Roaring Mouth
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.moveTo(-18, -10); ctx.lineTo(-5, -4); ctx.lineTo(-14, 0); ctx.closePath();
-            ctx.moveTo(18, -10); ctx.lineTo(5, -4); ctx.lineTo(14, 0); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.moveTo(-12, 12); ctx.lineTo(0, 26); ctx.lineTo(12, 12); ctx.lineTo(0, 17); ctx.closePath(); ctx.fill();
-            ctx.restore();
-          } else if (sw.style === 'sakura') {
-            // PIPOYA Mysterious Object (nazoobj03a, pembeye çevrildi): 30 karelik çiçek gibi açılan enerji patlaması
-            if (VFX_SAK.complete && VFX_SAK.naturalWidth) {
-              const fi = Math.min(29, Math.floor(p * 30)), fw = VFX_SAK.naturalWidth / 5, fh = VFX_SAK.naturalHeight / 6, S = sw.r * 4.0;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
-              for (let k = 0; k < 1; k++) ctx.drawImage(VFX_SAK, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-
-            // KİRAZ: Giant Blooming 5-Petal Luminous Sakura Flower!
-            const kScale = (0.35 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 1.05) * Math.max(0.85, sw.maxR / 210) * figK;
-            const kAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
-            ctx.save(); ctx.scale(kScale, kScale); ctx.rotate(p * 1.1); ctx.globalAlpha = kAlpha;
-            ctx.shadowColor = '#f472b6'; ctx.shadowBlur = 22 * FXB;
-            for (let i = 0; i < 5; i++) {
-              ctx.save(); ctx.rotate((i / 5) * Math.PI * 2);
-              const pg = ctx.createLinearGradient(0, 0, 0, -76);
-              pg.addColorStop(0, '#fff1f2'); pg.addColorStop(0.55, '#f9a8d4'); pg.addColorStop(1, '#ec4899');
-              ctx.fillStyle = pg;
-              ctx.beginPath();
-              ctx.moveTo(0, -6); ctx.bezierCurveTo(-30, -28, -28, -68, -6, -74);
-              ctx.lineTo(0, -62); ctx.lineTo(6, -74);
-              ctx.bezierCurveTo(28, -68, 30, -28, 0, -6); ctx.closePath(); ctx.fill();
-              ctx.restore();
-            }
-            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          } else if (sw.style === 'pumpkin') {
-            // Jack: Dolkyns Magic VFX (Starfall Impact, Infernal): kızıl-altın patlama
-            if (VFX_JACK.complete && VFX_JACK.naturalWidth) {
-              const S = sw.r * 2.41, fi = Math.min(15, Math.floor(p * 16));
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
-              ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.98;
-              ctx.drawImage(VFX_JACK, fi * 128, 0, 128, 128, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-          } else if (sw.style === 'coral') {
-            // PIPOYA Warp Portal (mavi): 15 karelik dönen enerji kapısı, patlamanın ortasında açılır
-            if (VFX_COR.complete && VFX_COR.naturalWidth) {
-              const fi = Math.min(14, Math.floor(p * 15)), fw = VFX_COR.naturalWidth / 5, fh = VFX_COR.naturalHeight / 3, open = 1 - Math.pow(1 - Math.min(1, p * 3.2), 3), S = sw.r * 3.28 * (0.35 + 0.65 * open);
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
-              for (let k = 0; k < 1; k++) ctx.drawImage(VFX_COR, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-
-            // MERCAN: Rising Glowing Ocean Trident & Crashing Wave Crest!
-            const cScale = (0.55 + Math.sin(Math.min(1, p * 1.5) * Math.PI * 0.5) * 0.88) * Math.max(0.85, sw.maxR / 210) * figK;
-            const cAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.72);
-            ctx.save(); ctx.translate(0, 20 - p * 84); ctx.scale(cScale, cScale); ctx.globalAlpha = cAlpha;
-            ctx.shadowColor = '#2dd4bf'; ctx.shadowBlur = 24 * FXB;
-            ctx.strokeStyle = '#99f6e4'; ctx.fillStyle = '#ccfbf1'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-            // Trident Shaft & 3 Prongs
-            ctx.beginPath(); ctx.moveTo(0, 56); ctx.lineTo(0, -48); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(-28, -42); ctx.quadraticCurveTo(-28, -8, 0, -8); ctx.quadraticCurveTo(28, -8, 28, -42); ctx.stroke();
-            for (const [px, py] of [[-28, -54], [0, -64], [28, -54]]) {
-              ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 7, py + 16); ctx.lineTo(px + 7, py + 16); ctx.closePath(); ctx.fill();
-            }
-            // Crashing Water Wave Arcs
-            ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 4.5;
-            for (const s of [-1, 1]) {
-              ctx.beginPath(); ctx.moveTo(s * 14, 24); ctx.quadraticCurveTo(s * 64, 18, s * 76, -16); ctx.stroke();
-            }
-            ctx.restore();
-          } else if (sw.style === 'phoenix') {
-            // PIPOYA Mysterious Object (mapeffect023): 20 karelik dikenli enerji küresi, patlamanın ortasında oynar
-            if (VFX_PHX.complete && VFX_PHX.naturalWidth) {
-              const fi = Math.min(19, Math.floor(p * 20)), fw = VFX_PHX.naturalWidth / 5, fh = VFX_PHX.naturalHeight / 4, S = sw.r * 2.3;
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.95;
-              for (let k = 0; k < 1; k++) ctx.drawImage(VFX_PHX, (fi % 5) * fw, Math.floor(fi / 5) * fh, fw, fh, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-
-            // 2) GIANT RISING PHOENIX FIREBIRD (Anka Kuşu!)
-            const riseY = -p * 86;
-            const birdScale = (0.55 + Math.sin(Math.min(1, p * 1.45) * Math.PI * 0.5) * 0.92) * Math.max(0.85, sw.maxR / 210) * figK;
-            const birdAlpha = Math.min(1, p * 5) * Math.pow(1 - p, 0.75);
-            const flap = Math.sin(p * Math.PI * 3.4) * 0.34;
-            const tailWave = Math.sin(p * 14) * 14;
-
-            ctx.save();
-            ctx.translate(0, riseY);
-            ctx.scale(birdScale, birdScale);
-            ctx.globalAlpha = birdAlpha;
-            ctx.shadowColor = '#f59e0b';
-            ctx.shadowBlur = 26 * FXB;
-
-            // Flowing 3-ribbon flame tail trailing below
-            for (const [tx, len, col, w] of [[-12, 82, '#ef4444', 5], [0, 102, '#fde047', 6.5], [12, 82, '#f97316', 5]]) {
-              ctx.beginPath();
-              ctx.moveTo(tx * 0.4, 18);
-              ctx.quadraticCurveTo(tx + tailWave, 52, tx * 1.4 - tailWave * 0.7, len);
-              ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke();
-            }
-
-            // Giant Layered Flapping Wings (Left & Right)
-            for (const side of [-1, 1]) {
-              ctx.save();
-              ctx.scale(side, 1);
-              ctx.rotate(-0.18 + flap);
-
-              // Outer crimson-orange wing feathers
-              const wg = ctx.createLinearGradient(0, -10, 118, -30);
-              wg.addColorStop(0, '#fef08a'); wg.addColorStop(0.45, '#f97316'); wg.addColorStop(1, '#dc2626');
-              ctx.fillStyle = wg;
-              ctx.beginPath();
-              ctx.moveTo(6, -6);
-              ctx.quadraticCurveTo(46, -54, 116, -42); // Upper wing tip
-              ctx.quadraticCurveTo(96, -16, 108, -8);  // Feather notch 1
-              ctx.quadraticCurveTo(84, 4, 94, 14);     // Feather notch 2
-              ctx.quadraticCurveTo(64, 18, 72, 30);    // Feather notch 3
-              ctx.quadraticCurveTo(38, 22, 8, 16);
-              ctx.closePath();
-              ctx.fill();
-
-              // Inner incandescent white-gold wing core
-              ctx.fillStyle = '#fffbeb';
-              ctx.beginPath();
-              ctx.moveTo(6, -2);
-              ctx.quadraticCurveTo(38, -34, 82, -26);
-              ctx.quadraticCurveTo(56, -2, 62, 8);
-              ctx.quadraticCurveTo(32, 10, 8, 10);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
-            }
-
-            // Radiant Phoenix Body & Neck
-            const bg = ctx.createRadialGradient(0, -6, 2, 0, 2, 28);
-            bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.5, '#fde047'); bg.addColorStop(1, '#f97316');
-            ctx.fillStyle = bg;
-            ctx.beginPath();
-            ctx.ellipse(0, 2, 13, 22, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Crowned Head, Flame Crest & Sharp Golden Beak pointing upward
-            ctx.beginPath(); ctx.arc(0, -24, 9.5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath();
-            ctx.moveTo(-4, -30); ctx.lineTo(-14, -46); ctx.lineTo(-1, -33);
-            ctx.moveTo(-2, -32); ctx.lineTo(0, -52); ctx.lineTo(2, -32);
-            ctx.moveTo(1, -33); ctx.lineTo(14, -46); ctx.lineTo(4, -30);
-            ctx.fill();
-            // Sharp beak
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(-4.5, -28); ctx.lineTo(4.5, -28); ctx.closePath(); ctx.fill();
-            ctx.restore();
-
-          } else {
-            // Solis: Dolkyns Magic VFX (Arcane Shatter, Infernal): altın kristal patlaması
-            if (VFX_LUMI.complete && VFX_LUMI.naturalWidth) {
-              const S = sw.r * 2.7, fi = Math.min(31, Math.floor(p * 32));
-              ctx.save(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'source-over';
-              ctx.globalAlpha = Math.min(1, p * 10) * Math.min(1, (1 - p) * 2.4) * 0.98;
-              ctx.drawImage(VFX_LUMI, fi * 128, 0, 128, 128, -S / 2, -S / 2, S, S);
-              ctx.restore();
-            }
-          }
-          if (spirit) {
-            // Karakterin ışıktan ruhu: büyüyerek yükselir, nefes alır, solar
-            const pop = Math.sin(Math.min(1, p * 1.6) * Math.PI * 0.5), sa = Math.min(1, p * 6) * Math.pow(1 - p, 0.7);
-            const sc = (1.0 + pop * 1.9) * Math.max(0.85, sw.maxR / 210), wob = 1 + Math.sin(p * 20) * 0.05 * (1 - p), rgb = SPIRIT_GLOW[sw.style];
-            ctx.save(); ctx.translate(0, -p * 72); ctx.globalAlpha = sa;
-            const ag = ctx.createRadialGradient(0, 0, 4, 0, 0, 74 * sc);
-            ag.addColorStop(0, `rgba(${rgb},0.38)`); ag.addColorStop(1, `rgba(${rgb},0)`);
-            ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, 0, 74 * sc, 0, Math.PI * 2); ctx.fill();
-            ctx.scale(wob, 1 / wob); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = Math.min(1, sa * 1.25);
-            drawCharacterSprite(ctx, sw.style, 0, 0, sc, performance.now() / 1000, 0, -1, player.walkPhase);
-            ctx.restore();
-          }
+          drawThemedBlast(ctx, sw.style, sw.r, p, sw.rot || 0);
           ctx.restore();
         }
 
