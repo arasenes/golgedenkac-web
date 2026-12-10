@@ -1381,6 +1381,10 @@
     .menu-hero-mini::after { left: 50% !important; right: auto !important; width: 232px !important; height: 232px !important; margin-left: -116px !important; bottom: -12px !important; border-radius: 0 !important; background: url(img/ui_ic_rune_flat.webp) center / contain no-repeat !important; opacity: 0.95; filter: drop-shadow(0 0 7px rgba(255,214,90,0.95)) drop-shadow(0 0 14px rgba(255,200,70,0.6)) hue-rotate(var(--hrot, 0deg)) saturate(1.15) brightness(1.1); animation: runeSpinA 16s linear infinite !important; }
     .menu-hero-mini::before { display: block !important; content: ''; position: absolute; left: 50%; right: auto; top: auto; bottom: 26px; width: 168px; height: 168px; margin-left: -84px; border-radius: 0 !important; border: 0; background: url(img/ui_ic_rune_flat.webp) center / contain no-repeat !important; box-shadow: none !important; pointer-events: none; opacity: 0.5; filter: drop-shadow(0 0 5px rgba(255,214,90,0.9)) hue-rotate(var(--hrot, 0deg)) saturate(1.2) brightness(1.6); animation: runeSpinB 24s linear infinite !important; -webkit-mask-image: none; mask-image: none; }
     @media (prefers-reduced-motion: reduce) { .menu-hero-mini::before, .menu-hero-mini::after { animation: none !important; } }
+    .menu-hero-mini .hero-portrait { scale: 1.45; position: relative; z-index: 1; pointer-events: none; } /* vitrindeki karakter büyük */
+    .menu-hero-mini .arrow-btn { position: relative; z-index: 2; }
+    .menu-hero-mini::after { width: 204px !important; height: 204px !important; margin-left: -102px !important; bottom: 2px !important; }
+    .menu-hero-mini::before { width: 148px; height: 148px; margin-left: -74px; bottom: 36px; }
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
     .lb-row.t1 { border-image-source: url(img/ui_lb_row_gold.webp) !important; border-image-slice: 44 fill !important; }
@@ -5403,7 +5407,7 @@
           rs.fly = Math.max(0, Math.min(1, rs.fly + (moving ? 1 : -1) * dtS * 5));
           const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), fim = CHR_F[charId], im = moving && fim && fim.complete && fim.naturalWidth ? fim : idle;
           const per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
-          rs.ph = (rs.ph + dtS / per) % 1;
+          rs.ph = (rs.ph + dtS / (HERO_STILL ? per * 1.5 : per)) % 1; // menü vitrininde daha yavaş
           const N = 16, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
           // boy ölçeği süzülme şeridinden alınır; uçuş şeridi aynı ölçekle çizilir (gövde küçülüp büyümesin)
           const iw = idle.naturalWidth / N, ih = idle.naturalHeight, k = Math.min((charFxOn ? 68 : 60) * scale / ih, (charFxOn ? 92 : 66) * scale / iw) * (charFxOn ? CHR_SIZE[charId] || 1 : 1), dw = fw * k, dh = fh * k;
