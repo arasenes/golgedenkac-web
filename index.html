@@ -5261,7 +5261,7 @@
       // Gemini ile çizilmiş 4 kareli karakter şeritleri (yüklenirse kodla çizilenin yerine geçer)
       let HERO_STILL = false, HERO_LIVE = false;
       const CHR_A = {}, CHR_F = {}, CHR_N = { phoenix: 16, dragon: 16, owl: 16, fox: 16, star: 16, shroom: 16, pumpkin: 16, sakura: 16, lumi: 16, coral: 16 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = {}, CHR_IDLE = { shroom: 2, fox: 3 }, CHR_FRAMES = { fox: [3, 4, 6, 7] }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
-      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=231'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=231'; CHR_F[id] = f; });
+      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=232'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=232'; CHR_F[id] = f; });
       // döngü süreleri (sn): [durma, uçuş]
       const CHR_T = { lumi: [1.33, .65], fox: [1.33, .65], owl: [1.33, .65], star: [1.1, .65], sakura: [1.05, .58], pumpkin: [1.55, .6], phoenix: [1.5, .85], shroom: [1.7, .8], dragon: [1.7, .6], coral: [1.55, .6] };
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
@@ -5404,9 +5404,8 @@
           const per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
           rs.ph = (rs.ph + dtS / per) % 1;
           const N = 16, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
-          let dh = (charFxOn ? 68 : 60) * scale, dw = dh * fw / fh;
-          const maxW = (charFxOn ? 92 : 66) * scale;
-          if (dw > maxW) { dh *= maxW / dw; dw = maxW; }
+          // boy ölçeği süzülme şeridinden alınır; uçuş şeridi aynı ölçekle çizilir (gövde küçülüp büyümesin)
+          const iw = idle.naturalWidth / N, ih = idle.naturalHeight, k = Math.min((charFxOn ? 68 : 60) * scale / ih, (charFxOn ? 92 : 66) * scale / iw), dw = fw * k, dh = fh * k;
           const bob = HERO_STILL ? Math.sin(t * 1.4) * 0.45 * scale : Math.sin(t * (moving ? 7 : 3)) * (moving ? 2 : 2.2) * scale;
           if (!HERO_STILL) { c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 20 * scale, (12 - (bob / scale) * 0.6) * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore(); }
           if (!HERO_STILL && !(charFxOn && AURA_CHARS[charId])) { // karakter rengi hâle (koyu karakterler karanlıkta okunsun)
