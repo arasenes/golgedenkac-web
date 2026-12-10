@@ -5266,7 +5266,7 @@
       let HERO_STILL = false, HERO_LIVE = false, HERO_SLOW = false; // HERO_SLOW: harita üzerinde ağır çekim süzülme
       const CHR_S = {}; // ağır çekim şeritleri (tüm kaynak kareler), gerektiğinde yüklenir
       const CHR_A = {}, CHR_F = {}, CHR_N = { phoenix: 16, dragon: 16, owl: 16, fox: 16, star: 16, shroom: 16, pumpkin: 16, sakura: 16, lumi: 16, coral: 16 }, CHR_LOOP = { owl: 1, fox: 1, lumi: 1, shroom: 1 }, CHR_SCALE = {}, CHR_IDLE = { shroom: 2, fox: 3 }, CHR_FRAMES = { fox: [3, 4, 6, 7] }, CHR_GLOW = { shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '190,150,255', fox: '253,224,71', lumi: '255,214,120' };
-      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=232'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=232'; CHR_F[id] = f; });
+      ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=240'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=240'; CHR_F[id] = f; });
       // döngü süreleri (sn): [durma, uçuş]
       const CHR_SIZE = { lumi: 1, fox: 1.02, owl: 1, star: 1, sakura: 1.33, pumpkin: 1.23, phoenix: 1.17, shroom: 1.15, dragon: 1.21, coral: 1.21 }; // oyunda hepsi aynı görsel boyda
       const CHR_T = { lumi: [1.33, .65], fox: [1.33, .65], owl: [1.33, .65], star: [1.1, .65], sakura: [1.05, .58], pumpkin: [1.55, .6], phoenix: [1.5, .85], shroom: [1.7, .8], dragon: [1.7, .6], coral: [1.55, .6] };
@@ -5408,9 +5408,9 @@
           rs.fly = Math.max(0, Math.min(1, rs.fly + (moving ? 1 : -1) * dtS * 5));
           const fl = rs.fly * rs.fly * (3 - 2 * rs.fly), fim = CHR_F[charId];
           let im = moving && fim && fim.complete && fim.naturalWidth ? fim : idle, slow = null;
-          if ((HERO_SLOW || HERO_LIVE) && !moving) { slow = CHR_S[charId]; if (!slow) { slow = CHR_S[charId] = new Image(); slow.src = 'img/chr_' + charId + '_s.webp?v=238'; } if (slow.complete && slow.naturalWidth) im = slow; else slow = null; }
+          if ((HERO_SLOW || HERO_LIVE) && !moving) { slow = CHR_S[charId]; if (!slow) { slow = CHR_S[charId] = new Image(); slow.src = 'img/chr_' + charId + '_s.webp?v=240'; } if (slow.complete && slow.naturalWidth) im = slow; else slow = null; }
           let per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
-          const NF = slow ? Math.round(slow.naturalWidth / (idle.naturalWidth / 16)) : 16; if (slow) per = (charId === 'shroom' || charId === 'dragon' ? 2 : 1) * 3; // menü ve harita: her karakter 3 sn'de bir kanat vurur (bu ikisinin döngüsünde 2 vuruş var)
+          const NF = slow ? Math.round(slow.naturalWidth / (idle.naturalWidth / 16)) : 16; if (slow) per = (charId === 'shroom' || charId === 'dragon' ? 2 : 1) * 4.5; // menü ve harita: her karakter 4,5 sn'de bir kanat vurur (bu ikisinin döngüsünde 2 vuruş var)
           rs.ph = (rs.ph + dtS / (HERO_STILL && !slow ? per * 1.5 : per)) % 1; // menü vitrininde daha yavaş
           const N = NF, fw = im.naturalWidth / N, fh = im.naturalHeight, fi = HERO_STILL && !HERO_LIVE ? 0 : Math.floor(rs.ph * N) % N;
           // boy ölçeği süzülme şeridinden alınır; uçuş şeridi aynı ölçekle çizilir (gövde küçülüp büyümesin)
@@ -5425,6 +5425,7 @@
           c.save(); c.translate(x, y - (14 + fl * 4) * scale + bob);
           if (lookX < -0.15) c.scale(-1, 1);
           c.drawImage(im, fi * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
+          if (slow) { const mx = (rs.ph * N) % 1; if (mx > 0.01) { c.globalAlpha *= mx; c.drawImage(im, ((fi + 1) % N) * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh); } } // ağır çekimde kareler arası yumuşak geçiş
           c.restore();
           return;
         }
