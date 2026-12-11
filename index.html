@@ -1353,6 +1353,10 @@
     .q-timer { text-align: center; font-size: 12px; color: #9fb3c8; margin: 2px 0 8px; font-family: system-ui, sans-serif; }
     .quest-ico { background: none !important; padding: 0; }
     .quest-ico img { width: 100%; height: 100%; border-radius: 10px; display: block; }
+    .quest-ico.cover img { object-fit: cover; object-position: 50% 30%; border: 1px solid rgba(201,181,132,0.5); }
+    .quest-ico.contain { background: radial-gradient(circle at 50% 55%, rgba(90,60,140,0.55), rgba(10,14,24,0.95)) !important; border: 1px solid rgba(201,181,132,0.5); border-radius: 10px; }
+    .quest-ico.contain img { object-fit: contain; padding: 3px; }
+    .qtab { font-size: 12px; padding: 9px 2px; }
     .nav-btn.play-main .nav-tag { background: rgba(255,244,214,0.92) !important; color: #5a3a0a !important; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
     /* --- ayarlar düzeltme: telefon genişliği --- */
     .menu-drawer { border-width: 24px !important; border-image-width: 24px !important; }
@@ -1741,7 +1745,7 @@
         </div>
 
         <div class="menu-pane" id="paneQuests">
-          <div class="qtabs" id="qTabs"><button type="button" class="qtab on" data-qt="daily">Günlük<i class="dot"></i></button><button type="button" class="qtab" data-qt="weekly">Haftalık<i class="dot"></i></button><button type="button" class="qtab" data-qt="ach">Başarımlar<i class="dot"></i></button></div>
+          <div class="qtabs" id="qTabs"><button type="button" class="qtab on" data-qt="daily">Günlük<i class="dot"></i></button><button type="button" class="qtab" data-qt="weekly">Haftalık<i class="dot"></i></button><button type="button" class="qtab" data-qt="ach">Başarım<i class="dot"></i></button><button type="button" class="qtab" data-qt="hero">Kahraman<i class="dot"></i></button></div>
           <div class="q-timer" id="qTimer"></div>
           <div class="quest-list" id="questList"></div>
         </div>
@@ -1780,7 +1784,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v302</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v303</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2983,6 +2987,21 @@
       }
       function qDailyList() { const n = qNow(); const s = n.day % DAILY_POOL.length; return [0, 2, 4].map(k => DAILY_POOL[(s + k) % DAILY_POOL.length]); }
       function qAchVal(key) { const q = save.quests || {}; return key === 'heroes' ? (q.heroes || []).length : (q[key] || 0); }
+      // Kahraman görevleri: her karakter için bir görev + 10 lord + hepsini yen
+      function qHeroDefs() {
+        const out = [];
+        CHARACTERS.forEach((ch, i) => {
+          const f = i % 2 === 0, t = f ? 80 : 50, k = ch.id + (f ? '_f' : '_k');
+          out.push({ id: 'c_' + ch.id, key: k, src: 'img/card_' + ch.id + '.webp?v=2', fit: 'cover', name: ch.name + ' Ustası', nameEn: ch.name + ' Master',
+            desc: f ? `${ch.name} ile ${t} ateşböceği topla` : `${ch.name} ile ${t} gölge yok et`, descEn: f ? `Collect ${t} fireflies with ${ch.name}` : `Banish ${t} shadows with ${ch.name}`,
+            target: t, reward: 50, val: () => ((save.quests.cstat || {})[k] || 0) });
+        });
+        LORDS.forEach((L, i) => out.push({ id: 'l_' + i, key: 'lord' + i, src: 'img/spr_lord' + i + '.webp', fit: 'contain', name: L.tr, nameEn: L.en,
+          desc: 'Lord yen: ' + L.tr, descEn: 'Defeat lord: ' + L.en, target: 1, reward: 80, val: () => ((save.quests.lordsDone || []).includes(i) ? 1 : 0) }));
+        out.push({ id: 'l_all', key: 'lordAll', img: 'trophy', name: 'Lordların Efendisi', nameEn: 'Master of Lords', desc: '10 lordun hepsini yen', descEn: 'Defeat all 10 lords', target: 10, reward: 500, val: () => (save.quests.lordsDone || []).length });
+        return out;
+      }
+      function qNoteLord(kind) { qEnsure(); if (!save.quests.lordsDone) save.quests.lordsDone = []; kind |= 0; if (!save.quests.lordsDone.includes(kind)) { save.quests.lordsDone.push(kind); addFloat(player.x, player.y - 38, `📜 ${tr('LORD GÖREVİ TAMAM', 'LORD QUEST DONE')}!`, '#a7f3d0'); updateQuestBadge(); } }
       function qNoteHero() { qEnsure(); if (!save.quests.heroes.includes(selectedCharId)) { save.quests.heroes.push(selectedCharId); updateQuestBadge(); } }
 
       function updateQuestProgress(key, inc = 1, isMax = false) {
@@ -2994,6 +3013,7 @@
             addFloat(player.x, player.y - 38, `📜 ${tr('GÖREV TAMAM', 'QUEST DONE')}: ${isEn() ? q.nameEn : q.name}!`, '#a7f3d0');
           }
         });
+        if (!isMax && (key === 'flies' || key === 'kills')) { const cs = save.quests.cstat || (save.quests.cstat = {}), ck = selectedCharId + '_' + (key === 'flies' ? 'f' : 'k'); cs[ck] = (cs[ck] || 0) + inc; }
         if (!isMax && QP_KEYS.includes(key)) {
           const pd = save.qd.prog[key] || 0; save.qd.prog[key] = pd + inc;
           save.qw.prog[key] = (save.qw.prog[key] || 0) + inc;
@@ -3009,6 +3029,7 @@
         qDailyList().forEach(q => { if ((save.qd.prog[q.key] || 0) >= q.target && !save.qd.claimed.includes(q.id)) n++; });
         WEEKLY_DEFS.forEach(q => { if ((save.qw.prog[q.key] || 0) >= q.target && !save.qw.claimed.includes(q.id)) n++; });
         if (qDailyList().every(q => save.qd.claimed.includes(q.id)) && !save.qd.bonus) n++;
+        qHeroDefs().forEach(q => { if (q.val() >= q.target && !save.quests.claimed.includes(q.id)) n++; });
         return n;
       }
       function updateQuestBadge() {
@@ -3023,14 +3044,14 @@
         const n = qNow();
         if (qTab === 'daily') return tr('Yenilenmeye kalan: ', 'Resets in: ') + qFmt((n.day + 1) * 86400000 - n.local);
         if (qTab === 'weekly') return tr('Yenilenmeye kalan: ', 'Resets in: ') + qFmt(((n.wk + 1) * 7 - 3) * 86400000 - n.local);
-        return tr('Bir kez alınır, kalıcı ödül', 'One-time permanent rewards');
+        return qTab === 'hero' ? tr('Karakter ve lord görevleri, bir kez alınır', 'Hero and lord quests, one-time rewards') : tr('Bir kez alınır, kalıcı ödül', 'One-time permanent rewards');
       }
       function qRow(def, val, claimed, onClaim) {
         const v = Math.min(def.target, val), done = v >= def.target, pct = Math.min(100, v / def.target * 100);
         const row = document.createElement('div');
         row.className = 'quest-item' + (claimed ? ' claimed' : done ? ' ready' : '');
         row.innerHTML = `
-          <div class="quest-ico"><img src="img/qi_${def.img}.webp?v=2" alt=""></div>
+          <div class="quest-ico${def.fit ? ' ' + def.fit + '' : ''}"><img src="${def.src || `img/qi_${def.img}.webp?v=2`}" alt=""></div>
           <div class="quest-main">
             <div class="quest-name">${isEn() ? def.nameEn : def.name}</div>
             <div class="quest-prog">${isEn() ? def.descEn : def.desc} (${v}/${def.target})</div>
@@ -3052,10 +3073,11 @@
         const tabs = {
           daily: dl.some(q => (save.qd.prog[q.key] || 0) >= q.target && !save.qd.claimed.includes(q.id)) || (dl.every(q => save.qd.claimed.includes(q.id)) && !save.qd.bonus),
           weekly: WEEKLY_DEFS.some(q => (save.qw.prog[q.key] || 0) >= q.target && !save.qw.claimed.includes(q.id)),
-          ach: QUEST_DEFS.some(q => qAchVal(q.key) >= q.target && !save.quests.claimed.includes(q.id))
+          ach: QUEST_DEFS.some(q => qAchVal(q.key) >= q.target && !save.quests.claimed.includes(q.id)),
+          hero: qHeroDefs().some(q => q.val() >= q.target && !save.quests.claimed.includes(q.id))
         };
         const tabBar = document.getElementById('qTabs');
-        if (tabBar) tabBar.querySelectorAll('.qtab').forEach(b => { b.classList.toggle('on', b.dataset.qt === qTab); b.classList.toggle('has', !!tabs[b.dataset.qt]); const l = { daily: tr('Günlük', 'Daily'), weekly: tr('Haftalık', 'Weekly'), ach: tr('Başarımlar', 'Achievements') }[b.dataset.qt]; b.firstChild.textContent = l; });
+        if (tabBar) tabBar.querySelectorAll('.qtab').forEach(b => { b.classList.toggle('on', b.dataset.qt === qTab); b.classList.toggle('has', !!tabs[b.dataset.qt]); const l = { daily: tr('Günlük', 'Daily'), weekly: tr('Haftalık', 'Weekly'), ach: tr('Başarım', 'Awards'), hero: tr('Kahraman', 'Heroes') }[b.dataset.qt]; b.firstChild.textContent = l; });
         const tm = document.getElementById('qTimer'); if (tm) tm.textContent = qTimerText();
         questList.innerHTML = '';
         if (qTab === 'daily') {
@@ -3064,6 +3086,9 @@
           questList.appendChild(qRow({ id: 'd_bonus', img: 'chest', name: 'Günün Sandığı', nameEn: 'Daily Chest', desc: 'Üç günlük görevi de tamamla', descEn: 'Complete all three daily quests', target: 1, reward: DAILY_BONUS }, all ? 1 : 0, save.qd.bonus, () => { save.qd.bonus = true; }));
         } else if (qTab === 'weekly') {
           WEEKLY_DEFS.forEach(q => questList.appendChild(qRow(q, save.qw.prog[q.key] || 0, save.qw.claimed.includes(q.id), () => save.qw.claimed.push(q.id))));
+        } else if (qTab === 'hero') {
+          const rows = qHeroDefs().map(q => { const v = q.val(), cl = save.quests.claimed.includes(q.id), dn = v >= q.target; return { rank: cl ? 2 : dn ? 0 : 1, prog: (q.target - v) / q.target, el: qRow(q, v, cl, () => save.quests.claimed.push(q.id)) }; });
+          rows.sort((a, b) => a.rank - b.rank || a.prog - b.prog).forEach(r => questList.appendChild(r.el));
         } else {
           const rows = QUEST_DEFS.map(q => { const v = qAchVal(q.key), cl = save.quests.claimed.includes(q.id), dn = v >= q.target; return { rank: cl ? 2 : dn ? 0 : 1, prog: q.target - v, el: qRow(q, v, cl, () => save.quests.claimed.push(q.id)) }; });
           rows.sort((a, b) => a.rank - b.rank || a.prog - b.prog).forEach(r => questList.appendChild(r.el));
@@ -4307,7 +4332,7 @@
         const wasBoss = s.isBoss;
         shadows.splice(si, 1);
         if (wasBoss) {
-          save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1); if (levelHits === 0) updateQuestProgress('cleanBoss', 1);
+          save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1); if (levelHits === 0) updateQuestProgress('cleanBoss', 1); qNoteLord(s.bossKind);
           bossBarWrap.classList.remove('show'); projectiles = [];
           if (lives < maxLives) { lives++; renderLives(); }
           xp = Math.max(xp, xpNeeded); checkLevelUp();
@@ -4359,7 +4384,7 @@
             killedNow++; shadowsKilled++;
             save.stats.kills = (save.stats.kills || 0) + 1;
             updateQuestProgress('kills', 1);
-            if (s.isBoss) { save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1); if (levelHits === 0) updateQuestProgress('cleanBoss', 1); }
+            if (s.isBoss) { save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1); if (levelHits === 0) updateQuestProgress('cleanBoss', 1); qNoteLord(s.bossKind); }
             const killColor = s.eyeColor || '#c084fc';
             addBurst(s.x, s.y, killColor, s.isBoss ? 44 : 18, s.isBoss ? 260 : 175, 'star');
             addBurst(s.x, s.y, '#fef08a', s.isBoss ? 28 : 8, 150, 'dot');
