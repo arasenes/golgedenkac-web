@@ -1760,7 +1760,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v288</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v289</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4970,7 +4970,7 @@
         const once = pack.once ? `<div class="pk-note">${tr('Bu paket hesabına yalnızca bir kez alınabilir.', 'This pack can only be bought once.')}</div>` : '';
         card.innerHTML = `
           <button type="button" class="pk-x" id="pkClose" aria-label="Kapat">✕</button>
-          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff ? pic('ph_' + pack.ff) : pack.ffAll ? pic('pm_chest') : pack.gem ? pic('gmi_' + pack.essence) : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
+          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff ? `<img class="pk-pic" src="img/ph_${pack.ff}.webp?v=2" alt="">` : pack.ffAll ? pic('pm_chest') : pack.gem ? pic('gmi_' + pack.essence) : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
             <div><div class="pk-name">${isEn() ? pack.nameEn : pack.name}</div>${(isEn() ? pack.badgeEn : pack.badge) ? `<span class="pack-badge">${isEn() ? pack.badgeEn : pack.badge}</span>` : ''}</div></div>
           <div class="pk-lbl">${tr('Pakette neler var', 'What you get')}</div>
           <div class="pk-list">${rows.join('')}</div>
