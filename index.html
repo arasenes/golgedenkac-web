@@ -1442,12 +1442,15 @@
     #overTitle { font-family: var(--font-title); color: #f6d98a !important; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 16px rgba(245,180,70,0.35); background: url(img/ui_divider.webp) center bottom / 70% auto no-repeat; padding-bottom: 20px; margin-bottom: 6px; }
     #overScreen .stats-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
     #overScreen .stat-box { border: 16px solid transparent !important; border-image: url(img/ui_tile.webp) 52 fill / 16px stretch !important; border-radius: 0 !important; background: transparent !important; padding: 0 !important; }
-    #overScreen .stat-ico { display: block; width: 38px; height: 38px; margin: -4px auto 2px; background: center / contain no-repeat; font-size: 0 !important; }
+    #overScreen .stat-ico { display: block; width: 48px; height: 48px; margin: -8px auto 0; background: center / contain no-repeat; font-size: 0 !important; }
     #overScreen .stat-ico > * { display: none !important; }
     #overScreen .stat-box.c-amber .stat-ico { background-image: url(img/ui_ov_ic_star.webp); }
-    #overScreen .stat-box.c-green .stat-ico { background-image: url(img/ui_ov_ic_tree.webp); }
-    #overScreen .stat-box.c-violet .stat-ico { background-image: url(img/ui_ov_ic_monster.webp); }
-    #overScreen .stat-box.c-blue .stat-ico { background-image: url(img/ui_ov_ic_gem.webp); }
+    #overScreen .stat-box.c-green .stat-ico { background-image: url(img/ui_ov_ic_level.webp); }
+    #overScreen .stat-box.c-violet .stat-ico { background-image: url(img/ui_ov_ic_enemy.webp); }
+    #overScreen .stat-box.c-blue .stat-ico { background-image: url(img/ui_ov_ic_gemframe.webp); position: relative; }
+    /* hareketli elmas: istatistik kutusunda ve devam düğmesinde aynı elmas */
+    #overScreen .stat-box.c-blue .stat-ico::after { content: ''; position: absolute; inset: 8px; background: url(img/ui_gem_blue.webp) center / contain no-repeat; animation: gemFloat 1.8s ease-in-out infinite; }
+    @keyframes gemFloat { 0%, 100% { transform: translateY(1px) scale(0.94) rotate(-6deg); filter: brightness(1) drop-shadow(0 0 3px rgba(90,220,255,0.55)); } 50% { transform: translateY(-3px) scale(1.08) rotate(6deg); filter: brightness(1.35) drop-shadow(0 0 9px rgba(140,240,255,0.95)); } }
     #overScreen .stat-val { color: #fff2c8 !important; }
     #overScreen .btn-revive { border: 20px solid transparent !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 4px !important; color: #fff !important; text-shadow: 0 2px 0 rgba(0,0,0,0.55); animation: none !important; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.15; margin-bottom: 8px; }
     #overScreen .btn-revive.hidden { display: none !important; }
@@ -1456,8 +1459,8 @@
     #overScreen #essenceLifeBtn { border-image: url(img/ui_btn_gold.webp) 50 fill / 20px stretch !important; color: #3a2204 !important; text-shadow: 0 1px 0 rgba(255,236,170,0.5); }
     #adLifeBtn .gi, #essenceLifeBtn .gi { display: none !important; }
     #adLifeBtn::before { content: ''; width: 24px; height: 24px; background: url(img/ui_ov_ic_play.webp) center / contain no-repeat; flex: none; }
-    #essenceLifeBtn::before { content: ''; width: 22px; height: 26px; background: url(img/ui_ic_gem.webp) center / contain no-repeat; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45)); }
-    #reviveBtn::before { content: ''; width: 24px; height: 24px; background: url(img/ui_ic_gem.webp) center / contain no-repeat; flex: none; }
+    #essenceLifeBtn::before { content: ''; width: 26px; height: 24px; background: url(img/ui_gem_blue.webp) center / contain no-repeat; flex: none; animation: gemFloat 1.8s ease-in-out infinite; }
+    #reviveBtn::before { content: ''; width: 26px; height: 24px; background: url(img/ui_gem_blue.webp) center / contain no-repeat; flex: none; animation: gemFloat 1.8s ease-in-out infinite; }
     #overScreen .btn-row { gap: 6px; align-items: stretch; }
     #overScreen .btn-secondary { border: 14px solid transparent !important; border-image: url(img/ui_pill.webp) 40 fill / 14px stretch !important; border-radius: 0 !important; background: transparent !important; color: #f6edcf !important; box-shadow: none !important; padding: 0 2px !important; }
     #overScreen .btn-row > .btn-secondary { flex: 0 0 auto !important; min-width: 70px; height: 48px; padding: 0 4px !important; font-size: 13px; }
