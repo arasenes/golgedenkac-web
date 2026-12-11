@@ -3387,6 +3387,7 @@
           speed: 72 + Math.min(140, bossTier * 2.4), charge: 0, dashVx: 0, dashVy: 0, dashTime: 0,
           summonCd: Math.max(2.2, 5.8 - bossTier * 0.08), knockVx: 0, knockVy: 0, wobble: 0, facing: 1
         });
+        for (let i = 0; i < 3; i++) spawnShadow('mini'); // lord minikleriyle birlikte girer
         bossNameEl.textContent = bName;
         bossHpFill.style.width = '100%';
         bossBarWrap.classList.add('show');
@@ -3447,10 +3448,11 @@
         const tierHpBonus = (level >= 200 ? 1 : 0) + (level >= 500 ? 1 : 0) + (level >= 800 ? 1 : 0);
         const hp = Math.min(2, specs.hp + (isElite && level >= 200 ? 1 : 0)); // bosstan (3 can) hep daha az: en çok 2
 
+        const mini = level % 10 === 0 && (forceType || Math.random() < 0.5) ? (Math.max(1, Math.floor(level / 10)) - 1) % LORDS.length : undefined;
         shadows.push({
           x, y, vx: 0, vy: 0,
           r: specs.r + (isElite ? 3 : 0),
-          type,
+          type, mini,
           isElite,
           hp, maxHp: hp,
           pts: specs.pts + (isElite ? 25 : 0) + Math.floor(level * 1.5),
@@ -5412,6 +5414,8 @@
           if (f.life <= 0) fireflies.splice(i, 1);
         }
 
+        if (level % 10 !== 0) for (let i = shadows.length - 1; i >= 0; i--) { const m = shadows[i]; if (m.mini !== undefined) { addBurst(m.x, m.y, '#c084fc', 10, 140, 'star'); shadows.splice(i, 1); } } // bölüm bitince minikler dağılır
+
         // Respawn & Spawn Shadows (scales up hard in higher tiers!)
         for (let i = respawnQueue.length - 1; i >= 0; i--) { respawnQueue[i] -= dt; if (respawnQueue[i] <= 0) { respawnQueue.splice(i, 1); spawnShadow(); } }
         const targetShadows = Math.min(30, Math.round((4 + Math.floor(Math.pow(level - 1, 0.47) * 0.95)) * bmod('count') * DIFF.cnt * ritim(level).cnt));
@@ -6516,10 +6520,22 @@
       // ===== Gemini ile üretilmiş canavar ve boss görselleri =====
       const SPR_NF = { goblin: 24, imp: 24, bat: 24 }; // animasyon karesi (yoksa 4)
       const SPR = {}, SPRA = {}, SPR_FR = { goblin: 2.55, imp: 2.55, bat: 1.1, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
-      ['goblin', ...LORDS.map((_, i) => 'lord' + i)]
+      ['goblin', ...LORDS.map((_, i) => 'lord' + i), ...LORDS.map((_, i) => 'mini' + i)]
         .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
       const SPR_K = { goblin: 4.3, imp: 4.6, bat: 4.6, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
-      function spriteFor(s) { const id = s.isBoss ? 'lord' + (s.bossKind | 0) : 'goblin', ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; return im && im.complete && im.naturalWidth ? im : null; }
+      // Boss bölümlerinde o lordun minikleri (s.mini = lord sırası)
+      const MINI_NF = 12, MINI_CACHE = [];
+      function miniFrame(li, im, ph) { // kanat çırpma kareleri bir kez hazırlanır (kalabalık ekranda ucuz çizim)
+        let set = MINI_CACHE[li];
+        if (!set) {
+          const cfg = LORDS[li], iw = im.naturalWidth, ih = im.naturalHeight, pad = Math.ceil(ih * cfg.amp * 1.3);
+          set = MINI_CACHE[li] = { pad, f: [] };
+          for (let i = 0; i < MINI_NF; i++) { const cv = document.createElement('canvas'); cv.width = iw; cv.height = ih + pad * 2; const g = cv.getContext('2d'); g.translate(iw / 2, ih / 2 + pad); drawFlap(g, im, cfg, iw, ih, i / MINI_NF * 6.2832); set.f.push(cv); }
+        }
+        const t = ((ph / 6.2832) % 1 + 1) % 1;
+        return { cv: set.f[Math.floor(t * MINI_NF) % MINI_NF], pad: set.pad };
+      }
+      function spriteFor(s) { const id = s.isBoss ? 'lord' + (s.bossKind | 0) : s.mini !== undefined ? 'mini' + s.mini : 'goblin', ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; return im && im.complete && im.naturalWidth ? im : null; }
       // ===== İskeletli robot (Kabus Robotu): parçalı çizim, elle yazılmış yürüme animasyonu =====
       const ROBOT = { img: new Image(), ok: false, R: {"torso": [0, 0, 227, 175], "shL": [229, 0, 53, 120], "shR": [284, 0, 53, 119], "head": [339, 0, 97, 111], "uaR": [438, 0, 47, 108], "uaL": [0, 177, 49, 107], "faL": [51, 177, 53, 101], "faR": [106, 177, 50, 101], "thR": [158, 177, 44, 89], "thL": [204, 177, 44, 88], "handL": [250, 177, 65, 78], "handR": [317, 177, 66, 76], "neck": [385, 177, 51, 67], "hips": [0, 286, 87, 59], "ftL": [89, 286, 55, 55], "ftR": [146, 286, 77, 52]} };
       ROBOT.img.onload = () => { ROBOT.ok = true; }; ROBOT.img.src = 'img/robot_parts.webp';
@@ -6559,9 +6575,9 @@
         }
       }
       function drawShadowSprite(s, im, c, ghost) {
-        const k = s.isBoss ? 4.5 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss ? 1 : 0.8); // sıradan düşmanlar %20 küçük çizilir
+        const mini = s.isBoss ? undefined : s.mini, k = s.isBoss ? 4.5 : mini !== undefined ? 5 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss ? 1 : 0.8); // sıradan düşmanlar %20 küçük çizilir
         const anim = !!im._anim, nf = (!s.isBoss && SPR_NF[s.type]) || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
-        const w = s.wobble || 0, fly = true, bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (s.isBoss ? 6 : fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (s.isBoss ? 0 : anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
+        const w = s.wobble || 0, fly = true, bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (s.isBoss ? 6 : fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (s.isBoss || mini !== undefined ? 0 : anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
         const jit = s.charge > 0 ? (Math.random() - 0.5) * 5 : 0;
         // yürüme animasyonu: gerçek yer değiştirmeden hız ölçülür; yürürken adım adım zıplar, yalpalar, iner inmez ezilir
         const nowT = performance.now();
@@ -6578,6 +6594,7 @@
         if (s.type === 'comet') c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); else { c.scale(s.facing || 1, 1); c.rotate(Math.sin(w * 1.3) * 0.045); }
         c.scale(1 / sq, sq); if (walkSq !== 1) c.scale(1 / walkSq, walkSq); if (s.dashTime > 0) c.scale(1.12, 0.9);
         if (s.isBoss) drawFlap(c, im, LORDS[s.bossKind | 0], dw, dh, nowT / 1000 * LORDS[s.bossKind | 0].flap);
+        else if (mini !== undefined) { const fr = miniFrame(mini, im, nowT / 1000 * LORDS[mini].flap * 1.35 + w); c.drawImage(fr.cv, -dw / 2, -dh / 2 - fr.pad * sc, dw, fr.cv.height * sc); }
         else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
