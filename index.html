@@ -1423,6 +1423,9 @@
     /* ikon çerçevesi yazıya yapışmasın */
     #shopList .shop-item:not(.chr) .shop-item-left { gap: 16px !important; padding-left: 4px !important; flex: 1 1 auto; min-width: 0; }
     #shopList .shop-item:not(.chr) .shop-item-left .shop-icon { flex: 0 0 auto; }
+    #tabChars .tab-ico { width: 44px; height: 34px; margin-top: -4px; }
+    #tabChars .tab-ico .mi { object-fit: contain; }
+    #tabChars.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
     #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
@@ -1735,7 +1738,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v274</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v275</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -5152,6 +5155,7 @@
         if (ic && d) { ic.innerHTML = d.svg; t.style.setProperty('--c', d.c); }
       });
 
+      { const ic = document.querySelector('#tabChars .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_char.webp" alt="">'; } // karakter sekmesi: Solis kartalı
       // --- Update Loop (including LIVE Animated Background Demo on Main Menu!) ---
       let shadowSpawnTimer = 3.5, flySpawnTimer = 1.2, lanternTimer = 11, powerupTimer = 14;
       let demoTime = 0, demoPulseTimer = 3.2;
