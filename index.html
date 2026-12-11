@@ -1708,13 +1708,10 @@
               <button type="button" class="toggle-pill" id="setHandBtn">Sağ</button>
             </div>
             <div class="setting-row">
-              <div><div class="setting-lbl" id="creditsLbl">Krediler</div><div class="setting-sub" id="creditsSub">Müzik ve ses kaynakları, lisanslar</div></div>
-              <button type="button" class="toggle-pill" id="creditsBtn">Aç</button>
-            </div>
-            <div class="setting-row">
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;">Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -1821,14 +1818,6 @@
     </div>
   </div>
 
-  <!-- Credits -->
-  <div class="overlay hidden" id="creditsScreen" style="z-index:30;">
-    <div class="card" style="text-align:left;">
-      <div class="title" id="creditsTitle" style="text-align:center;font-size:26px;">Krediler</div>
-      <div class="subtitle" id="creditsBody" style="font-size:12px;line-height:1.6;color:#cbd5e1;"></div>
-      <button class="btn-primary" id="creditsCloseBtn" style="width:100%;">Kapat</button>
-    </div>
-  </div>
 
   <script>
     (() => {
@@ -4542,37 +4531,14 @@
       // Uygulama arka plana gidince / sekme gizlenince otomatik duraklat
       document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 
-      // ===== Krediler =====
-      const creditsScreen = document.getElementById('creditsScreen');
-      function creditsHtml() {
-        const L = [];
-        L.push('<b style="color:#fef08a;">' + tr('Müzik', 'Music') + '</b>');
-        L.push('Kevin MacLeod (incompetech.com): "Clash Defiant", "The Complex", "Curse of the Scarab", "Crusade", "Ossuary 6 - Air", "Volatile Reaction".');
-        L.push('Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/');
-        L.push('<br><b style="color:#fef08a;">' + tr('Ses Efektleri', 'Sound Effects') + '</b>');
-        L.push(tr('Freesound.org kullanıcılarından CC0 (kamu malı) kayıtlar: ', 'CC0 (public domain) recordings from Freesound.org users: ') + '221Beimesche, Deganoth, Electroviolence, Ezcah, GnoteSoundz, Jofae, Kinoton, LimitSnap_Creations, LookIMadeAThing, Perel, Resaural, Takkyi, VacekH, Yoyodaman234, abhisheky948, audiosmedia, carroll27, gfrog, onikage22.');
-        L.push('<br><b style="color:#fef08a;">' + tr('Yazı Tipleri', 'Fonts') + '</b>');
-        L.push('Pirata One (Rodrigo Fuenzalida, Nicolas Massi) and Nunito (Vernon Adams, Jacques Le Bailly) - SIL Open Font License 1.1.');
-        L.push('<br><b style="color:#fef08a;">' + tr('Oyun', 'Game') + '</b>');
-        L.push('© Codion Tech');
-        return L.join('<br>');
-      }
       function refreshExtraTexts() {
         const el = (id) => document.getElementById(id);
         if (el('pauseTitle')) el('pauseTitle').textContent = tr('Duraklatıldı', 'Paused');
         if (el('pauseSub')) el('pauseSub').textContent = tr('Oyun durdu. Hazır olunca devam et.', 'Game paused. Resume when ready.');
         if (el('pauseResumeBtn')) el('pauseResumeBtn').textContent = tr('▶ Devam Et', '▶ Resume');
         if (el('pauseMenuTxt')) el('pauseMenuTxt').textContent = tr('Ana Menü', 'Main Menu');
-        if (el('creditsLbl')) el('creditsLbl').textContent = tr('Krediler', 'Credits');
-        if (el('creditsSub')) el('creditsSub').textContent = tr('Müzik ve ses kaynakları, lisanslar', 'Music and sound sources, licenses');
-        if (el('creditsBtn')) el('creditsBtn').textContent = tr('Aç', 'Open');
-        if (el('creditsTitle')) el('creditsTitle').textContent = tr('Krediler', 'Credits');
-        if (el('creditsCloseBtn')) el('creditsCloseBtn').textContent = tr('Kapat', 'Close');
-        if (el('creditsBody')) el('creditsBody').innerHTML = creditsHtml();
         pauseBtn.title = tr('Duraklat (P / Esc)', 'Pause (P / Esc)');
       }
-      document.getElementById('creditsBtn').addEventListener('click', () => { refreshExtraTexts(); creditsScreen.classList.remove('hidden'); });
-      document.getElementById('creditsCloseBtn').addEventListener('click', () => creditsScreen.classList.add('hidden'));
 
       // ===== Gerçek para sistemi: Google Play Faturalandırma + AdMob =====
       // YAYINDAN ÖNCE: REWARDED_UNIT ve AndroidManifest'teki AdMob uygulama kimliği gerçek kimliklerle değiştirilmeli.
@@ -4652,7 +4618,6 @@
         const AppPlug = monetPlugin('App');
         if (AppPlug && AppPlug.addListener) AppPlug.addListener('backButton', () => {
           { const pm = document.getElementById('packModal'); if (pm && !pm.classList.contains('hidden')) { pm.classList.add('hidden'); return; } }
-          if (!creditsScreen.classList.contains('hidden')) { creditsScreen.classList.add('hidden'); return; }
           if (state === 'playing') pauseGame();
           else if (state === 'paused') resumeGame();
           else if (state === 'shop') { try { closeShopBtn.click(); } catch {} }
