@@ -6551,8 +6551,6 @@
         else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
-        if (s.isElite && s.hp > 1) { c.save(); c.strokeStyle = 'rgba(251,113,133,0.8)'; c.lineWidth = 2.2; c.beginPath(); c.arc(s.x, s.y, s.r + 4, 0, 6.2832); c.stroke(); c.restore(); }
-        else if (s.hp > 1 && (s.type === 'golem' || s.type === 'scarab')) { c.save(); c.strokeStyle = s.type === 'golem' ? 'rgba(56,189,248,0.6)' : 'rgba(250,204,21,0.6)'; c.lineWidth = 2.2; c.beginPath(); c.arc(s.x, s.y, s.r + 3, 0, 6.2832); c.stroke(); c.restore(); }
         if (s.isBoss && s.isMega) { // mega boss: altın taç
           const cy = s.y - dh / 2 - 6; c.save(); c.translate(s.x, cy); c.fillStyle = '#fde047'; c.strokeStyle = '#7c4a03'; c.lineWidth = 1.6;
           c.beginPath(); c.moveTo(-13, 7); c.lineTo(-15, -7); c.lineTo(-6, 0); c.lineTo(0, -11); c.lineTo(6, 0); c.lineTo(15, -7); c.lineTo(13, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
