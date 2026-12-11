@@ -1433,8 +1433,8 @@
     #tabPotions .tab-ico .mi { object-fit: contain; }
     #tabPotions.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
     /* paket penceresi */
-    #packCard { border: 26px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 26px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px !important; }
-    #packCard .pk-x { top: -4px; right: -4px; border-radius: 8px; border: 1px solid #c9a45c; background: rgba(8,24,32,0.85); }
+    #packCard { border: 26px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 26px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px !important; overflow-x: hidden; }
+    #packCard .pk-x { top: 0; right: 2px; border-radius: 8px; border: 1px solid #c9a45c; background: rgba(8,24,32,0.85); }
     #packCard .pk-head { padding-bottom: 14px; background: url(img/ui_divider.webp) center bottom / 90% auto no-repeat; }
     #packCard .pk-head img.pk-pic { width: 74px; height: 74px; flex: 0 0 auto; }
     #packCard .pk-name { font-size: 29px; color: #f6d98a; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 16px rgba(245,180,70,0.35); }
@@ -1760,7 +1760,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v287</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v288</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4954,9 +4954,9 @@
         });
         if (pack.ff) { const k = PAID_PERK[pack.ff];
           if (k) rows.push(row(shopIco(k[4]), k[5], tr(k[0], k[1]), tr(k[2], k[3])));
-          else if (CHARACTERS.find(c => c.id === pack.ff).maxLives < 4) rows.push(row(shopIco('❤️'), '251,113,133', tr('+1 ekstra can', '+1 extra heart'), tr('Bu karakterle her oyuna kalıcı +1 canla başla', 'Always start with +1 heart with this hero'))); }
+          else if (CHARACTERS.find(c => c.id === pack.ff).maxLives < 4) rows.push(prow('hm_extraLife', tr('+1 ekstra can', '+1 extra heart'), tr('Bu karakterle her oyuna kalıcı +1 canla başla', 'Always start with +1 heart with this hero'))); }
         if (pack.ffAll) rows.push(row(shopIco('❤️'), '251,113,133', tr('+1 ekstra can', '+1 extra heart'), tr('5 karaktere +1 can; Moss, Volt ve Tide’a özel güç', '+1 heart on 5 heroes; special perks for Moss, Volt and Tide')));
-        if (pack.ff) rows.push(row(`<img src="img/ff_${pack.ff}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`, '253,224,71', tr('Ateş böceği tasarımı', 'Firefly design'), tr('Bu karakterle oynarken topladığın böcekler böyle görünür', 'Collected fireflies look like this with this hero')));
+        if (pack.ff) rows.push(prow('pb_' + pack.ff, tr('Ateş böceği tasarımı', 'Firefly design'), tr('Bu karakterle oynarken topladığın böcekler böyle görünür', 'Collected fireflies look like this with this hero')));
         if (pack.ffAll) { rows.push(prow('pm_hero', tr('9 karakter', '9 heroes'), tr('Tüm karakterler hemen açılır', 'Every hero unlocks instantly'))); rows.push(prow('pm_bug', tr('9 ateş böceği tasarımı', '9 firefly designs'), tr('Her karakter kendi böceğiyle', 'Each hero with its own firefly'))); }
         if (pack.revives) rows.push(row(shopIco('💎'), '45,212,191', `${pack.revives}× ${tr('Diriliş Taşı', 'Revive Stone')}`, tr('Ölünce kaldığın yerden tam ışık ve 2 canla devam et', 'Continue where you fell with full light and 2 hearts')));
         if (pack.grantPet) { const it = SHOP_ITEMS.find(i => i.id === 'pet'); rows.push(row(shopIco('🦋'), '253,224,71', tr('Yoldaş Ateşböceği', 'Companion Firefly'), tr('Kalıcı: yakındaki ateşböceklerini otomatik toplar', 'Permanent: auto-collects nearby fireflies'), (save.shopLevels && save.shopLevels.pet) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
@@ -4970,7 +4970,7 @@
         const once = pack.once ? `<div class="pk-note">${tr('Bu paket hesabına yalnızca bir kez alınabilir.', 'This pack can only be bought once.')}</div>` : '';
         card.innerHTML = `
           <button type="button" class="pk-x" id="pkClose" aria-label="Kapat">✕</button>
-          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff || pack.ffAll ? pic('pm_chest') : pack.gem ? pic('gmi_' + pack.essence) : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
+          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff ? pic('ph_' + pack.ff) : pack.ffAll ? pic('pm_chest') : pack.gem ? pic('gmi_' + pack.essence) : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
             <div><div class="pk-name">${isEn() ? pack.nameEn : pack.name}</div>${(isEn() ? pack.badgeEn : pack.badge) ? `<span class="pack-badge">${isEn() ? pack.badgeEn : pack.badge}</span>` : ''}</div></div>
           <div class="pk-lbl">${tr('Pakette neler var', 'What you get')}</div>
           <div class="pk-list">${rows.join('')}</div>
