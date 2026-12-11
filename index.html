@@ -2702,6 +2702,38 @@
         } catch {}
       }
       soundBtn.addEventListener('click', (e) => { e.stopPropagation(); soundOn = !soundOn; soundBtn.innerHTML = iconSvg(soundOn ? '🔊' : '🔇'); soundBtn.classList.toggle('muted', !soundOn); });
+      // --- Düğme sesleri: dosyasız, anlık üretilir ---
+      function uiNote(f0, f1, at, dur, vol, type) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + at;
+        o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+      }
+      function playUiSound(kind) {
+        if (!soundOn) return;
+        try {
+          ensureAudio(); if (!audioCtx) return;
+          if (kind === 'big') { // ana düğme: yumuşak vuruş + yükselen üç çan
+            uiNote(190, 70, 0, 0.14, 0.2);
+            [659, 988, 1319].forEach((f, i) => uiNote(f, f, 0.03 + i * 0.055, 0.28, 0.07, 'triangle'));
+          } else if (kind === 'back') { // geri / kapat: alçalan iki nota
+            uiNote(660, 520, 0, 0.09, 0.09, 'triangle'); uiNote(440, 330, 0.06, 0.12, 0.08, 'triangle');
+          } else if (kind === 'swap') { // ok ve sekmeler: kısa ışıltı
+            uiNote(880, 1320, 0, 0.09, 0.08); uiNote(1760, 2100, 0.045, 0.1, 0.045);
+          } else { // normal düğme: tahta tıkırtısı + minik parıltı
+            uiNote(420, 180, 0, 0.07, 0.17, 'triangle'); uiNote(1568, 1568, 0.015, 0.12, 0.035);
+          }
+        } catch {}
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('button, .upg-card, .char-card, .shadow-chip');
+        if (!b || b.disabled || b.id === 'mobileBlastBtn' || b.id === 'blastLock') return;
+        const key = (b.id + ' ' + b.className + ' ' + b.textContent).toLowerCase();
+        const kind = b.matches('.play-main, #continueBtn, .btn-primary, .upg-card') ? 'big'
+          : /close|back|kapat|geri|home|menü|menu/.test(key) ? 'back'
+          : /arrow|tab|prev|next/.test(key) ? 'swap' : 'tap';
+        playUiSound(kind);
+      }, true);
 
       // --- Oyuna özgü çizgi ikonlar (emoji yerine): tek stil, renk CSS'ten gelir ---
       const ICON_D = {
