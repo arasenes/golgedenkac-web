@@ -1550,8 +1550,8 @@
     .upg-card[data-u="shield"] .upg-ico { background-image: url(img/ui_upg_shield.webp) !important; }
     .upg-card[data-u="mag"] .upg-ico { background-image: url(img/ui_upg_mag.webp) !important; }
     /* Elmasla yalnızca karakter + ekstra hamle alınır: kalıcı güçlendirme ve izler kapalı */
-    #tabItems, #tabTrails { display: none !important; }
-    .shop-tabs { grid-template-columns: repeat(4, 1fr) !important; }
+    
+    .shop-tabs { grid-template-columns: repeat(3, 1fr) !important; row-gap: 6px !important; }
     /* menü düğmelerindeki küçük etiketler kaldırıldı */
     .menu-nav .nav-tag, .menu-nav .nav-btn .nav-tag { display: none !important; }
     /* ===== v4: Duraklatma, Krediler, Paket detayı, Profil ===== */
@@ -1760,7 +1760,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v281</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v282</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2152,7 +2152,7 @@
 
       // --- Cosmetic Trails ---
       const TRAIL_ITEMS = [
-        { id: 'classic', icon: '✨', name: 'Klasik Parıltı', nameEn: 'Classic Glow', desc: 'Karakterinin doğal ışık izi.', descEn: 'Your hero\'s natural light trail.', cost: 0 },
+        { id: 'classic', icon: '✨', name: 'İzsiz', nameEn: 'No Trail', desc: 'Arkanda iz bırakmaz.', descEn: 'Leaves nothing behind you.', cost: 0 },
         { id: 'stars',   icon: '⭐', name: 'Yıldız Tozu',    nameEn: 'Stardust', desc: 'Arkanda parlayan minik 4 köşeli yıldızlar bırakır.', descEn: 'Leaves sparkling 4-point stars behind you.', cost: 50 },
         { id: 'fire',    icon: '🔥', name: 'Kor Alev İzi',   nameEn: 'Ember Trail', desc: 'Arkanda yükselen sıcak turuncu-kızıl közler bırakır.', descEn: 'Leaves glowing orange-crimson embers in your wake.', cost: 70 },
         { id: 'rainbow', icon: '🌈', name: 'Gökkuşağı İzi',  nameEn: 'Rainbow Trail', desc: 'Arkanda akıcı pastel gökkuşağı küreleri süzülür.', descEn: 'Leaves flowing pastel rainbow orbs behind you.', cost: 80 },
