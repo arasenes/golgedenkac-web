@@ -1760,7 +1760,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v280</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v281</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4963,7 +4963,7 @@
         const once = pack.once ? `<div class="pk-note">${tr('Bu paket hesabına yalnızca bir kez alınabilir.', 'This pack can only be bought once.')}</div>` : '';
         card.innerHTML = `
           <button type="button" class="pk-x" id="pkClose" aria-label="Kapat">✕</button>
-          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff || pack.ffAll ? pic('pm_chest') : pack.gem ? pic('pm_gem') : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
+          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff || pack.ffAll ? pic('pm_chest') : pack.gem ? pic('gmi_' + pack.essence) : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
             <div><div class="pk-name">${isEn() ? pack.nameEn : pack.name}</div>${(isEn() ? pack.badgeEn : pack.badge) ? `<span class="pack-badge">${isEn() ? pack.badgeEn : pack.badge}</span>` : ''}</div></div>
           <div class="pk-lbl">${tr('Pakette neler var', 'What you get')}</div>
           <div class="pk-list">${rows.join('')}</div>
@@ -5124,13 +5124,14 @@
             shopList.appendChild(row);
           });
         } else if (shopTab === 'gems') {
+          const gg = document.createElement('div'); gg.className = 'pk-grid';
           GEM_PACKS.forEach(pk => {
-            const row = document.createElement('div'); row.className = 'shop-item pot';
-            row.innerHTML = `<div class="shop-item-left"><img class="pot-ico" src="img/pm_gem.webp" alt=""><div><div class="shop-name">${isEn() ? pk.nameEn : pk.name}</div><div class="shop-desc">${tr('Hemen hesabına eklenir', 'Added to your account instantly')}</div></div></div>`;
-            const btn = document.createElement('button'); btn.className = 'buy-btn iap'; btn.textContent = MONET.prices[pk.id] || (isEn() ? pk.priceEn : pk.price);
-            btn.addEventListener('click', () => openPackModal(pk));
-            row.appendChild(btn); shopList.appendChild(row);
+            const t = document.createElement('button'); t.type = 'button'; t.className = 'pk-tile';
+            const src = `img/gm_${pk.essence}.webp`;
+            t.innerHTML = `<img src="${src}" alt="${tr(pk.name, pk.nameEn)}"><i style="--fx:${pk.rgb};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></i><span class="pk-p">${MONET.prices[pk.id] || (isEn() ? pk.priceEn : pk.price)}</span>`;
+            t.addEventListener('click', () => openPackModal(pk)); gg.appendChild(t);
           });
+          shopList.appendChild(gg);
           STORE_PACKS.filter(pk => pk.isAd).forEach(pack => {
             const bought = pack.once && (save.boughtPacks || []).includes(pack.id);
             const row = document.createElement('div');
@@ -5194,7 +5195,7 @@
 
       { const ic = document.querySelector('#tabChars .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_phoenix.webp" alt="">'; } // karakter sekmesi: Phoenix
       { const ic = document.querySelector('#tabPotions .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_moves.webp" alt="">'; } // ekstra hamle sekmesi: patlama yıldızı
-      { const ic = document.querySelector('#tabGems .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_gems.webp" alt="">'; tabGems.style.setProperty('--c', '45,212,191'); }
+      { const ic = document.querySelector('#tabGems .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_gems.webp?v=2" alt="">'; tabGems.style.setProperty('--c', '45,212,191'); }
       { const ic = document.querySelector('#tabPacks .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_packs.webp" alt="">'; } // paketler sekmesi: elmas sandığı
       // --- Update Loop (including LIVE Animated Background Demo on Main Menu!) ---
       let shadowSpawnTimer = 3.5, flySpawnTimer = 1.2, lanternTimer = 11, powerupTimer = 14;
@@ -5692,7 +5693,7 @@
       const ffPackList = () => FF_IDS.filter(id => id !== 'lumi').map(id => { const ch = CHARACTERS.find(c => c.id === id), f = FF_FIYAT[id]; return { id: 'ff_' + id, ff: id, unlockChar: id, once: true, icon: '🎁', price: f[0], priceEn: f[1], essence: f[2], name: ch.name + ' Paketi', nameEn: ch.name + ' Pack' }; });
       const FF_ALL = { id: 'ff_all', ffAll: true, once: true, icon: '🎁', price: '349,99 TL', priceEn: '$9.99', essence: 1000, name: 'Hepsi Bir Arada', nameEn: 'All In One' };
       // Yalnız Elmas satan paketler (tekrar tekrar alınabilir)
-      const GEM_PACKS = [[150, '29,99 TL', '$0.99'], [500, '79,99 TL', '$2.99'], [1500, '199,99 TL', '$6.99']].map(g => ({ id: 'elmas_' + g[0], gem: true, once: false, icon: '💎', essence: g[0], price: g[1], priceEn: g[2], name: g[0].toLocaleString('tr-TR') + ' Elmas', nameEn: g[0].toLocaleString('en-US') + ' Diamonds' }));
+      const GEM_PACKS = [[250, '29,99 TL', '$0.99', 'Avuç Elmas', 'Handful of Diamonds', '255,205,90'], [600, '59,99 TL', '$1.99', 'Elmas Kesesi', 'Diamond Pouch', '90,220,235'], [1300, '119,99 TL', '$3.99', 'Elmas Torbası', 'Diamond Bag', '90,200,255'], [2800, '229,99 TL', '$6.99', 'Elmas Sandığı', 'Diamond Chest', '70,235,200'], [6500, '449,99 TL', '$13.99', 'Kraliyet Hazinesi', 'Royal Hoard', '255,200,70'], [15000, '899,99 TL', '$26.99', 'Efsanevi Hazine', 'Legendary Treasure', '200,80,255']].map(g => ({ id: 'elmas_' + g[0], gem: true, once: false, icon: '💎', essence: g[0], price: g[1], priceEn: g[2], name: g[3], nameEn: g[4], rgb: g[5] }));
       const ffSales = () => ffPackList().concat(FF_ALL);
       function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id) || (save.boughtPacks || []).includes('ff_all'); }
       // Toplanan ateş böcekleri her zaman oynanan karakterle uyumlu: onun tasarımı alınmışsa (ve kapatılmadıysa) o, yoksa normal
