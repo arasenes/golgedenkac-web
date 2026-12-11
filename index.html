@@ -1406,6 +1406,20 @@
     .shop-item.chr:nth-child(even) .card-fx > i { animation-delay: 1s; }
     @keyframes cardSheen { 0% { background-position: 100% 0; } 70%, 100% { background-position: 0% 0; } }
     .card-fx.hero { grid-area: c; margin: 0 0 2px; }
+    /* karakter paketleri: dikey kart ızgarası */
+    .pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 0 0 auto; }
+    .pk-card { position: relative; display: block; width: 100%; aspect-ratio: 225 / 296; padding: 0; border: 0; background: none; cursor: pointer; container-type: inline-size; }
+    .pk-card:disabled { cursor: default; }
+    .pk-card > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pk-card > i { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 43%, rgba(var(--fx),0.28) 47%, rgba(var(--fx),0.75) 49.4%, rgba(255,255,255,0.45) 50%, rgba(var(--fx),0.75) 50.6%, rgba(var(--fx),0.28) 53%, transparent 57%) no-repeat; background-size: 300% 100%; background-position: 100% 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; animation: cardSheen 6.5s ease-in-out infinite; }
+    .pk-card:nth-child(even) > i { animation-delay: 1s; }
+    .pk-e, .pk-p { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-50%); white-space: nowrap; line-height: 1; }
+    .pk-e { top: 79.6%; font-size: 7.6cqw; color: #f0e6cd; text-shadow: 0 1px 2px rgba(0,0,0,0.7); }
+    .pk-p { top: 92.8%; font-size: 9cqw; font-weight: 800; color: #3a2206; }
+    .pk-all { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid #e2be70; background: linear-gradient(135deg, #3a2257, #241338); color: #f0e6cd; font: inherit; text-align: left; cursor: pointer; flex: 0 0 auto; }
+    .pk-all b { display: block; font-family: var(--font-title); font-weight: 400; font-size: 19px; color: #f6d98a; }
+    .pk-all small { display: block; font-size: 11px; }
+    .pk-all em { font-style: normal; font-weight: 800; white-space: nowrap; padding: 8px 12px; border-radius: 9px; background: linear-gradient(180deg, #ffe08a, #e0a52c); color: #3a2206; }
     #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
@@ -1718,7 +1732,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v272</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v273</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4572,16 +4586,16 @@
           const CP = window.CdvPurchase;
           if (!CP) return;
           const { store, ProductType, Platform } = CP;
-          STORE_PACKS.filter(pk => !pk.isAd).concat(ffPackList()).forEach(pk => {
+          STORE_PACKS.filter(pk => !pk.isAd).concat(ffSales()).forEach(pk => {
             store.register({ id: pk.id, type: pk.once ? ProductType.NON_CONSUMABLE : ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY });
           });
           store.when()
             .productUpdated(prod => {
-              try { if (prod.owned && prod.id.indexOf('ff_') === 0) { const fp = ffPackList().find(x => x.id === prod.id); if (fp) applyPack(fp, true); } const off = prod.getOffer(); if (off && off.pricingPhases && off.pricingPhases[0]) { MONET.prices[prod.id] = off.pricingPhases[0].price; if (state === 'shop' && (shopTab === 'packs' || shopTab === 'chars')) renderShop(); } } catch {}
+              try { if (prod.owned && prod.id.indexOf('ff_') === 0) { const fp = ffSales().find(x => x.id === prod.id); if (fp) applyPack(fp, true); } const off = prod.getOffer(); if (off && off.pricingPhases && off.pricingPhases[0]) { MONET.prices[prod.id] = off.pricingPhases[0].price; if (state === 'shop' && (shopTab === 'packs' || shopTab === 'chars')) renderShop(); } } catch {}
             })
             .approved(tx => {
               try {
-                tx.products.forEach(pr => { const pk = STORE_PACKS.concat(ffPackList()).find(x => x.id === pr.id); if (pk) applyPack(pk, true); });
+                tx.products.forEach(pr => { const pk = STORE_PACKS.concat(ffSales()).find(x => x.id === pr.id); if (pk) applyPack(pk, true); });
               } catch {}
               tx.finish();
             });
@@ -4856,6 +4870,7 @@
           save.selectedTrail = pack.unlockTrail;
         }
         if (pack.once) save.boughtPacks.push(pack.id);
+        if (pack.ffAll) FF_IDS.forEach(id => { if (!save.unlockedChars.includes(id)) save.unlockedChars.push(id); if (save.bugOff) delete save.bugOff[id]; });
         if (pack.ff) { // görünüm alınınca karakter de açılır ve görünüm takılır
           if (!save.unlockedChars.includes(pack.ff)) save.unlockedChars.push(pack.ff);
           selectedCharId = pack.ff; save.selectedChar = pack.ff; if (save.bugOff) delete save.bugOff[pack.ff];
@@ -4870,7 +4885,9 @@
       }
       function handleStorePurchase(pack) {
         if (pack.once && (save.boughtPacks || []).includes(pack.id)) return;
-        if (pack.isAd) showRewardedAd(pack); else monetBuy(pack);
+        if (pack.isAd) showRewardedAd(pack);
+        else if (TEST_SKINS && (pack.ff || pack.ffAll) && !(MONET.native && MONET.ready)) { applyPack(pack, true); showShopToast(tr('TEST: paket ücretsiz açıldı', 'TEST: pack unlocked for free')); }
+        else monetBuy(pack);
       }
 
       const OZ_ICON = '<svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg>';
@@ -4890,6 +4907,8 @@
           rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><span class="card-fx"><img class="char-art" alt="" src="${cardSrc(ch.id)}"><i style="--fx:${CARD_RGB[ch.id]};-webkit-mask-image:url('${cardSrc(ch.id)}');mask-image:url('${cardSrc(ch.id)}')"></i></span><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${isEn() ? ch.traitEn : ch.trait}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
           avatarJobs.push(ch.id);
         });
+        if (pack.ff) rows.push(row(`<img src="img/ff_${pack.ff}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`, '253,224,71', tr('Ateş böceği tasarımı', 'Firefly design'), tr('Bu karakterle oynarken topladığın böcekler böyle görünür', 'Collected fireflies look like this with this hero')));
+        if (pack.ffAll) { rows.push(row(shopIco('⭐'), '253,224,71', tr('9 karakter', '9 heroes'), tr('Tüm karakterler hemen açılır', 'Every hero unlocks instantly'))); rows.push(row(shopIco('🦋'), '45,212,191', tr('9 ateş böceği tasarımı', '9 firefly designs'), tr('Her karakter kendi böceğiyle', 'Each hero with its own firefly'))); }
         if (pack.revives) rows.push(row(shopIco('💎'), '45,212,191', `${pack.revives}× ${tr('Diriliş Taşı', 'Revive Stone')}`, tr('Ölünce kaldığın yerden tam ışık ve 2 canla devam et', 'Continue where you fell with full light and 2 hearts')));
         if (pack.grantPet) { const it = SHOP_ITEMS.find(i => i.id === 'pet'); rows.push(row(shopIco('🦋'), '253,224,71', tr('Yoldaş Ateşböceği', 'Companion Firefly'), tr('Kalıcı: yakındaki ateşböceklerini otomatik toplar', 'Permanent: auto-collects nearby fireflies'), (save.shopLevels && save.shopLevels.pet) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
         if (pack.unlockTrail) { const tl = TRAIL_ITEMS.find(t => t.id === pack.unlockTrail); if (tl) rows.push(row(shopIco(tl.icon), '167,139,250', isEn() ? tl.nameEn : tl.name, tr('Karakterinin arkasında kalan özel iz', 'A special trail behind your hero'), (save.unlockedTrails || []).includes(tl.id) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
@@ -4962,10 +4981,7 @@
               mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Bu böcek', 'This firefly')}</span>`, on, () => setSkin(true));
             } else {
               const pk = ffPackList().find(x => x.ff === ch.id), price = (MONET.prices && MONET.prices[pk.id]) || (isEn() ? pk.priceEn : pk.price);
-              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Ateş böceği tasarımı', 'Firefly design')}</span><b>${price}</b>`, false, () => {
-                if (TEST_SKINS && !(MONET.native && MONET.ready)) { applyPack(pk, true); showShopToast(tr('TEST: tasarım ücretsiz açıldı', 'TEST: design unlocked for free')); }
-                else monetBuy(pk);
-              });
+              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr(pk.name, pk.nameEn)}</span><b>${price}</b>`, false, () => openPackModal(pk));
             }
             if (bar.children.length) row.appendChild(bar);
             shopList.appendChild(row);
@@ -5066,7 +5082,7 @@
             shopList.appendChild(row);
           });
         } else {
-          STORE_PACKS.forEach(pack => {
+          STORE_PACKS.filter(pk => pk.isAd).forEach(pack => {
             const bought = pack.once && (save.boughtPacks || []).includes(pack.id);
             const row = document.createElement('div');
             row.className = 'shop-item';
@@ -5090,6 +5106,22 @@
             row.appendChild(btn);
             shopList.appendChild(row);
           });
+          const grid = document.createElement('div'); grid.className = 'pk-grid';
+          const priceOf = pk => MONET.prices[pk.id] || (isEn() ? pk.priceEn : pk.price);
+          const tile = (pk, id) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'pk-card';
+            const have = !pk || ffOwned(id), src = `img/pk_${id}.webp`;
+            b.innerHTML = `<img src="${src}" alt="${pk ? tr(pk.name, pk.nameEn) : 'Solis'}"><i style="--fx:${CARD_RGB[id]};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></i>` + (pk ? `<span class="pk-e">${pk.essence} ${tr('Elmas', 'Diamonds')}</span><span class="pk-p">${have ? tr('Alındı ✓', 'Owned ✓') : priceOf(pk)}</span>` : '');
+            if (pk && !have) b.addEventListener('click', () => openPackModal(pk)); else b.disabled = true;
+            grid.appendChild(b);
+          };
+          tile(null, 'lumi'); ffPackList().forEach(pk => tile(pk, pk.ff));
+          shopList.appendChild(grid);
+          const all = document.createElement('button'), got = (save.boughtPacks || []).includes('ff_all');
+          all.type = 'button'; all.className = 'pk-all';
+          all.innerHTML = `<span><b>${tr('HEPSİ BİR ARADA', 'ALL IN ONE')}</b><small>${tr('9 karakter • 9 ateş böceği • 1.000 Elmas', '9 heroes • 9 fireflies • 1,000 Diamonds')}</small></span><em>${got ? tr('Alındı ✓', 'Owned ✓') : priceOf(FF_ALL)}</em>`;
+          if (!got) all.addEventListener('click', () => openPackModal(FF_ALL)); else all.disabled = true;
+          shopList.appendChild(all);
         }
       }
 
@@ -5601,8 +5633,12 @@
       const FF_IDS = ['lumi', 'fox', 'owl', 'shroom', 'star', 'dragon', 'sakura', 'pumpkin', 'coral', 'phoenix'];
       const SKIN_IMG = {}, SKIN_FRAMES = {};
       FF_IDS.forEach(id => { const im = new Image(); im.src = 'img/ff_' + id + '.webp'; SKIN_IMG[id] = im; });
-      const ffPackList = () => FF_IDS.filter(id => id !== 'lumi').map(id => { const ch = CHARACTERS.find(c => c.id === id), big = id === 'phoenix'; return { id: 'ff_' + id, ff: id, once: true, price: big ? '₺49,99' : '₺29,99', priceEn: big ? '$1.99' : '$0.99', name: ch.name + ' Ateş Böceği', nameEn: ch.name + ' Firefly' }; });
-      function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id); }
+      // Karakter paketleri: karakter + ateş böceği + Elmas (hepsi bir kez alınır)
+      const FF_FIYAT = { fox: ['39,99 TL', '$0.99', 100], owl: ['39,99 TL', '$0.99', 100], shroom: ['39,99 TL', '$0.99', 100], star: ['69,99 TL', '$1.99', 150], dragon: ['69,99 TL', '$1.99', 150], sakura: ['69,99 TL', '$1.99', 150], pumpkin: ['99,99 TL', '$2.99', 250], coral: ['99,99 TL', '$2.99', 250], phoenix: ['149,99 TL', '$4.99', 400] };
+      const ffPackList = () => FF_IDS.filter(id => id !== 'lumi').map(id => { const ch = CHARACTERS.find(c => c.id === id), f = FF_FIYAT[id]; return { id: 'ff_' + id, ff: id, unlockChar: id, once: true, icon: '🎁', price: f[0], priceEn: f[1], essence: f[2], name: ch.name + ' Paketi', nameEn: ch.name + ' Pack' }; });
+      const FF_ALL = { id: 'ff_all', ffAll: true, once: true, icon: '🎁', price: '349,99 TL', priceEn: '$9.99', essence: 1000, name: 'Hepsi Bir Arada', nameEn: 'All In One' };
+      const ffSales = () => ffPackList().concat(FF_ALL);
+      function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id) || (save.boughtPacks || []).includes('ff_all'); }
       // Toplanan ateş böcekleri her zaman oynanan karakterle uyumlu: onun tasarımı alınmışsa (ve kapatılmadıysa) o, yoksa normal
       function bugSkin() { const id = selectedCharId; return ffOwned(id) && !(save.bugOff && save.bugOff[id]) ? id : null; }
       // kart ışığı: her kartın kendi rengi
