@@ -1432,6 +1432,7 @@
     #tabChars.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
     .shop-item.pot { border-image-source: url(img/ui_row_norm_plain.webp) !important; } /* ikon kendi çerçevesiyle gelir */
     #shopList .shop-item.pot .pot-ico { flex: 0 0 auto; display: block; width: 74px; height: 79px; }
+    #shopList .shop-item.pot .pot-ico.sq { height: 74px; }
     #shopList .shop-item.pot .shop-item-left { gap: 14px !important; padding-left: 0 !important; }
     #tabPotions .tab-ico { width: 40px; height: 38px; margin-top: -6px; margin-bottom: -1px; }
     #tabPotions .tab-ico .mi { object-fit: contain; }
@@ -1766,7 +1767,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v292</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v293</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -5047,10 +5048,10 @@
             const maxed = curLv >= item.maxLv;
             const cost = item.baseCost + curLv * item.stepCost;
             const row = document.createElement('div');
-            row.className = 'shop-item';
+            row.className = 'shop-item pot';
             row.innerHTML = `
               <div class="shop-item-left">
-                <div class="shop-icon">${shopIco(item.icon)}</div>
+                <img class="pot-ico sq" src="img/kl_${item.id}.webp" alt="">
                 <div>
                   <div class="shop-name">${isEn() ? item.nameEn : item.name} <span style="font-size:11px;color:#fde68a;">(${tr('Sv.', 'Lv.')}${curLv}/${item.maxLv})</span></div>
                   <div class="shop-desc">${isEn() ? item.descEn : item.desc}</div>
@@ -5105,10 +5106,10 @@
             const owned = (save.unlockedTrails || ['classic']).includes(tl.id);
             const equipped = (save.selectedTrail || 'classic') === tl.id;
             const row = document.createElement('div');
-            row.className = 'shop-item';
+            row.className = 'shop-item pot';
             row.innerHTML = `
               <div class="shop-item-left">
-                <div class="shop-icon">${shopIco(tl.icon)}</div>
+                <img class="pot-ico sq" src="img/tr_${tl.id}.webp" alt="">
                 <div>
                   <div class="shop-name">${isEn() ? tl.nameEn : tl.name}</div>
                   <div class="shop-desc">${isEn() ? tl.descEn : tl.desc}</div>
@@ -5148,11 +5149,11 @@
           STORE_PACKS.filter(pk => pk.isAd).forEach(pack => {
             const bought = pack.once && (save.boughtPacks || []).includes(pack.id);
             const row = document.createElement('div');
-            row.className = 'shop-item';
+            row.className = 'shop-item pot';
             const bdg = isEn() ? pack.badgeEn : pack.badge;
             row.innerHTML = `
               <div class="shop-item-left">
-                <div class="shop-icon">${shopIco(pack.icon)}</div>
+                <img class="pot-ico" src="img/hm_doubleEssence.webp" alt="">
                 <div>
                   <div class="shop-name">${isEn() ? pack.nameEn : pack.name}${bdg ? `<span class="pack-badge">${bdg}</span>` : ''}</div>
                   <div class="shop-desc">${isEn() ? pack.descEn : pack.desc}</div>
@@ -5209,6 +5210,8 @@
       { const ic = document.querySelector('#tabChars .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_phoenix.webp" alt="">'; } // karakter sekmesi: Phoenix
       { const ic = document.querySelector('#tabPotions .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_moves.webp" alt="">'; } // ekstra hamle sekmesi: patlama yıldızı
       { const ic = document.querySelector('#tabGems .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_gems.webp?v=2" alt="">'; tabGems.style.setProperty('--c', '45,212,191'); }
+      { const ic = document.querySelector('#tabItems .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_perm.webp" alt="">'; }
+      { const ic = document.querySelector('#tabTrails .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_trails.webp" alt="">'; }
       { const ic = document.querySelector('#tabPacks .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_packs.webp" alt="">'; } // paketler sekmesi: elmas sandığı
       // --- Update Loop (including LIVE Animated Background Demo on Main Menu!) ---
       let shadowSpawnTimer = 3.5, flySpawnTimer = 1.2, lanternTimer = 11, powerupTimer = 14;
