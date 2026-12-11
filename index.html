@@ -1775,7 +1775,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v299</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v300</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -3413,7 +3413,7 @@
         c.restore();
       }
       const LANT_IMG = { on: new Image(), off: new Image(), ok: 0 };
-      LANT_IMG.on.src = 'img/fener_lit.webp'; LANT_IMG.off.src = 'img/fener_off.webp';
+      LANT_IMG.on.src = 'img/fener_lit2.webp'; LANT_IMG.off.src = 'img/fener_off2.webp';
       LANT_IMG.on.onload = () => { LANT_IMG.ok |= 1; }; LANT_IMG.off.onload = () => { LANT_IMG.ok |= 2; };
       function drawLantern(c, l, t) {
         const bi = (l.bi | 0) % 8, st = LANTERN_STYLE[bi], lit = l.lit, ph = l.x * 0.07, sw = Math.sin(t * 1.6 + ph);
