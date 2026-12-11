@@ -1420,6 +1420,9 @@
     .pk-all b { display: block; font-family: var(--font-title); font-weight: 400; font-size: 19px; color: #f6d98a; }
     .pk-all small { display: block; font-size: 11px; }
     .pk-all em { font-style: normal; font-weight: 800; white-space: nowrap; padding: 8px 12px; border-radius: 9px; background: linear-gradient(180deg, #ffe08a, #e0a52c); color: #3a2206; }
+    /* ikon çerçevesi yazıya yapışmasın */
+    #shopList .shop-item:not(.chr) .shop-item-left { gap: 16px !important; padding-left: 4px !important; flex: 1 1 auto; min-width: 0; }
+    #shopList .shop-item:not(.chr) .shop-item-left .shop-icon { flex: 0 0 auto; }
     #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
@@ -1732,7 +1735,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v273</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v274</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -1955,7 +1958,7 @@
         unlockedChars: ['lumi', 'fox', 'owl', 'shroom', 'star', 'dragon', 'sakura', 'pumpkin', 'coral', 'phoenix'],
         enabledShadows: ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem'],
         shopLevels: { maxHp: 0, blastRadius: 0, blastCd: 0, magnet: 0, greed: 0, startShield: 0, pet: 0, doubleBlast: 0, slowAura: 0 },
-        consumables: { revive: 0, doubleEssence: 0 },
+        consumables: { revive: 0, doubleEssence: 0, extraLife: 0, shield: 0, readyBlast: 0, magnet: 0 },
         selectedTrail: 'classic',
         unlockedTrails: ['classic'],
         vip: false,
@@ -2110,8 +2113,14 @@
       ];
 
       // --- Consumables (Potions & Revives) ---
+      // Ek hamleler: Diriliş Taşı elle, diğerleri sıradaki oyunun başında kendiliğinden (birer tane) kullanılır
       const CONSUMABLE_ITEMS = [
-        { id: 'revive',        icon: '💎', name: 'Diriliş Taşı', nameEn: 'Revive Stone', desc: 'Ölünce kaldığın bölümden tam ışık ve 2 canla devam et!', descEn: 'Continue right where you fell with full light and 2 hearts!', cost: 35 }
+        { id: 'revive',        icon: '💎', name: 'Diriliş Taşı',   nameEn: 'Revive Stone',   desc: 'Ölünce kaldığın bölümden tam ışık ve 2 canla devam et!', descEn: 'Continue right where you fell with full light and 2 hearts!', cost: 35 },
+        { id: 'extraLife',     icon: '❤️', name: 'Ekstra Can',      nameEn: 'Extra Heart',    desc: 'Sıradaki oyuna +1 canla başla.', descEn: 'Start the next run with +1 heart.', cost: 25 },
+        { id: 'shield',        icon: '🛡️', name: 'Hazır Kalkan',    nameEn: 'Ready Shield',   desc: 'Sıradaki oyuna 1 darbe emen kalkanla başla.', descEn: 'Start the next run with a shield that absorbs 1 hit.', cost: 20 },
+        { id: 'readyBlast',    icon: '⚡', name: 'Hazır Patlama',   nameEn: 'Ready Blast',    desc: 'Sıradaki oyuna patlaman dolu olarak başla.', descEn: 'Start the next run with your blast charged.', cost: 15 },
+        { id: 'magnet',        icon: '🧲', name: 'Mıknatıs',        nameEn: 'Magnet',         desc: 'Sıradaki oyunun ilk 30 saniyesinde böcekler sana gelsin.', descEn: 'Fireflies fly to you for the first 30 seconds.', cost: 15 },
+        { id: 'doubleEssence', icon: '🧪', name: '2x Elmas İksiri', nameEn: '2x Diamond Potion', desc: 'Sıradaki oyunda kazandığın Elmas 2 katına çıkar.', descEn: 'Doubles Diamonds earned in the next run.', cost: 40 }
       ];
 
       // --- Cosmetic Trails ---
@@ -4283,14 +4292,14 @@
         const DEVAM_SIRA = ['rad', 'drain', 'cd', 'heal', 'shield', 'spd', 'rad', 'mag', 'drain', 'heal', 'cd', 'rad'];
         DEVAM_SIRA.slice(0, devamN).forEach(id => RUN_UPGRADES.find(u => u.id === id).apply());
 
-        // Auto-activate 2x Diamond Potion if player owns one!
-        doubleEssenceActive = false;
-        if ((save.consumables.doubleEssence || 0) > 0) {
-          save.consumables.doubleEssence--;
-          doubleEssenceActive = true;
-          persistSave();
-          showBanner('2x ELMAS İKSİRİ AKTİF!', 'Bu turda kazandığın tüm Elmaslar 2 katına çıkacak!');
-        }
+        // Stoktaki ek hamleler bu turda kullanılır
+        const used = [], useItem = id => { if ((save.consumables[id] || 0) <= 0) return false; save.consumables[id]--; const it = CONSUMABLE_ITEMS.find(c => c.id === id); used.push(isEn() ? it.nameEn : it.name); return true; };
+        doubleEssenceActive = useItem('doubleEssence');
+        if (useItem('extraLife')) { maxLives++; lives++; }
+        if (!player.shield && useItem('shield')) player.shield = true;
+        if (player.charges < 1 && useItem('readyBlast')) player.charges = 1;
+        if (useItem('magnet')) magnetTimer = 30;
+        if (used.length) persistSave();
         pointer.x = W / 2; pointer.y = H / 2;
 
         fireflies = []; shadows = []; respawnQueue = []; lanterns = []; powerups = [];
@@ -4303,6 +4312,7 @@
         scoreEl.textContent = '0'; updateLevelBadge(); xpBar.style.width = '0%'; powerLabel.textContent = 'Güç: x1.0';
         renderLives(); bossBarWrap.classList.remove('show'); comboEl.classList.remove('show'); levelBanner.classList.remove('show');
         startScreen.classList.add('hidden'); overScreen.classList.add('hidden'); shopScreen.classList.add('hidden'); upgradeScreen.classList.add('hidden');
+        if (used.length) showBanner(tr('EK HAMLE AKTİF!', 'EXTRA MOVE ACTIVE!'), used.join(' • '));
         document.body.classList.remove('in-menu');
         menuDrawer.classList.remove('open');
         save.stats.runs = (save.stats.runs || 0) + 1;
