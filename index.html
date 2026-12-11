@@ -1711,7 +1711,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v266</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v267</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4851,7 +4851,7 @@
         if (pack.once) save.boughtPacks.push(pack.id);
         if (pack.ff) { // görünüm alınınca karakter de açılır ve görünüm takılır
           if (!save.unlockedChars.includes(pack.ff)) save.unlockedChars.push(pack.ff);
-          selectedCharId = pack.ff; save.selectedChar = pack.ff; save.bugSkin = pack.ff;
+          selectedCharId = pack.ff; save.selectedChar = pack.ff; if (save.bugOff) delete save.bugOff[pack.ff];
         }
         persistSave();
         playLevelUp();
@@ -4947,11 +4947,11 @@
             row.appendChild(left); row.appendChild(btn);
             const bar = document.createElement('div'); bar.className = 'ff-bar';
             const mk = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ff-btn' + (on ? ' on' : ''); b.innerHTML = label; b.addEventListener('click', fn); bar.appendChild(b); };
-            const setSkin = v => { save.bugSkin = v; persistSave(); renderShop(); };
+            const setSkin = v => { if (!save.bugOff) save.bugOff = {}; save.bugOff[ch.id] = !v; persistSave(); renderShop(); };
             if (ffOwned(ch.id)) {
-              const on = bugSkin() === ch.id;
-              mk(tr('Normal böcek', 'Normal firefly'), !on, () => setSkin(null));
-              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Bu böcek', 'This firefly')}</span>`, on, () => setSkin(ch.id));
+              const on = !(save.bugOff && save.bugOff[ch.id]);
+              mk(tr('Normal böcek', 'Normal firefly'), !on, () => setSkin(false));
+              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Bu böcek', 'This firefly')}</span>`, on, () => setSkin(true));
             } else {
               const pk = ffPackList().find(x => x.ff === ch.id), price = (MONET.prices && MONET.prices[pk.id]) || (isEn() ? pk.priceEn : pk.price);
               mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Ateş böceği tasarımı', 'Firefly design')}</span><b>${price}</b>`, false, () => {
@@ -5595,11 +5595,8 @@
       FF_IDS.forEach(id => { const im = new Image(); im.src = 'img/ff_' + id + '.webp'; SKIN_IMG[id] = im; });
       const ffPackList = () => FF_IDS.filter(id => id !== 'lumi').map(id => { const ch = CHARACTERS.find(c => c.id === id), big = id === 'phoenix'; return { id: 'ff_' + id, ff: id, once: true, price: big ? '₺49,99' : '₺29,99', priceEn: big ? '$1.99' : '$0.99', name: ch.name + ' Ateş Böceği', nameEn: ch.name + ' Firefly' }; });
       function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id); }
-      // Seçili tasarım haritada toplanan ateş böceklerine uygulanır; karakter değişmez
-      function bugSkin() {
-        if (save.bugSkin === undefined) save.bugSkin = Object.keys(save.ffOn || {}).find(k => save.ffOn[k]) || null; // eski seçim buraya taşınır
-        return save.bugSkin && ffOwned(save.bugSkin) ? save.bugSkin : null;
-      }
+      // Toplanan ateş böcekleri her zaman oynanan karakterle uyumlu: onun tasarımı alınmışsa (ve kapatılmadıysa) o, yoksa normal
+      function bugSkin() { const id = selectedCharId; return ffOwned(id) && !(save.bugOff && save.bugOff[id]) ? id : null; }
       const cardSrc = id => 'img/card_' + id + '.webp';
       function skinFrames(id) { // kanat kareleri bir kez hazırlanır
         const im = SKIN_IMG[id]; let set = SKIN_FRAMES[id];
