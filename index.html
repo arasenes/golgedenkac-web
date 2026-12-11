@@ -4851,7 +4851,7 @@
         if (pack.once) save.boughtPacks.push(pack.id);
         if (pack.ff) { // görünüm alınınca karakter de açılır ve görünüm takılır
           if (!save.unlockedChars.includes(pack.ff)) save.unlockedChars.push(pack.ff);
-          selectedCharId = pack.ff; save.selectedChar = pack.ff; if (!save.ffOn) save.ffOn = {}; save.ffOn[pack.ff] = true;
+          selectedCharId = pack.ff; save.selectedChar = pack.ff; save.bugSkin = pack.ff;
         }
         persistSave();
         playLevelUp();
@@ -4947,13 +4947,15 @@
             row.appendChild(left); row.appendChild(btn);
             const bar = document.createElement('div'); bar.className = 'ff-bar';
             const mk = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ff-btn' + (on ? ' on' : ''); b.innerHTML = label; b.addEventListener('click', fn); bar.appendChild(b); };
-            const setSkin = v => { if (!save.ffOn) save.ffOn = {}; save.ffOn[ch.id] = v; persistSave(); updateHeroSpotlight(); renderShop(); };
+            const setSkin = v => { save.bugSkin = v; persistSave(); renderShop(); };
             if (ffOwned(ch.id)) {
-              if (owned) { mk(tr('Normal', 'Normal'), !ffOn(ch.id), () => setSkin(false)); mk(tr('Ateş Böceği', 'Firefly'), ffOn(ch.id), () => setSkin(true)); }
+              const on = bugSkin() === ch.id;
+              mk(tr('Normal böcek', 'Normal firefly'), !on, () => setSkin(null));
+              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Bu böcek', 'This firefly')}</span>`, on, () => setSkin(ch.id));
             } else {
               const pk = ffPackList().find(x => x.ff === ch.id), price = (MONET.prices && MONET.prices[pk.id]) || (isEn() ? pk.priceEn : pk.price);
-              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Ateş Böceği görünümü', 'Firefly look')}</span><b>${price}</b>`, false, () => {
-                if (TEST_SKINS && !(MONET.native && MONET.ready)) { applyPack(pk, true); showShopToast(tr('TEST: görünüm ücretsiz açıldı', 'TEST: look unlocked for free')); }
+              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Ateş böceği tasarımı', 'Firefly design')}</span><b>${price}</b>`, false, () => {
+                if (TEST_SKINS && !(MONET.native && MONET.ready)) { applyPack(pk, true); showShopToast(tr('TEST: tasarım ücretsiz açıldı', 'TEST: design unlocked for free')); }
                 else monetBuy(pk);
               });
             }
@@ -5593,28 +5595,22 @@
       FF_IDS.forEach(id => { const im = new Image(); im.src = 'img/ff_' + id + '.webp'; SKIN_IMG[id] = im; });
       const ffPackList = () => FF_IDS.filter(id => id !== 'lumi').map(id => { const ch = CHARACTERS.find(c => c.id === id), big = id === 'phoenix'; return { id: 'ff_' + id, ff: id, once: true, price: big ? '₺49,99' : '₺29,99', priceEn: big ? '$1.99' : '$0.99', name: ch.name + ' Ateş Böceği', nameEn: ch.name + ' Firefly' }; });
       function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id); }
-      function ffOn(id) { return ffOwned(id) && !!(save.ffOn && save.ffOn[id]); }
-      const cardSrc = id => (ffOn(id) ? 'img/ffc_' : 'img/card_') + id + '.webp';
-      function drawFireflySkin(c, charId, x, y, scale, t, lookX, walkPhase) {
-        const im = SKIN_IMG[charId], NF = 16; let set = SKIN_FRAMES[charId];
-        if (!set) { // kanat kareleri bir kez hazırlanır
-          const iw = Math.round(im.naturalWidth * 0.65), ih = Math.round(im.naturalHeight * 0.65), pad = Math.ceil(ih * 0.14), cfg = { amp: 0.085, body: 0.17 };
-          set = SKIN_FRAMES[charId] = { iw, ih, pad, f: [] };
-          const base = document.createElement('canvas'); base.width = iw; base.height = ih; base.getContext('2d').drawImage(im, 0, 0, iw, ih);
-          Object.defineProperties(base, { naturalWidth: { value: iw }, naturalHeight: { value: ih } });
-          for (let i = 0; i < NF; i++) { const cv = document.createElement('canvas'); cv.width = iw; cv.height = ih + pad * 2; const g = cv.getContext('2d'); g.translate(iw / 2, ih / 2 + pad); drawFlap(g, base, cfg, iw, ih, i / NF * 6.2832); set.f.push(cv); }
-        }
-        const rs = rigWalk['ff_' + charId] || (rigWalk['ff_' + charId] = { wp: walkPhase || 0, at: -1e9, ph: 0, last: performance.now() }), nowMs = performance.now();
-        if (Math.abs((walkPhase || 0) - rs.wp) > 0.001) { rs.wp = walkPhase; rs.at = nowMs; }
-        const moving = !HERO_STILL && nowMs - rs.at < 140, dtS = Math.min(0.1, (nowMs - rs.last) / 1000); rs.last = nowMs;
-        rs.ph = (rs.ph + dtS * (moving ? 3.2 : HERO_STILL || HERO_SLOW ? 0.8 : 1.7)) % 1;
-        const k = Math.min((charFxOn ? 70 : 62) * scale / set.ih, (charFxOn ? 90 : 70) * scale / set.iw), dw = set.iw * k, dh = set.ih * k;
-        const bob = HERO_STILL ? Math.sin(t * 1.4) * 0.45 * scale : Math.sin(t * (moving ? 7 : 3)) * 2.1 * scale, cy = y - 15 * scale + bob;
-        if (!HERO_STILL) { c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 20 * scale, 11 * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore(); }
-        c.save(); c.globalCompositeOperation = 'lighter'; const gc = CHR_GLOW[charId] || '255,225,120', g = c.createRadialGradient(x, cy + dh * 0.22, 1, x, cy + dh * 0.22, 26 * scale); g.addColorStop(0, `rgba(${gc},0.45)`); g.addColorStop(1, `rgba(${gc},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, cy + dh * 0.22, 26 * scale, 0, 6.2832); c.fill(); c.restore();
-        c.save(); c.translate(x, cy); if (lookX < -0.15) c.scale(-1, 1);
-        c.drawImage(set.f[Math.floor(rs.ph * NF) % NF], -dw / 2, -dh / 2 - set.pad * k, dw, (set.ih + set.pad * 2) * k); c.restore();
-        if (charFxOn) charBox = { dx: 0, dy: -15 * scale + bob, r: dh * 0.46 };
+      // Seçili tasarım haritada toplanan ateş böceklerine uygulanır; karakter değişmez
+      function bugSkin() {
+        if (save.bugSkin === undefined) save.bugSkin = Object.keys(save.ffOn || {}).find(k => save.ffOn[k]) || null; // eski seçim buraya taşınır
+        return save.bugSkin && ffOwned(save.bugSkin) ? save.bugSkin : null;
+      }
+      const cardSrc = id => 'img/card_' + id + '.webp';
+      function skinFrames(id) { // kanat kareleri bir kez hazırlanır
+        const im = SKIN_IMG[id]; let set = SKIN_FRAMES[id];
+        if (set) return set;
+        if (!im.complete || !im.naturalWidth) return null;
+        const iw = 150, ih = Math.round(150 * im.naturalHeight / im.naturalWidth), pad = Math.ceil(ih * 0.14), cfg = { amp: 0.085, body: 0.17 };
+        set = SKIN_FRAMES[id] = { iw, ih, pad, f: [] };
+        const base = document.createElement('canvas'); base.width = iw; base.height = ih; base.getContext('2d').drawImage(im, 0, 0, iw, ih);
+        Object.defineProperties(base, { naturalWidth: { value: iw }, naturalHeight: { value: ih } });
+        for (let i = 0; i < 12; i++) { const cv = document.createElement('canvas'); cv.width = iw; cv.height = ih + pad * 2; const g = cv.getContext('2d'); g.translate(iw / 2, ih / 2 + pad); drawFlap(g, base, cfg, iw, ih, i / 12 * 6.2832); set.f.push(cv); }
+        return set;
       }
       const CHR_T = { lumi: [1.33, .65], fox: [1.33, .65], owl: [1.33, .65], star: [1.1, .65], sakura: [1.05, .58], pumpkin: [1.55, .6], phoenix: [1.5, .85], shroom: [3.0, 1.25], dragon: [3.0, 1.2], coral: [1.55, .6] };
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
@@ -5760,7 +5756,6 @@
         return (im._sg = g);
       }
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
-        if (ffOn(charId) && SKIN_IMG[charId].complete && SKIN_IMG[charId].naturalWidth) { drawFireflySkin(c, charId, x, y, scale, t, lookX, walkPhase); return; }
         const idle = CHR_A[charId];
         if (idle && idle.complete && idle.naturalWidth) { // uçan ruhlar: durunca süzülme şeridi, hareket edince uçuş şeridi
           const rk = (HERO_SLOW ? 'm_' : 's_') + charId, rs = rigWalk[rk] || (rigWalk[rk] = { wp: walkPhase || 0, at: -1e9, fly: 0, ph: 0, last: performance.now() }), nowMs = performance.now();
@@ -6432,6 +6427,14 @@
       // Gemini ateş böceği: atlas = [gövde, sol kanat, sağ kanat]; kanatlar kökünden çırpılır
       const FF_IMG = { n: new Image(), s: new Image() }; FF_IMG.n.src = 'img/ff_fly.webp'; FF_IMG.s.src = 'img/ff_superfly.webp';
       function drawBug(f, t, sup) {
+        const sk = bugSkin(), set = sk && skinFrames(sk);
+        if (set) { // satın alınan tasarım; süper böcek daha büyük ve parıltılı
+          const W = sup ? 62 : 46, k = W / set.iw, bob = Math.sin(t * 3 + f.phase) * 2.5, ph = (t * 5 + f.phase) % 1;
+          ctx.save(); ctx.translate(f.x, f.y + bob); ctx.rotate(Math.sin(t * 1.7 + f.phase) * 0.16);
+          ctx.drawImage(set.f[Math.floor((ph + 1) % 1 * 12) % 12], -W / 2, -set.ih * k / 2 - set.pad * k, W, (set.ih + set.pad * 2) * k);
+          if (sup) for (let i = 0; i < 3; i++) { const g = t * 2 + i * 2.094; lanternGlint(ctx, Math.cos(g) * 34, Math.sin(g) * 22, 3.5, '#fff7cc', 0.9); }
+          ctx.restore(); return true;
+        }
         const im = sup ? FF_IMG.s : FF_IMG.n;
         if (!im.complete || !im.naturalWidth) return false;
         const fw = im.naturalWidth / 3, fh = im.naturalHeight, W2 = sup ? 62 : 46, H2 = W2 * fh / fw;
@@ -6451,7 +6454,7 @@
         ctx.restore(); return true;
       }
       function drawWingedFirefly(f, t) {
-        const sup = !!f.super, C = ffCols(f), rgb = C.rgb, pulse = 0.72 + 0.28 * Math.sin(t * 4 + f.phase);
+        const sup = !!f.super, C = ffCols(f), sk = bugSkin(), rgb = (sk && CHR_GLOW[sk]) || C.rgb, pulse = 0.72 + 0.28 * Math.sin(t * 4 + f.phase);
         const flap = Math.sin(t * 28 + f.phase) * 0.38, glowR = (sup ? 44 : 30) * (0.9 + 0.1 * pulse);
         const g = ctx.createRadialGradient(f.x, f.y + 4, 1, f.x, f.y + 4, glowR);
         g.addColorStop(0, `rgba(${rgb},${0.8 * pulse + 0.15})`); g.addColorStop(0.45, `rgba(${rgb},0.28)`); g.addColorStop(1, `rgba(${rgb},0)`);
