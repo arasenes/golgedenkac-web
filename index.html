@@ -1767,7 +1767,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v293</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v294</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -5607,6 +5607,8 @@
           }
         }
 
+        // Gölgeler de karakterin inemediği alt bölgeye inemez (telefonda patlama ve joystick alanı)
+        if (LOWFX) { const alt = playMaxY(); for (const s of shadows) if (s.y > alt) { s.y = alt; if (s.knockVy > 0) s.knockVy = 0; if (s.dashVy > 0) s.dashVy = 0; } }
         if (frenzyT > 0) frenzyT = Math.max(0, frenzyT - dt);
         if (chillTimer > 0) chillTimer -= dt;
         if (chillMsgT > 0) chillMsgT -= dt;
