@@ -1298,7 +1298,9 @@
     .buy-btn:disabled, .buy-btn.owned:disabled { border-image-source: url(img/ui_pill.webp) !important; border-image-slice: 40 fill !important; opacity: 1 !important; filter: none !important; color: #8fe8b8 !important; }
     #startScreen:not(.hidden) { display: block !important; overflow-y: auto; text-align: center; padding: 14px 0 20px !important; }
     #startScreen .menu-shell { margin: 0 auto !important; position: relative; z-index: 1; }
-    #menuFx { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    #menuVid, #menuShade { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    #menuVid { object-fit: cover; }
+    #menuShade { background: linear-gradient(180deg, rgba(4,8,16,0.50) 0%, rgba(4,8,16,0.18) 38%, rgba(4,8,16,0.62) 100%); }
     #langQuickBtn { z-index: 2; }
     .shop-tabs { gap: 3px !important; }
     .shop-tab { font-size: 10px !important; }
@@ -1645,7 +1647,8 @@
 
   <!-- Start Screen (Classic Game Menu over Live Animated Forest!) -->
   <div class="overlay" id="startScreen">
-    <canvas id="menuFx" aria-hidden="true"></canvas>
+    <video id="menuVid" src="img/menuv.mp4" poster="img/map1.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+    <div id="menuShade" aria-hidden="true"></div>
     <button type="button" class="toggle-pill" id="langQuickBtn" style="font-size:11px;padding:4px 10px;flex-shrink:0;" title="Dil / Language">🌐 TR</button>
     <div class="menu-shell">
       <div class="menu-rail">
@@ -1763,7 +1766,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v291</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v292</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7054,44 +7057,15 @@
       paintForestEnvironment();
       seedMenuShadows();
       iconifyNodes(document.body);
-      // Ana menü arka planı: süzülen sis, ışık böcekleri ve seçili karakterin uçan böcekleri
+      // Ana menü arka plan videosu: yalnız menü açıkken oynar
       (() => {
-        const cv = document.getElementById('menuFx'), menu = document.getElementById('startScreen'), g = cv.getContext('2d');
-        const R = Math.random, TAU = Math.PI * 2;
-        const dot = (rgb) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.18, `rgba(${rgb},0.75)`); gr.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c; };
-        const warm = dot('255,214,110'), cool = dot('130,240,215'), mist = dot('120,205,195');
-        const sparks = Array.from({ length: 34 }, (_, i) => ({ x: R(), y: R(), s: 8 + R() * 20, p: R() * TAU, v: 0.004 + R() * 0.012, w: 0.25 + R() * 0.7, img: i % 3 ? warm : cool }));
-        const fogs = Array.from({ length: 7 }, (_, i) => ({ x: R(), y: 0.3 + i * 0.11, w: 0.9 + R() * 0.8, v: (i % 2 ? -1 : 1) * (0.008 + R() * 0.014), a: 0.13 + R() * 0.1 }));
-        // kenarlarda dolaşan büyük böcekler (kartın ve düğmelerin üstünü kapatmaz: arkada kalır)
-        const bugs = [[0.1, 0.17], [0.9, 0.3], [0.08, 0.6], [0.93, 0.72], [0.28, 0.9], [0.76, 0.93]].map(([x, y], i) => ({ x, y, p: R() * TAU, k: 0.5 + R() * 0.45, s: 36 + (i % 3) * 8 }));
-        const draw = (t) => {
-          requestAnimationFrame(draw);
-          if (menu.classList.contains('hidden')) return;
-          const W = cv.clientWidth, H = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
-          if (!W || !H) return;
-          if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-          g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-          const T = t / 1000;
-          for (const f of fogs) { const fw = W * f.w, x = (((f.x + T * f.v) % 1.8) + 1.8) % 1.8 - 0.4; g.globalAlpha = f.a; g.drawImage(mist, x * W - fw / 2, f.y * H - fw * 0.14 + Math.sin(T * 0.3 + f.y * 9) * 12, fw, fw * 0.28); }
-          g.globalCompositeOperation = 'lighter';
-          for (const s of sparks) {
-            const y = (((s.y - T * s.v) % 1) + 1) % 1, x = s.x * W + Math.sin(T * s.w + s.p) * 26;
-            g.globalAlpha = 0.2 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(T * (1 + s.w) + s.p), 2);
-            g.drawImage(s.img, x - s.s / 2, y * H + Math.cos(T * s.w * 1.3 + s.p) * 18 - s.s / 2, s.s, s.s);
-          }
-          const skin = bugSkin(), set = skin && skinFrames(skin);
-          for (let i = 0; i < bugs.length; i++) {
-            const b = bugs[i], a = T * b.k + b.p, x = b.x * W + Math.sin(a) * 30 + Math.sin(a * 2.7) * 8, y = b.y * H + Math.cos(a * 1.4) * 34;
-            g.globalAlpha = 0.55 + 0.2 * Math.sin(T * 3 + b.p); g.drawImage(warm, x - b.s * 0.8, y - b.s * 0.6, b.s * 1.6, b.s * 1.6);
-            g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-            g.save(); g.translate(x, y); g.rotate(Math.cos(a) * 0.22);
-            if (set) { const fr = set.f[Math.floor(T * 18 + i * 5) % set.f.length], w = b.s * 1.25, k = w / set.iw; g.drawImage(fr, -w / 2, -fr.height * k / 2, w, fr.height * k); }
-            else if (FF_IMG.n.complete && FF_IMG.n.naturalWidth) { const w = b.s, h = w * FF_IMG.n.naturalHeight / FF_IMG.n.naturalWidth, flap = 0.86 + 0.14 * Math.abs(Math.sin(T * 14 + i)); g.drawImage(FF_IMG.n, -w * flap / 2, -h / 2, w * flap, h); }
-            g.restore(); g.globalCompositeOperation = 'lighter';
-          }
-          g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        };
-        requestAnimationFrame(draw);
+        const v = document.getElementById('menuVid'), menu = document.getElementById('startScreen');
+        v.muted = true;
+        const sync = () => { if (menu.classList.contains('hidden') || document.hidden) v.pause(); else if (v.paused) { const p = v.play(); if (p) p.catch(() => {}); } };
+        new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['class'] });
+        document.addEventListener('visibilitychange', sync);
+        window.addEventListener('pointerdown', sync);
+        sync();
       })();
       requestAnimationFrame(loop);
     })();
