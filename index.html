@@ -1292,8 +1292,8 @@
     .shop-item.chr { border-image-source: url(img/ui_row_norm_plain.webp) !important; }
     .shop-item.chr.sel { border-image-source: url(img/ui_row_sel_plain.webp) !important; }
     .shop-item.chr.leg { border-image-source: url(img/ui_row_leg_plain.webp) !important; }
-    .char-art { flex: 0 0 auto; display: block; width: 66px; height: 77px; object-fit: cover; border-radius: 8px; border: 2px solid #c9a45c; box-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 0 10px rgba(var(--c, 253,224,71), 0.35); }
-    .pk-row .char-art { width: 48px; height: 56px; }
+    .char-art { flex: 0 0 auto; display: block; width: 68px; height: 89px; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,0.55)) drop-shadow(0 0 5px rgba(var(--c, 253,224,71), 0.35)); }
+    .pk-row .char-art { width: 50px; height: 66px; }
     .buy-btn { border: 15px solid transparent !important; border-image: url(img/ui_btn_green.webp) 50 fill / 15px stretch !important; border-radius: 0 !important; background: transparent !important; color: #effff3 !important; text-shadow: 0 1px 0 rgba(0,0,0,0.6); box-shadow: none !important; min-width: 76px; padding: 4px 4px !important; }
     .buy-btn:disabled, .buy-btn.owned:disabled { border-image-source: url(img/ui_pill.webp) !important; border-image-slice: 40 fill !important; opacity: 1 !important; filter: none !important; color: #8fe8b8 !important; }
     #startScreen:not(.hidden) { display: block !important; overflow-y: auto; text-align: center; padding: 14px 0 20px !important; }
@@ -1399,7 +1399,8 @@
     /* vitrinde hareketli karakter yerine kart resmi */
     .menu-hero-mini .hero-portrait { display: none !important; }
     .menu-hero-mini::before, .menu-hero-mini::after { display: none !important; }
-    .hero-card { grid-area: c; display: block; width: 172px; height: 200px; object-fit: cover; border-radius: 12px; border: 2px solid #d4ae62; box-shadow: 0 8px 20px rgba(0,0,0,0.55), 0 0 26px rgba(var(--hg, 253,224,71), 0.45); margin: 2px 0 6px; }
+    .hero-card { grid-area: c; display: block; width: 175px; height: 229px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.55)) drop-shadow(0 0 12px rgba(var(--hg, 253,224,71), 0.5)); margin: 0 0 2px; }
+    #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
     .lb-row.t1 { border-image-source: url(img/ui_lb_row_gold.webp) !important; border-image-slice: 44 fill !important; }
@@ -1711,7 +1712,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v268</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v269</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
