@@ -1390,6 +1390,10 @@
     .menu-hero-mini .arrow-btn { position: relative; z-index: 2; }
     .menu-hero-mini::after { width: 204px !important; height: 204px !important; margin-left: -102px !important; bottom: 2px !important; }
     .menu-hero-mini::before { width: 148px; height: 148px; margin-left: -74px; bottom: 36px; }
+    /* vitrinde hareketli karakter yerine kart resmi */
+    .menu-hero-mini .hero-portrait { display: none !important; }
+    .menu-hero-mini::before, .menu-hero-mini::after { display: none !important; }
+    .hero-card { grid-area: c; display: block; width: 172px; height: 200px; object-fit: cover; border-radius: 12px; border: 2px solid #d4ae62; box-shadow: 0 8px 20px rgba(0,0,0,0.55), 0 0 26px rgba(var(--hg, 253,224,71), 0.45); margin: 2px 0 6px; }
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
     .lb-row.t1 { border-image-source: url(img/ui_lb_row_gold.webp) !important; border-image-slice: 44 fill !important; }
@@ -1588,6 +1592,7 @@
         <div class="menu-hero-mini">
           <button type="button" class="arrow-btn" id="prevCharBtn" title="Önceki Karakter">◀</button>
           <canvas id="heroPortrait" class="hero-portrait" width="288" height="288"></canvas>
+          <img id="heroCard" class="hero-card" alt="">
           <div style="flex:1;min-width:0;">
             <div class="hero-title" id="heroName">Solis</div>
             <div class="hero-sub" id="heroTrait">Dengeli • Klasik Altın Ruh</div>
@@ -5903,6 +5908,7 @@
         const ch = getChar();
         paintHeroPortrait(0.8);
         { const hc = document.querySelector('.menu-hero-mini'); if (hc) { const gc = (Object.assign({ owl: '147,197,253' }, CHR_GLOW)[ch.id]) || '253,224,71', [r, g, b] = gc.split(',').map(Number).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn; let hh = 0; if (dl > 0) { hh = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; hh *= 60; if (hh < 0) hh += 360; } hc.style.setProperty('--hg', gc); hc.style.setProperty('--hrot', ((hh - 48 + 360) % 360) + 'deg'); } }
+        { const hi = document.getElementById('heroCard'); if (hi) { hi.src = 'img/card_' + ch.id + '.webp'; hi.alt = ch.name; } }
         heroName.textContent = ch.name;
         heroTrait.textContent = isEn() ? ch.traitEn : ch.trait;
         preloadCharSfx(ch.id);
