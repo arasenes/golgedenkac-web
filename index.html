@@ -2702,26 +2702,46 @@
         } catch {}
       }
       soundBtn.addEventListener('click', (e) => { e.stopPropagation(); soundOn = !soundOn; soundBtn.innerHTML = iconSvg(soundOn ? '🔊' : '🔇'); soundBtn.classList.toggle('muted', !soundOn); });
-      // --- Düğme sesleri: dosyasız, anlık üretilir ---
-      function uiNote(f0, f1, at, dur, vol, type) {
+      // --- Düğme sesleri: orman/büyü temasına uygun ahşap marimba ve yumuşak çan, dosyasız üretilir ---
+      let uiBus = null, uiTick = null;
+      function uiOut() { // ortak çıkış: tizleri yumuşatır, kısa orman yankısı ekler
+        if (uiBus && uiBus.context === audioCtx) return uiBus;
+        uiBus = audioCtx.createGain();
+        const lp = audioCtx.createBiquadFilter(), dl = audioCtx.createDelay(0.3), fb = audioCtx.createGain(), wet = audioCtx.createGain();
+        lp.type = 'lowpass'; lp.frequency.value = 4200; dl.delayTime.value = 0.085; fb.gain.value = 0.28; wet.gain.value = 0.22;
+        uiBus.connect(lp); lp.connect(audioCtx.destination); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(audioCtx.destination);
+        return uiBus;
+      }
+      function uiPartial(f, at, dur, vol) {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + at;
-        o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(uiOut()); o.start(t); o.stop(t + dur + 0.02);
+      }
+      function uiWood(f, at, vol) { uiPartial(f, at, 0.2, vol); uiPartial(f * 3.9, at, 0.045, vol * 0.3); } // marimba: gövde + tokmak
+      function uiBell(f, at, vol, dur) { uiPartial(f, at, dur, vol); uiPartial(f * 2.76, at, dur * 0.4, vol * 0.22); }
+      function uiKnock(vol) { // parmağın tahtaya değişi: çok kısa süzülmüş hışırtı
+        if (!uiTick || uiTick.sampleRate !== audioCtx.sampleRate) {
+          const n = Math.floor(audioCtx.sampleRate * 0.025); uiTick = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+          const d = uiTick.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+        }
+        const src = audioCtx.createBufferSource(), bp = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+        src.buffer = uiTick; bp.type = 'bandpass'; bp.frequency.value = 1300; bp.Q.value = 1.2; g.gain.value = vol;
+        src.connect(bp); bp.connect(g); g.connect(uiOut()); src.start();
       }
       function playUiSound(kind) {
         if (!soundOn) return;
         try {
           ensureAudio(); if (!audioCtx) return;
-          if (kind === 'big') { // ana düğme: yumuşak vuruş + yükselen üç çan
-            uiNote(190, 70, 0, 0.14, 0.2);
-            [659, 988, 1319].forEach((f, i) => uiNote(f, f, 0.03 + i * 0.055, 0.28, 0.07, 'triangle'));
-          } else if (kind === 'back') { // geri / kapat: alçalan iki nota
-            uiNote(660, 520, 0, 0.09, 0.09, 'triangle'); uiNote(440, 330, 0.06, 0.12, 0.08, 'triangle');
-          } else if (kind === 'swap') { // ok ve sekmeler: kısa ışıltı
-            uiNote(880, 1320, 0, 0.09, 0.08); uiNote(1760, 2100, 0.045, 0.1, 0.045);
-          } else { // normal düğme: tahta tıkırtısı + minik parıltı
-            uiNote(420, 180, 0, 0.07, 0.17, 'triangle'); uiNote(1568, 1568, 0.015, 0.12, 0.035);
+          if (kind === 'big') { // ana düğme: sıcak vuruş + yükselen büyülü akor
+            uiKnock(0.25); uiPartial(131, 0, 0.3, 0.14);
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => uiBell(f, 0.02 + i * 0.06, 0.07, 0.55));
+          } else if (kind === 'back') { // geri / kapat: alçalan iki tahta nota
+            uiKnock(0.18); uiWood(587.33, 0, 0.13); uiWood(392, 0.075, 0.13);
+          } else if (kind === 'swap') { // ok ve sekmeler: iki küçük çan damlası
+            uiKnock(0.1); uiBell(880, 0, 0.07, 0.22); uiBell(1174.66, 0.055, 0.06, 0.28);
+          } else { // normal düğme: tok ahşap tıkırtısı
+            uiKnock(0.28); uiWood(523.25, 0, 0.16);
           }
         } catch {}
       }
