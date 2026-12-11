@@ -2600,47 +2600,8 @@
 
       // --- Gerçek kayıt ses efektleri (yerel dosyalar, CC0 / Freesound) ---
       const SFX_BASE = 'audio/sfx/';
-      const CHAR_REAL_SFX = {
-        phoenix: [
-          { path: 'hawk_c.ogg', vol: 1, rate: 1.0, maxMs: 1500 },
-          { path: 'pyro4.ogg', vol: 0.4, rate: 1.0, maxMs: 1500 }
-        ],
-        fox: [
-          { path: 'pyro4.ogg', vol: 1, rate: 1.0, maxMs: 1600 }
-        ],
-        owl: [
-          { path: 'frost1.ogg', vol: 1, rate: 1.0, maxMs: 1600 },
-          { path: 'frost4.ogg', vol: 0.6, rate: 1.0, maxMs: 1600 }
-        ],
-        shroom: [
-          { path: 'moss1.ogg', vol: 1, rate: 1.0, maxMs: 1600 },
-          { path: 'moss2.ogg', vol: 0.5, rate: 1.0, maxMs: 1600 }
-        ],
-        star: [
-          { path: 'wind_chimes.ogg', vol: 0.9, rate: 1.0, maxMs: 1500 },
-          { path: 'hawk_cry.ogg', vol: 0.4, rate: 1.3, maxMs: 1200 }
-        ],
-        dragon: [
-          { path: 'electric.ogg', vol: 0.95, rate: 1.1, maxMs: 1450 },
-          { path: 'thunder.ogg', vol: 0.8, rate: 1.1, maxMs: 1500 }
-        ],
-        sakura: [
-          { path: 'sak1.ogg', vol: 1, rate: 1.0, maxMs: 1600 },
-          { path: 'sak2.ogg', vol: 0.7, rate: 1.0, maxMs: 1000 }
-        ],
-        pumpkin: [
-          { path: 'jack1.ogg', vol: 1, rate: 1.0, maxMs: 1600 },
-          { path: 'owl.ogg', vol: 0.4, rate: 0.9, maxMs: 1500 }
-        ],
-        coral: [
-          { path: 'tide1.ogg', vol: 1, rate: 1.0, maxMs: 1600 },
-          { path: 'tide2.ogg', vol: 0.6, rate: 1.0, maxMs: 1600 }
-        ],
-        lumi: [
-          { path: 'crystal.ogg', vol: 0.95, rate: 1.0, maxMs: 1400 },
-          { path: 'sparkle.ogg', vol: 0.7, rate: 1.05, maxMs: 1500 }
-        ]
-      };
+      // her karakterin patlama sesi, animasyondaki anlara göre tek dosyada karıştırıldı (CC0 kayıtlar + üretilen katmanlar)
+      const CHAR_REAL_SFX = Object.fromEntries(['lumi', 'fox', 'owl', 'shroom', 'star', 'dragon', 'sakura', 'pumpkin', 'coral', 'phoenix'].map(id => [id, [{ path: 'fx_' + id + '.ogg', vol: 0.95, rate: 1.0, maxMs: 1700 }]]));
       const BIRD_ONLY = { phoenix: 1, owl: 1, coral: 1, star: 1, sakura: 1, pumpkin: 1 };
       const sfxCache = {};
       function sfxUrl(path) { return path.startsWith('http') ? path : (SFX_BASE + path); }
