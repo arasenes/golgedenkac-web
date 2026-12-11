@@ -1760,7 +1760,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v286</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v287</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2105,7 +2105,7 @@
           glowInner: 'rgba(254, 249, 195, 0.26)', glowMid: 'rgba(56, 189, 248, 0.16)', glowEdge: 'rgba(250, 204, 21, 0.28)', trailRgba: '250, 204, 21', pulseColor: '#facc15'
         },
         {
-          id: 'sakura', name: 'Sakura', cost: 110, trait: 'Sakura Fırtınası • Geniş Çekim', traitEn: 'Petal Storm • Wide Magnet',
+          id: 'sakura', name: 'Sakura', cost: 110, trait: 'Sakura Fırtınası • Geniş Çekim • Çiçek Kalkanı', traitEn: 'Petal Storm • Wide Magnet • Blossom Shield',
           maxLives: 3, speedMult: 1.08, lightRadiusBonus: 24, drainMult: 0.78, pulseRadiusMult: 1.12, pulseCdMult: 0.9, magnetBonus: 48, scoreMult: 1.1, startShield: false,
           glowInner: 'rgba(252, 231, 243, 0.24)', glowMid: 'rgba(244, 114, 182, 0.15)', glowEdge: 'rgba(236, 72, 153, 0.25)', trailRgba: '244, 114, 182', pulseColor: '#f472b6'
         },
@@ -3910,6 +3910,7 @@
           const earnedOz = addEssence(5 + (lastStars === 3 ? 3 : 0));
           addFloat(player.x, player.y - 28, `BÖLÜM TAMAM! +${earnedOz} ELMAS`, '#67e8f9');
           player.light = Math.min(100, player.light + 24);
+          if (selectedCharId === 'sakura' && level % 5 === 0 && !player.shield) { player.shield = true; renderLives(); addFloat(player.x, player.y - 50, tr('ÇİÇEK KALKANI! 🛡️', 'BLOSSOM SHIELD! 🛡️'), '#fbcfe8'); }
           if (level > save.bestLevel) { save.bestLevel = level; persistSave(); }
           updateQuestProgress('maxLv', level, true);
           playLevelUp();
@@ -3926,7 +3927,8 @@
         const ch = getChar();
         const shopRed = (save.shopLevels.blastCd || 0);
         const runRed = Math.round((runMods.cdBonus || 0) * 3);
-        return Math.max(4, Math.round(10 * ch.pulseCdMult * bmod('charge')) - shopRed - runRed);
+        const tideK = ch.id === 'coral' && paidHero('coral') ? 1 : 0;
+        return Math.max(2, (Math.max(4, Math.round(10 * ch.pulseCdMult * bmod('charge')) - shopRed - runRed)) - tideK);
       }
 
       const SPIRIT_GLOW = { owl: '190,150,255', shroom: '200,255,200', dragon: '150,225,255', pumpkin: '255,150,70', star: '210,170,255', sakura: '255,185,215', coral: '170,225,255', phoenix: '255,190,110', fox: '253,224,71' };
@@ -4324,6 +4326,7 @@
         doubleEssenceActive = useItem('doubleEssence');
         if (useItem('extraLife')) { maxLives++; lives++; }
         if (!player.shield && useItem('shield')) player.shield = true;
+        if (selectedCharId === 'dragon' && paidHero('dragon')) player.charges = Math.max(player.charges, 1);
         if (player.charges < 1 && useItem('readyBlast')) player.charges = 1;
         if (useItem('magnet')) magnetTimer = 30;
         if (used.length) persistSave();
@@ -4949,9 +4952,10 @@
           rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><span class="card-fx"><img class="char-art" alt="" src="${cardSrc(ch.id)}"><i style="--fx:${CARD_RGB[ch.id]};-webkit-mask-image:url('${cardSrc(ch.id)}');mask-image:url('${cardSrc(ch.id)}')"></i></span><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${traitOf(ch)}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
           avatarJobs.push(ch.id);
         });
-        if (pack.ff === 'shroom') rows.push(row(shopIco('❄️'), '134,239,172', tr('Yosun Aurası', 'Moss Aura'), tr('Işık çemberine giren gölgeler %22 yavaşlar', 'Shadows inside your light slow down by 22%')));
-        else if (pack.ff && pack.ff !== 'phoenix') rows.push(row(shopIco('❤️'), '251,113,133', tr('+1 ekstra can', '+1 extra heart'), tr('Bu karakterle her oyuna kalıcı +1 canla başla', 'Always start with +1 heart with this hero')));
-        if (pack.ffAll) rows.push(row(shopIco('❤️'), '251,113,133', tr('+1 ekstra can', '+1 extra heart'), tr('7 karaktere kalıcı +1 can, Moss’a Yosun Aurası', 'Permanent +1 heart on 7 heroes, Moss Aura on Moss')));
+        if (pack.ff) { const k = PAID_PERK[pack.ff];
+          if (k) rows.push(row(shopIco(k[4]), k[5], tr(k[0], k[1]), tr(k[2], k[3])));
+          else if (CHARACTERS.find(c => c.id === pack.ff).maxLives < 4) rows.push(row(shopIco('❤️'), '251,113,133', tr('+1 ekstra can', '+1 extra heart'), tr('Bu karakterle her oyuna kalıcı +1 canla başla', 'Always start with +1 heart with this hero'))); }
+        if (pack.ffAll) rows.push(row(shopIco('❤️'), '251,113,133', tr('+1 ekstra can', '+1 extra heart'), tr('5 karaktere +1 can; Moss, Volt ve Tide’a özel güç', '+1 heart on 5 heroes; special perks for Moss, Volt and Tide')));
         if (pack.ff) rows.push(row(`<img src="img/ff_${pack.ff}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`, '253,224,71', tr('Ateş böceği tasarımı', 'Firefly design'), tr('Bu karakterle oynarken topladığın böcekler böyle görünür', 'Collected fireflies look like this with this hero')));
         if (pack.ffAll) { rows.push(prow('pm_hero', tr('9 karakter', '9 heroes'), tr('Tüm karakterler hemen açılır', 'Every hero unlocks instantly'))); rows.push(prow('pm_bug', tr('9 ateş böceği tasarımı', '9 firefly designs'), tr('Her karakter kendi böceğiyle', 'Each hero with its own firefly'))); }
         if (pack.revives) rows.push(row(shopIco('💎'), '45,212,191', `${pack.revives}× ${tr('Diriliş Taşı', 'Revive Stone')}`, tr('Ölünce kaldığın yerden tam ışık ve 2 canla devam et', 'Continue where you fell with full light and 2 hearts')));
@@ -5706,8 +5710,15 @@
       const CARD_RGB = { lumi: '255,205,70', fox: '165,95,255', owl: '90,200,255', shroom: '90,235,90', star: '255,125,30', dragon: '40,225,235', sakura: '255,110,180', pumpkin: '255,80,25', coral: '70,235,200', phoenix: '200,80,255' };
       // Parayla alınan karakter (paket ya da Hepsi Bir Arada) kalıcı +1 can kazanır
       function paidHero(id) { return id !== 'lumi' && ffOwned(id); }
-      function heartsOf(ch) { return ch.maxLives + (save.shopLevels.maxHp || 0) + (paidHero(ch.id) && ch.id !== 'shroom' && ch.id !== 'phoenix' ? 1 : 0); } // Moss: can yerine Yosun Aurası; Phoenix zaten 5 canlı
-      function traitOf(ch) { return (isEn() ? ch.traitEn : ch.trait) + (!paidHero(ch.id) || ch.id === 'phoenix' ? '' : ch.id === 'shroom' ? tr(' • Yosun Aurası', ' • Moss Aura') : tr(' • +1 Can ❤️', ' • +1 Heart ❤️')); }
+      // Denge: 3 canlı karakterin paketi +1 can verir; zaten 4+ canlı olanlar can yerine başka güç alır (Phoenix 5 canla yeterince güçlü)
+      const PAID_PERK = {
+        shroom: ['Yosun Aurası', 'Moss Aura', 'Işık çemberine giren gölgeler %22 yavaşlar', 'Shadows inside your light slow down by 22%', '❄️', '134,239,172'],
+        dragon: ['Hazır Patlama', 'Ready Blast', 'Her oyuna patlaman dolu başlar', 'Every run starts with your blast charged', '⚡', '103,232,249'],
+        coral: ['Hızlı Dalga', 'Quick Wave', 'Patlama için 1 ateş böceği daha az gerekir', 'Blast needs 1 fewer firefly', '✨', '94,234,212']
+      };
+      function paidBonusHeart(ch) { return paidHero(ch.id) && ch.maxLives < 4; }
+      function heartsOf(ch) { return ch.maxLives + (save.shopLevels.maxHp || 0) + (paidBonusHeart(ch) ? 1 : 0); }
+      function traitOf(ch) { const k = paidHero(ch.id) && PAID_PERK[ch.id]; return (isEn() ? ch.traitEn : ch.trait) + (k ? ' • ' + tr(k[0], k[1]) : paidBonusHeart(ch) ? tr(' • +1 Can ❤️', ' • +1 Heart ❤️') : ''); }
       const cardSrc = id => 'img/card_' + id + '.webp?v=2'; // resim degisirse sayiyi artir (tarayici eskisini saklamasin)
       function skinFrames(id) { // kanat kareleri bir kez hazırlanır
         const im = SKIN_IMG[id]; let set = SKIN_FRAMES[id];
