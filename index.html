@@ -1300,11 +1300,6 @@
     #startScreen .menu-shell { margin: 0 auto !important; position: relative; z-index: 1; }
     #menuVid, #menuShade { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
     #menuVid { object-fit: cover; }
-    /* 9:16 ve daha kısa ekranlarda menü tek ekrana sığsın */
-    @media (max-height: 840px) { #startScreen .menu-shell { zoom: 0.92; } }
-    @media (max-height: 780px) { #startScreen .menu-shell { zoom: 0.84; } }
-    @media (max-height: 720px) { #startScreen .menu-shell { zoom: 0.77; } }
-    @media (max-height: 660px) { #startScreen .menu-shell { zoom: 0.68; } }
     #menuShade { background: linear-gradient(180deg, rgba(4,8,16,0.50) 0%, rgba(4,8,16,0.18) 38%, rgba(4,8,16,0.62) 100%); }
     #langQuickBtn { z-index: 2; }
     .shop-tabs { gap: 3px !important; }
@@ -1772,7 +1767,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v297</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v298</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7076,6 +7071,20 @@
         document.addEventListener('visibilitychange', sync);
         window.addEventListener('pointerdown', sync);
         sync();
+      })();
+      // Menü, ekran ne kadar kısa olursa olsun tek ekrana sığsın (ölçüp küçültür)
+      (function () {
+        const ss = document.getElementById('startScreen'), sh = ss && ss.querySelector('.menu-shell');
+        if (!sh) return;
+        function fit() {
+          if (ss.classList.contains('hidden')) return;
+          sh.style.zoom = '1';
+          const h = sh.offsetHeight, avail = window.innerHeight - 30;
+          sh.style.zoom = h > avail && h > 0 ? String(Math.max(0.5, avail / h)) : '1';
+        }
+        window.addEventListener('resize', fit);
+        new MutationObserver(fit).observe(ss, { attributes: true, attributeFilter: ['class'] });
+        setTimeout(fit, 300); setTimeout(fit, 1500); fit();
       })();
       requestAnimationFrame(loop);
     })();
