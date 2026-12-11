@@ -1445,6 +1445,9 @@
     #tabPacks .tab-ico { width: 40px; height: 36px; margin-top: -5px; margin-bottom: -1px; }
     #tabPacks .tab-ico .mi { object-fit: contain; }
     #tabPacks.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
+    .shop-top-back { position: absolute; left: -2px; top: 2px; z-index: 2; padding: 6px 11px; border-radius: 9px; border: 1px solid #c9a45c; background: rgba(8,24,32,0.8); color: #f6edcf; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    #tabGems .tab-ico { width: 34px; height: 34px; margin-top: -3px; }
+    #tabGems.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
     #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
@@ -1548,7 +1551,7 @@
     .upg-card[data-u="mag"] .upg-ico { background-image: url(img/ui_upg_mag.webp) !important; }
     /* Elmasla yalnızca karakter + ekstra hamle alınır: kalıcı güçlendirme ve izler kapalı */
     #tabItems, #tabTrails { display: none !important; }
-    .shop-tabs { grid-template-columns: repeat(3, 1fr) !important; }
+    .shop-tabs { grid-template-columns: repeat(4, 1fr) !important; }
     /* menü düğmelerindeki küçük etiketler kaldırıldı */
     .menu-nav .nav-tag, .menu-nav .nav-btn .nav-tag { display: none !important; }
     /* ===== v4: Duraklatma, Krediler, Paket detayı, Profil ===== */
@@ -1757,7 +1760,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v279</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v280</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -1786,13 +1789,14 @@
   </div>
   <div class="overlay hidden" id="shopScreen">
     <div class="card">
-      <div class="title" style="font-size:26px;" data-i18n="shopTitle">Mağaza</div>
+      <div style="position:relative;"><button type="button" class="shop-top-back" id="shopTopBack">‹ <span data-i18n="backBtn">Geri Dön</span></button><div class="title" style="font-size:26px;" data-i18n="shopTitle">Mağaza</div></div>
       <div class="subtitle" style="margin-bottom:10px;"><span data-i18n="shopEssLbl">Elmasların:</span> <b style="color:#fef08a;"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <span id="shopEssence">0</span></b> — <span data-i18n="shopEssSub">Bölüm tamamlayarak Elmas kazan!</span></div>
       <div class="shop-tabs">
         <button class="shop-tab active" id="tabChars"><i class="tab-ico" data-ic="✨"></i><span data-i18n="tabChars">Karakter</span></button>
         <button class="shop-tab" id="tabItems"><i class="tab-ico" data-ic="🔮"></i><span data-i18n="tabItems">Kalıcı</span></button>
         <button class="shop-tab" id="tabPotions"><i class="tab-ico" data-ic="🧪"></i><span data-i18n="tabPotions">İksir</span></button>
         <button class="shop-tab" id="tabTrails"><i class="tab-ico" data-ic="🌈"></i><span data-i18n="tabTrails">İzler</span></button>
+        <button class="shop-tab" id="tabGems"><i class="tab-ico" data-ic="💎"></i><span data-i18n="tabGems">Elmas</span></button>
         <button class="shop-tab" id="tabPacks"><i class="tab-ico" data-ic="💎"></i><span data-i18n="tabPacks">Paketler</span></button>
       </div>
       <div class="shop-toast" id="shopToast"></div>
@@ -1923,6 +1927,7 @@
       const tabPotions = document.getElementById('tabPotions');
       const tabTrails = document.getElementById('tabTrails');
       const tabPacks = document.getElementById('tabPacks');
+      const tabGems = document.getElementById('tabGems');
       const shopToast = document.getElementById('shopToast');
       const shopList = document.getElementById('shopList');
       const charGrid = document.getElementById('charGrid');
@@ -2037,7 +2042,7 @@
           setShakeLbl: '📳 Ekran Sarsıntısı', setShakeSub: 'Patlama ve darbe titreşimi',
           setResetLbl: 'İlerlemeyi Sıfırla', setResetSub: 'Rekor, Elmas ve mağaza kayıtlarını temizle',
           shopTitle: 'Mağaza', shopEssLbl: 'Elmasların:', shopEssSub: 'Bölüm tamamlayarak Elmas kazan!',
-          tabChars: 'Karakter', tabItems: 'Kalıcı', tabPotions: 'Ekstra Hamle', tabTrails: 'İzler', tabPacks: 'Paketler',
+          tabChars: 'Karakter', tabItems: 'Kalıcı', tabPotions: 'Ekstra Hamle', tabTrails: 'İzler', tabPacks: 'Paketler', tabGems: 'Elmas',
           backBtn: 'Geri Dön', upgSub: 'Bu tur için bir yükseltme seçerek ışığını büyüt:',
           statScore: 'Skor', statLevel: 'Bölüm', statKills: 'Avlanan', statEss: 'Kazanılan Elmas',
           playAgain: 'Tekrar Oyna', bestLbl: 'Rekor:', fliesLbl: 'Ateşböceği:', timeLbl: 'Süre:',
@@ -2057,7 +2062,7 @@
           setShakeLbl: '📳 Screen Shake', setShakeSub: 'Blast and impact camera shake',
           setResetLbl: 'Reset Progress', setResetSub: 'Clear best score, Diamonds and upgrades',
           shopTitle: 'Shop', shopEssLbl: 'Your Diamonds:', shopEssSub: 'Clear levels to earn Diamonds!',
-          tabChars: 'Heroes', tabItems: 'Upgrades', tabPotions: 'Extra Moves', tabTrails: 'Trails', tabPacks: 'Packs',
+          tabChars: 'Heroes', tabItems: 'Upgrades', tabPotions: 'Extra Moves', tabTrails: 'Trails', tabPacks: 'Packs', tabGems: 'Diamonds',
           backBtn: 'Back', upgSub: 'Pick an upgrade to empower your light for this run:',
           statScore: 'Score', statLevel: 'Level', statKills: 'Banished', statEss: 'Diamonds Earned',
           playAgain: 'Play Again', bestLbl: 'Best:', fliesLbl: 'Fireflies:', timeLbl: 'Time:',
@@ -4618,7 +4623,7 @@
           const CP = window.CdvPurchase;
           if (!CP) return;
           const { store, ProductType, Platform } = CP;
-          STORE_PACKS.filter(pk => !pk.isAd).concat(ffSales()).forEach(pk => {
+          STORE_PACKS.filter(pk => !pk.isAd).concat(ffSales(), GEM_PACKS).forEach(pk => {
             store.register({ id: pk.id, type: pk.once ? ProductType.NON_CONSUMABLE : ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY });
           });
           store.when()
@@ -4627,7 +4632,7 @@
             })
             .approved(tx => {
               try {
-                tx.products.forEach(pr => { const pk = STORE_PACKS.concat(ffSales()).find(x => x.id === pr.id); if (pk) applyPack(pk, true); });
+                tx.products.forEach(pr => { const pk = STORE_PACKS.concat(ffSales(), GEM_PACKS).find(x => x.id === pr.id); if (pk) applyPack(pk, true); });
               } catch {}
               tx.finish();
             });
@@ -4857,13 +4862,15 @@
       openShopBtn.addEventListener('click', () => openShop('menu'));
       overShopBtn.addEventListener('click', () => openShop('over'));
       closeShopBtn.addEventListener('click', closeShop);
+      document.getElementById('shopTopBack').addEventListener('click', closeShop);
       function setShopTab(tab) {
         shopTab = tab;
-        [tabChars, tabItems, tabPotions, tabTrails, tabPacks].forEach(b => b.classList.remove('active'));
+        [tabChars, tabItems, tabPotions, tabTrails, tabPacks, tabGems].forEach(b => b.classList.remove('active'));
         if (tab === 'chars') tabChars.classList.add('active');
         else if (tab === 'items') tabItems.classList.add('active');
         else if (tab === 'potions') tabPotions.classList.add('active');
         else if (tab === 'trails') tabTrails.classList.add('active');
+        else if (tab === 'gems') tabGems.classList.add('active');
         else tabPacks.classList.add('active');
         renderShop();
       }
@@ -4872,6 +4879,7 @@
       tabPotions.addEventListener('click', () => setShopTab('potions'));
       tabTrails.addEventListener('click', () => setShopTab('trails'));
       tabPacks.addEventListener('click', () => setShopTab('packs'));
+      tabGems.addEventListener('click', () => setShopTab('gems'));
 
       let toastTimer = null;
       function showShopToast(msg) {
@@ -4918,7 +4926,7 @@
       function handleStorePurchase(pack) {
         if (pack.once && (save.boughtPacks || []).includes(pack.id)) return;
         if (pack.isAd) showRewardedAd(pack);
-        else if (TEST_SKINS && (pack.ff || pack.ffAll) && !(MONET.native && MONET.ready)) { applyPack(pack, true); showShopToast(tr('TEST: paket ücretsiz açıldı', 'TEST: pack unlocked for free')); }
+        else if (TEST_SKINS && (pack.ff || pack.ffAll || pack.gem) && !(MONET.native && MONET.ready)) { applyPack(pack, true); showShopToast(tr('TEST: paket ücretsiz açıldı', 'TEST: pack unlocked for free')); }
         else monetBuy(pack);
       }
 
@@ -4955,7 +4963,7 @@
         const once = pack.once ? `<div class="pk-note">${tr('Bu paket hesabına yalnızca bir kez alınabilir.', 'This pack can only be bought once.')}</div>` : '';
         card.innerHTML = `
           <button type="button" class="pk-x" id="pkClose" aria-label="Kapat">✕</button>
-          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff || pack.ffAll ? pic('pm_chest') : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
+          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff || pack.ffAll ? pic('pm_chest') : pack.gem ? pic('pm_gem') : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
             <div><div class="pk-name">${isEn() ? pack.nameEn : pack.name}</div>${(isEn() ? pack.badgeEn : pack.badge) ? `<span class="pack-badge">${isEn() ? pack.badgeEn : pack.badge}</span>` : ''}</div></div>
           <div class="pk-lbl">${tr('Pakette neler var', 'What you get')}</div>
           <div class="pk-list">${rows.join('')}</div>
@@ -5115,7 +5123,14 @@
             row.appendChild(btn);
             shopList.appendChild(row);
           });
-        } else {
+        } else if (shopTab === 'gems') {
+          GEM_PACKS.forEach(pk => {
+            const row = document.createElement('div'); row.className = 'shop-item pot';
+            row.innerHTML = `<div class="shop-item-left"><img class="pot-ico" src="img/pm_gem.webp" alt=""><div><div class="shop-name">${isEn() ? pk.nameEn : pk.name}</div><div class="shop-desc">${tr('Hemen hesabına eklenir', 'Added to your account instantly')}</div></div></div>`;
+            const btn = document.createElement('button'); btn.className = 'buy-btn iap'; btn.textContent = MONET.prices[pk.id] || (isEn() ? pk.priceEn : pk.price);
+            btn.addEventListener('click', () => openPackModal(pk));
+            row.appendChild(btn); shopList.appendChild(row);
+          });
           STORE_PACKS.filter(pk => pk.isAd).forEach(pack => {
             const bought = pack.once && (save.boughtPacks || []).includes(pack.id);
             const row = document.createElement('div');
@@ -5140,6 +5155,7 @@
             row.appendChild(btn);
             shopList.appendChild(row);
           });
+        } else {
           const grid = document.createElement('div'); grid.className = 'pk-grid';
           const priceOf = pk => MONET.prices[pk.id] || (isEn() ? pk.priceEn : pk.price);
           const tile = (pk, id) => {
@@ -5178,6 +5194,7 @@
 
       { const ic = document.querySelector('#tabChars .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_phoenix.webp" alt="">'; } // karakter sekmesi: Phoenix
       { const ic = document.querySelector('#tabPotions .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_moves.webp" alt="">'; } // ekstra hamle sekmesi: patlama yıldızı
+      { const ic = document.querySelector('#tabGems .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_gems.webp" alt="">'; tabGems.style.setProperty('--c', '45,212,191'); }
       { const ic = document.querySelector('#tabPacks .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_packs.webp" alt="">'; } // paketler sekmesi: elmas sandığı
       // --- Update Loop (including LIVE Animated Background Demo on Main Menu!) ---
       let shadowSpawnTimer = 3.5, flySpawnTimer = 1.2, lanternTimer = 11, powerupTimer = 14;
@@ -5674,6 +5691,8 @@
       const FF_FIYAT = { fox: ['39,99 TL', '$0.99', 100], owl: ['39,99 TL', '$0.99', 100], shroom: ['39,99 TL', '$0.99', 100], star: ['69,99 TL', '$1.99', 150], dragon: ['69,99 TL', '$1.99', 150], sakura: ['69,99 TL', '$1.99', 150], pumpkin: ['99,99 TL', '$2.99', 250], coral: ['99,99 TL', '$2.99', 250], phoenix: ['149,99 TL', '$4.99', 400] };
       const ffPackList = () => FF_IDS.filter(id => id !== 'lumi').map(id => { const ch = CHARACTERS.find(c => c.id === id), f = FF_FIYAT[id]; return { id: 'ff_' + id, ff: id, unlockChar: id, once: true, icon: '🎁', price: f[0], priceEn: f[1], essence: f[2], name: ch.name + ' Paketi', nameEn: ch.name + ' Pack' }; });
       const FF_ALL = { id: 'ff_all', ffAll: true, once: true, icon: '🎁', price: '349,99 TL', priceEn: '$9.99', essence: 1000, name: 'Hepsi Bir Arada', nameEn: 'All In One' };
+      // Yalnız Elmas satan paketler (tekrar tekrar alınabilir)
+      const GEM_PACKS = [[150, '29,99 TL', '$0.99'], [500, '79,99 TL', '$2.99'], [1500, '199,99 TL', '$6.99']].map(g => ({ id: 'elmas_' + g[0], gem: true, once: false, icon: '💎', essence: g[0], price: g[1], priceEn: g[2], name: g[0].toLocaleString('tr-TR') + ' Elmas', nameEn: g[0].toLocaleString('en-US') + ' Diamonds' }));
       const ffSales = () => ffPackList().concat(FF_ALL);
       function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id) || (save.boughtPacks || []).includes('ff_all'); }
       // Toplanan ateş böcekleri her zaman oynanan karakterle uyumlu: onun tasarımı alınmışsa (ve kapatılmadıysa) o, yoksa normal
