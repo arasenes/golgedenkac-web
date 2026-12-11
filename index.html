@@ -2966,7 +2966,7 @@
       function addHazard(x, y, r, life, kind, arm) { if (hazards.length > 80) hazards.shift(); hazards.push({ x, y, r, life, kind, arm: arm || 0 }); }
       function addShot(x, y, ang, sp, color, r) { projectiles.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: r || 8, color, life: 7 }); }
       function noteHit() { levelHits++; updateLevelBadge(); }
-      function hurtPlayer(sx, sy) {
+      function hurtPlayer(sx, sy) { if (frenzyT > 0) return false;
         if (invulnTimer > 0) return false;
         charHitAt = performance.now();
         if (player.shield) {
@@ -3849,7 +3849,7 @@
           save.levelStars[level] = Math.max(save.levelStars[level] || 0, lastStars);
           { const tms = Math.max(3000, Math.round(levelTime * 1000)); if (!save.levelTimes) save.levelTimes = {}; const pv = save.levelTimes[level]; if (!pv || tms < pv) save.levelTimes[level] = tms; lbSubmit(level, lastStars, tms); levelTime = 0; }
           persistSave();
-          levelHits = 0;
+          levelHits = 0; frenzyT = 0; // av zamanı bölümle birlikte biter
           level++;
           xpNeeded = calcXpNeeded(level);
           updateLevelBadge();
@@ -4119,6 +4119,49 @@
         c.restore();
       }
 
+      // ===== Av Zamanı: 20 ateş böceği -> geniş patlama, karakter büyür, kâbuslar kaçar =====
+      const FRENZY_NEED = 20, FRENZY_TIME = 5, FRENZY_SIZE = 1.8;
+      let frenzyT = 0, frenzyFlies = 0, frenzyK = 1, frenzyKills = 0;
+      function startFrenzy() {
+        const ch = getChar(), radius = getPulseRadius() * 1.6;
+        frenzyT = FRENZY_TIME; frenzyFlies = 0; frenzyKills = 0; charBlastAt = performance.now();
+        shockwaves.push({ x: player.x, y: player.y, r: 16, maxR: radius, age: 0, duration: 1.1, alpha: 1, color: '#fef08a', style: ch.id, rot: Math.random() * Math.PI * 2 });
+        flashAlpha = Math.max(flashAlpha, 0.5); shake = Math.max(shake, 12);
+        for (const s of shadows) { const dx = s.x - player.x, dy = s.y - player.y, d = Math.hypot(dx, dy) || 1; if (d <= radius + s.r) { s.knockVx = (dx / d) * 300; s.knockVy = (dy / d) * 300; s.dashTime = 0; s.charge = 0; } }
+        addFloat(player.x, player.y - 46, tr('AV ZAMANI!', 'HUNT TIME!'), '#fde047');
+        playPulse(0, ch.id);
+      }
+      function frenzyFlee(s, dt, slowMult) { // kâbus oyuncudan uzaklaşır; kenara sıkışınca yana kayar
+        const dx = s.x - player.x, dy = s.y - player.y, d = Math.hypot(dx, dy) || 1, sp = Math.min(s.speed * 0.8, s.isBoss ? 60 : 105) * slowMult;
+        let vx = dx / d, vy = dy / d; const m = 34, side = (s.wobble % 6.28) > 3.14 ? 1 : -1;
+        if ((s.x < m && vx < 0) || (s.x > W - m && vx > 0)) { vx = 0; vy = vy >= 0 ? 1 : -1; }
+        if ((s.y < m + 40 && vy < 0) || (s.y > H - m && vy > 0)) { vy = 0; if (!vx) vx = side; else vx = vx >= 0 ? 1 : -1; }
+        s.x = Math.max(16, Math.min(W - 16, s.x + vx * sp * dt)); s.y = Math.max(40, Math.min(H - 16, s.y + vy * sp * dt));
+        if (Math.abs(vx) > 0.05) s.facing = vx >= 0 ? 1 : -1;
+      }
+      function frenzyCatch(s, si) { // büyümüş karakter dokundu
+        const dx = s.x - player.x, dy = s.y - player.y, d = Math.hypot(dx, dy) || 1, ch = getChar();
+        if (s.isBoss) { // boss tek seferde ölmez: aralıklı hasar
+          if (elapsed < (s.frenzyHitAt || 0)) return;
+          s.frenzyHitAt = elapsed + 1.2; s.hp = (s.hp || 1) - 1; s.knockVx = (dx / d) * 340; s.knockVy = (dy / d) * 340; shake = Math.max(shake, 10);
+          addBurst(s.x, s.y, '#fb7185', 20, 200, 'star');
+          if (s.hp > 0) { bossHpFill.style.width = ((s.hp / s.maxHp) * 100).toFixed(1) + '%'; addFloat(s.x, s.y - 16, `BOSS HASAR! (${s.hp}/${s.maxHp})`, '#fda4af'); return; }
+        }
+        frenzyT = FRENZY_TIME; frenzyKills++; shadowsKilled++; // her av süreyi baştan başlatır
+        save.stats.kills = (save.stats.kills || 0) + 1; updateQuestProgress('kills', 1);
+        const col = s.eyeColor || '#c084fc', pts = Math.round((s.pts || 25) * Math.min(4, frenzyKills) * ch.scoreMult * bmod('score'));
+        addBurst(s.x, s.y, col, s.isBoss ? 44 : 18, s.isBoss ? 260 : 175, 'star'); addBurst(s.x, s.y, '#fef08a', 8, 150, 'dot');
+        score += pts; addFloat(s.x, s.y - 10, `+${pts}`, col); scoreEl.textContent = score; playChime(Math.min(7, frenzyKills), false); shake = Math.max(shake, 6);
+        const wasBoss = s.isBoss;
+        shadows.splice(si, 1);
+        if (wasBoss) {
+          save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1);
+          bossBarWrap.classList.remove('show'); projectiles = [];
+          if (lives < maxLives) { lives++; renderLives(); }
+          xp = Math.max(xp, xpNeeded); checkLevelUp();
+        } else if (s.type !== 'skeleton' && s.type !== 'bonelet') respawnQueue.push(0.5 + Math.random() * 0.7);
+      }
+
       function triggerLightPulse(free = false) {
         if (state !== 'playing') return;
         if (TEST_BLAST) { player.charges = Math.max(1, player.charges); player.light = Math.max(player.light, 40); }
@@ -4199,7 +4242,7 @@
         { const nb = biomeIndex(initLv), ofv = floorVar; setFloorVar(initLv); if (nb !== currentBiome || ofv !== floorVar) { currentBiome = nb; paintForestEnvironment(); } }
         levelHits = 0; hazards = []; projectiles = []; chillTimer = 0; lastStars = 0; levelTime = 0;
         score = 0; runEssence = 0; level = initLv; xp = 0; xpNeeded = calcXpNeeded(level); powerLevel = Math.min(25, Math.floor((level - 1) * 0.5));
-        fliesCollected = 0; shadowsKilled = 0; elapsed = 0; combo = 0; comboTimer = 0;
+        fliesCollected = 0; shadowsKilled = 0; elapsed = 0; combo = 0; comboTimer = 0; frenzyT = 0; frenzyFlies = 0; frenzyK = 1;
         shake = 0; flashAlpha = 0; bannerTimer = 0; slowTimer = 0; magnetTimer = 0;
         runMods = { radiusMult: 1, cdBonus: 0, speedMult: 1, drainMult: 1, magnetBonus: 0 };
 
@@ -5333,6 +5376,7 @@
             scoreEl.textContent = score;
             if (mult > 1) { comboEl.textContent = `x${mult}`; comboEl.classList.add('show'); }
             fireflies.splice(i, 1);
+            if (frenzyT <= 0 && ++frenzyFlies >= FRENZY_NEED) startFrenzy();
             checkLevelUp();
             continue;
           }
@@ -5354,6 +5398,7 @@
 
         for (let si = shadows.length - 1; si >= 0; si--) {
           const s = shadows[si];
+          if (!s) continue;
           const inAura = hasSlowAura && Math.hypot(s.x - player.x, s.y - player.y) < lightRadius;
           const slowMult = slowMultBase * (inAura ? 0.78 : 1.0);
           s.wobble += dt * (s.type === 'bat' ? 11 : s.type === 'spider' ? 14 : 4.8) * slowMult;
@@ -5371,6 +5416,12 @@
               spawnShadow();
               addFloat(s.x, s.y - 34, 'GÖLGE ÇAĞIRDI!', '#fda4af');
             }
+          }
+
+          if (frenzyT > 0) { // av zamanı: saldırmaz, kaçar; yakalanan yok olur
+            if (s.type !== 'comet') frenzyFlee(s, dt, slowMult);
+            if (Math.hypot(player.x - s.x, player.y - s.y) < player.r * 2.4 + s.r) frenzyCatch(s, si);
+            continue;
           }
 
           let tx = player.x, ty = player.y;
@@ -5444,6 +5495,7 @@
           }
         }
 
+        if (frenzyT > 0) frenzyT = Math.max(0, frenzyT - dt);
         if (chillTimer > 0) chillTimer -= dt;
         if (chillMsgT > 0) chillMsgT -= dt;
         for (let i = hazards.length - 1; i >= 0; i--) {
@@ -6220,7 +6272,18 @@
       const SHOW_LIGHT_TRAIL = false; // karakter arkasındaki ışık izi (pasif)
       function drawCuteSpirit(t) {
         if (invulnTimer > 0 && Math.floor(t * 16) % 2 === 0) return;
-        const ch = getChar(), bob = Math.sin(t * 5.2) * 2.2, px = player.x, py = player.y + bob, scale = 1.2 + Math.min(0.26, powerLevel * 0.012);
+        const ch = getChar(), bob = Math.sin(t * 5.2) * 2.2, px = player.x, py = player.y + bob, scale = (1.2 + Math.min(0.26, powerLevel * 0.012)) * (frenzyK += ((frenzyT > 0 ? FRENZY_SIZE : 1) - frenzyK) * 0.16);
+        if (frenzyT > 0) { // altın hâle + kalan süre halkası
+          const R = 46 * frenzyK / 1.2, left = frenzyT / FRENZY_TIME, blink = frenzyT < 1.3 ? 0.55 + 0.45 * Math.sin(t * 22) : 1;
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          const g = ctx.createRadialGradient(px, py - 16, 6, px, py - 16, R * 1.25); g.addColorStop(0, `rgba(255,220,90,${0.42 * blink})`); g.addColorStop(1, 'rgba(255,180,40,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py - 16, R * 1.25, 0, 6.2832); ctx.fill();
+          ctx.strokeStyle = `rgba(255,225,110,${0.9 * blink})`; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(px, py - 16, R, -1.5708, -1.5708 + 6.2832 * left); ctx.stroke();
+          ctx.restore();
+        } else if (frenzyFlies > 0) { // 20 ateş böceğine ne kaldı
+          const w = 44, x0 = px - w / 2, y0 = py + 30;
+          ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(x0 - 1, y0 - 1, w + 2, 6); ctx.fillStyle = '#fde047'; ctx.fillRect(x0, y0, w * frenzyFlies / FRENZY_NEED, 4); ctx.restore();
+        }
         const trailId = save.selectedTrail || 'classic';
 
         // Işık izi: gövdeden başlayan, arkaya doğru incelip sönen yumuşak şerit (additive)
