@@ -1421,6 +1421,11 @@
     #hudShopBtn, #hudMenuBtn { width: 42px !important; min-width: 42px !important; max-width: 42px !important; padding: 0 !important; overflow: visible !important; }
     #hudShopBtn::before, #hudMenuBtn::before { content: '' !important; font-size: 0 !important; }
     #mobileBlastBtn, body.touch-ui #mobileBlastBtn { width: 78px !important; height: 78px !important; border: 0 !important; border-radius: 0 !important; background: url(img/ui_hud_blast.webp) center / 100% 100% no-repeat !important; box-shadow: none !important; backdrop-filter: none !important; font-size: 0 !important; color: #f6edcf !important; }
+    /* Av Zamanı sayacı: canların yanında */
+    .lives-line { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    #frenzyPill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 9px 1px 5px; border-radius: 999px; background: rgba(12,18,30,0.75); border: 1px solid rgba(253,224,71,0.55); color: #fef08a; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    #frenzyPill svg { width: 18px; height: 18px; }
+    #frenzyPill.hunt { background: rgba(190,40,20,0.9); border-color: #ffd0a0; color: #fff; animation: blastHot 0.7s ease-in-out infinite; }
     #mobileBlastBtn.cooling { opacity: 0.72; filter: saturate(0.7); border: 0 !important; }
     /* patlama dolunca: kırmızı parlama + dönen kırmızı halka */
     #mobileBlastBtn:not(.cooling)::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,70,50,0.95) 0%, rgba(215,22,22,0.92) 55%, rgba(130,0,10,0.9) 100%); box-shadow: 0 0 16px 4px rgba(255,45,35,0.75); animation: blastHot 1s ease-in-out infinite; z-index: 0; }
@@ -1543,7 +1548,7 @@
           <div class="xp-frame"><div id="xpBar"></div></div>
           <span id="powerLabel">Güç: x1.0</span>
         </div>
-        <div class="lives-row" id="livesRow"></div>
+        <div class="lives-line"><div class="lives-row" id="livesRow"></div><span id="frenzyPill" title="Av Zamanı sayacı"><svg viewBox="0 0 36 36" fill="none"><ellipse cx="11" cy="16" rx="8" ry="4" transform="rotate(-22 11 16)" fill="#d9f99d" fill-opacity="0.75"/><ellipse cx="25" cy="16" rx="8" ry="4" transform="rotate(22 25 16)" fill="#d9f99d" fill-opacity="0.75"/><circle cx="18" cy="13" r="3.4" fill="#1e293b"/><ellipse cx="18" cy="23" rx="4.6" ry="6.5" fill="#fde047"/></svg><b id="frenzyTxt">0/20</b></span></div>
       </div>
     </div>
 
@@ -4122,6 +4127,12 @@
       // ===== Av Zamanı: 20 ateş böceği -> geniş patlama, karakter büyür, kâbuslar kaçar =====
       const FRENZY_NEED = 20, FRENZY_TIME = 5, FRENZY_SIZE = 1.8;
       let frenzyT = 0, frenzyFlies = 0, frenzyK = 1, frenzyKills = 0;
+      let frenzyShown = '';
+      function updateFrenzyPill() {
+        const txt = frenzyT > 0 ? tr('AV ', 'HUNT ') + Math.ceil(frenzyT) + ' sn' : frenzyFlies + '/' + FRENZY_NEED;
+        if (txt === frenzyShown) return; frenzyShown = txt;
+        const el = document.getElementById('frenzyTxt'); if (el) { el.textContent = isEn() ? txt.replace(' sn', ' s') : txt; el.parentNode.classList.toggle('hunt', frenzyT > 0); }
+      }
       function startFrenzy() {
         const ch = getChar(), radius = getPulseRadius() * 1.6;
         frenzyT = FRENZY_TIME; frenzyFlies = 0; frenzyKills = 0; charBlastAt = performance.now();
@@ -6770,7 +6781,7 @@
       });
 
       // --- Render ---
-      function render(now) {
+      function render(now) { updateFrenzyPill();
         const t = now * 0.001;
         ctx.save();
         if (shake > 0 && save.settings.shake !== false) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
