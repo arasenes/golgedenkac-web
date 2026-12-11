@@ -1712,7 +1712,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v269</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v270</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4881,7 +4881,7 @@
           const ch = CHARACTERS.find(c => c.id === cid);
           if (!ch) return;
           const have = save.unlockedChars.includes(ch.id), glow = Object.assign({ owl: '147,197,253' }, CHR_GLOW)[ch.id] || '253,224,71';
-          rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><img class="char-art" alt="" src="img/card_${ch.id}.webp"><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${isEn() ? ch.traitEn : ch.trait}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
+          rows.push(`<div class="pk-row pk-char" style="--c:${glow}"><img class="char-art" alt="" src="${cardSrc(ch.id)}"><div class="pk-txt"><div class="pk-t">${tr('Karakter', 'Hero')}: ${ch.name}</div><div class="pk-s">${isEn() ? ch.traitEn : ch.trait}</div></div>${have ? `<span class="pk-tag ok">${tr('Sahipsin ✓', 'Owned ✓')}</span>` : `<span class="pk-tag">${tr('YENİ', 'NEW')}</span>`}</div>`);
           avatarJobs.push(ch.id);
         });
         if (pack.revives) rows.push(row(shopIco('💎'), '45,212,191', `${pack.revives}× ${tr('Diriliş Taşı', 'Revive Stone')}`, tr('Ölünce kaldığın yerden tam ışık ve 2 canla devam et', 'Continue where you fell with full light and 2 hearts')));
@@ -5598,7 +5598,7 @@
       function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id); }
       // Toplanan ateş böcekleri her zaman oynanan karakterle uyumlu: onun tasarımı alınmışsa (ve kapatılmadıysa) o, yoksa normal
       function bugSkin() { const id = selectedCharId; return ffOwned(id) && !(save.bugOff && save.bugOff[id]) ? id : null; }
-      const cardSrc = id => 'img/card_' + id + '.webp';
+      const cardSrc = id => 'img/card_' + id + '.webp?v=2'; // resim degisirse sayiyi artir (tarayici eskisini saklamasin)
       function skinFrames(id) { // kanat kareleri bir kez hazırlanır
         const im = SKIN_IMG[id]; let set = SKIN_FRAMES[id];
         if (set) return set;
