@@ -2956,16 +2956,19 @@
       const REALM_MAP = {};
       REALM_MON.filter(Boolean).concat([{ id: 'bonelet', r: 11, speed: 130, hp: 1, pts: 15, eye: '#e2e8f0', glow: '#94a3b8' }]).forEach(m => { REALM_MAP[m.id] = m; });
 
-      // Bölgeye göre Boss'lar (5. bölüm: ara boss, 10. bölüm: bölge boss'u)
-      const BOSS_BY_BIOME = [
-        { tr: ['DİKENLİ BEKÇİ', 'GECE ORMANI HÜKÜMDARI'], en: ['THORNED WARDEN', 'LORD OF THE NIGHT FOREST'], glow: '#f43f5e', eye: '#fda4af', hTr: 'Atılıyor! Hareket halinde kal.', hEn: 'It lunges! Keep moving.' },
-        { tr: ['ZEHİRLİ MANTAR', 'BATAKLIK LORDU'], en: ['POISON SHROOM', 'LORD OF THE MARSH'], glow: '#84cc16', eye: '#d9f99d', hTr: 'Yeşil zehir birikintilerine basma!', hEn: 'Do not step in the green poison!' },
-        { tr: ['KOR GOLEMİ', 'VADİ ALEV LORDU'], en: ['EMBER GOLEM', 'FLAME LORD OF THE VALLEY'], glow: '#f97316', eye: '#fde047', hTr: 'Ateş toplarından kaç!', hEn: 'Dodge the fireballs!' },
-        { tr: ['BUZ GOLEMİ', 'DONMUŞ KRAL'], en: ['FROST GOLEM', 'THE FROZEN KING'], glow: '#38bdf8', eye: '#e0f2fe', hTr: 'Buz halkasının boşluğundan geç!', hEn: 'Slip through the gaps in the ice ring!' },
-        { tr: ['KABUS ROBOTU', 'KABUS KRALI'], en: ['NIGHTMARE ROBOT', 'KING OF NIGHTMARES'], glow: '#a855f7', eye: '#f5d0fe', hTr: 'Yanına ışınlanıp ateş eder!', hEn: 'It blinks next to you and fires!' },
-        { tr: ['ÇÖL SAVAŞÇISI', 'ÇÖL FİRAVUNU'], en: ['DESERT WARRIOR', 'PHARAOH OF THE DUNES'], glow: '#eab308', eye: '#fef9c3', hTr: 'Scarab sürüsü çağırıyor!', hEn: 'It summons scarab swarms!' },
-        { tr: ['KÖSTEBEK ŞÖVALYE', 'PAS LORDU'], en: ['MOLE KNIGHT', 'LORD OF RUST'], glow: '#cbd5e1', eye: '#f1f5f9', hTr: 'İskelet yavruları çağırıyor!', hEn: 'It calls bone minions!' },
-        { tr: ['GÖLGE BİÇİCİ', 'GECE GÖKYÜZÜ LORDU'], en: ['SHADOW REAPER', 'LORD OF THE NIGHT SKY'], glow: '#818cf8', eye: '#e0e7ff', hTr: 'Yıldız yağmuruna dikkat!', hEn: 'Beware the star rain!' }
+      // Uçan Gölge Lordları: her 10. bölümde sırayla biri gelir (100. bölümden sonra baştan)
+      // abil: saldırı türü, flap/amp/body: kanat hızı, kanat açıklığı, sabit kalan gövde yarı genişliği
+      const LORDS = [
+        { tr: 'BATAKLIK GÜVESİ', en: 'SWAMP MOTH', glow: '#84cc16', eye: '#d9f99d', abil: 1, hTr: 'Zehir tozuna basma!', hEn: 'Avoid the poison dust!', flap: 7.5, amp: 0.1, body: 0.12 },
+        { tr: 'OBSİDYEN EJDER', en: 'OBSIDIAN DRAGON', glow: '#f97316', eye: '#fde047', abil: 2, hTr: 'Ateş toplarından kaç!', hEn: 'Dodge the fireballs!', flap: 4.2, amp: 0.09, body: 0.15 },
+        { tr: 'GECE YARASASI', en: 'NIGHT BAT', glow: '#f43f5e', eye: '#fda4af', abil: 4, hTr: 'Yanına ışınlanıp ateş eder!', hEn: 'It blinks next to you and fires!', flap: 6.0, amp: 0.12, body: 0.13 },
+        { tr: 'TAŞ GARGOYL', en: 'STONE GARGOYLE', glow: '#a855f7', eye: '#f5d0fe', abil: 7, hTr: 'Yukarıdan taş yağıyor!', hEn: 'Rocks rain from above!', flap: 3.6, amp: 0.08, body: 0.2 },
+        { tr: 'KARANLIK LORD', en: 'THE DARK LORD', glow: '#8b5cf6', eye: '#f5d0fe', abil: 3, hTr: 'Halkanın boşluğundan geç!', hEn: 'Slip through the gaps in the ring!', flap: 4.0, amp: 0.11, body: 0.14 },
+        { tr: 'GÖLGE YUSUFÇUĞU', en: 'SHADOW DRAGONFLY', glow: '#c084fc', eye: '#e9d5ff', abil: 4, hTr: 'Bir görünüp bir kaybolur!', hEn: 'It blinks around you!', flap: 22, amp: 0.045, body: 0.1 },
+        { tr: 'KEMİK AKBABASI', en: 'BONE VULTURE', glow: '#cbd5e1', eye: '#f87171', abil: 6, hTr: 'İskelet yavruları çağırıyor!', hEn: 'It calls bone minions!', flap: 4.4, amp: 0.1, body: 0.18 },
+        { tr: 'KÂBUS ARISI', en: 'NIGHTMARE WASP', glow: '#e879f9', eye: '#fca5a5', abil: 5, hTr: 'Sürü çağırıyor!', hEn: 'It summons a swarm!', flap: 24, amp: 0.045, body: 0.12 },
+        { tr: 'HAYALET VATOZ', en: 'GHOST MANTA', glow: '#ec4899', eye: '#f9a8d4', abil: 3, hTr: 'Halkanın boşluğundan geç!', hEn: 'Slip through the gaps in the ring!', flap: 2.8, amp: 0.1, body: 0.1 },
+        { tr: 'GÖLGE MANTİKORU', en: 'SHADOW MANTICORE', glow: '#818cf8', eye: '#fda4af', abil: 2, hTr: 'Ateş saçıyor!', hEn: 'It breathes fire!', flap: 4.2, amp: 0.09, body: 0.17 }
       ];
 
       function addHazard(x, y, r, life, kind, arm) { if (hazards.length > 80) hazards.shift(); hazards.push({ x, y, r, life, kind, arm: arm || 0 }); }
@@ -3038,7 +3041,7 @@
 
       // Boss'ların bölgeye özel saldırıları
       function bossAbility(s, dt, sm) {
-        const k = s.bossKind | 0; if (k === 0) return;
+        const k = s.abil | 0; if (k === 0) return;
         s.abT = (s.abT || 0) + dt * sm;
         const tier = Math.max(1, Math.floor(level / 5)), cd = [0, 3.0, 3.4, 3.6, 4.0, 4.2, 4.0, 2.7][k] - Math.min(1.0, tier * 0.04);
         if (s.abT < cd) return; s.abT = 0;
@@ -3367,13 +3370,13 @@
 
       function spawnBoss() {
         const bossTier = Math.max(1, Math.floor(level / 5));
-        const isMega = level % 100 === 0, bi = biomeIndex(level), B = BOSS_BY_BIOME[bi], isRealm = level % 10 === 0;
-        const cycle = Math.floor((level - 1) / 80) + 1;
-        const baseName = (isEn() ? B.en : B.tr)[isRealm ? 1 : 0];
+        const isMega = level % 100 === 0, bi = biomeIndex(level), li = (Math.max(1, Math.floor(level / 10)) - 1) % LORDS.length, B = LORDS[li], isRealm = level % 10 === 0;
+        const cycle = Math.floor((level - 1) / 100) + 1;
+        const baseName = isEn() ? B.en : B.tr;
         const bName = (isMega ? '👑 MEGA ' : '') + baseName + (cycle > 1 ? ` Mk.${cycle}` : '');
         const maxHp = 3; // her boss 3 patlamada ölür (diğerleri en çok 2)
         shadows.push({
-          x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)) + (isRealm ? 4 : 0), type: 'boss', isBoss: true, isRealm, isMega, bossName: bName, bossKind: bi,
+          x: W / 2, y: -48, vx: 0, vy: 0, r: 36 + Math.min(14, Math.floor(bossTier * 0.3) + (isMega ? 6 : 0)) + (isRealm ? 4 : 0), type: 'boss', isBoss: true, isRealm, isMega, bossName: bName, bossKind: li, abil: B.abil,
           hp: maxHp, maxHp, pts: (250 + bossTier * 45) * (isMega ? 2 : 1) * (isRealm ? 1.5 : 1), eyeColor: isMega ? '#fef08a' : B.eye, glowColor: isMega ? '#f59e0b' : B.glow,
           speed: 72 + Math.min(140, bossTier * 2.4), charge: 0, dashVx: 0, dashVy: 0, dashTime: 0,
           summonCd: Math.max(2.2, 5.8 - bossTier * 0.08), knockVx: 0, knockVy: 0, wobble: 0, facing: 1
@@ -3381,7 +3384,7 @@
         bossNameEl.textContent = bName;
         bossHpFill.style.width = '100%';
         bossBarWrap.classList.add('show');
-        showBanner(`${isRealm ? tr('BÖLGE BOSS\'U: ', 'REALM BOSS: ') : 'BOSS: '}${bName}`, isEn() ? B.hEn : B.hTr);
+        showBanner(`${isRealm ? tr('GÖLGE LORDU: ', 'SHADOW LORD: ') : 'BOSS: '}${bName}`, isEn() ? B.hEn : B.hTr);
       }
 
       // 1000-Level Campaign & Endless XP Progression
@@ -6467,10 +6470,10 @@
       // ===== Gemini ile üretilmiş canavar ve boss görselleri =====
       const SPR_NF = { goblin: 24, imp: 24, bat: 24 }; // animasyon karesi (yoksa 4)
       const SPR = {}, SPRA = {}, SPR_FR = { goblin: 2.55, imp: 2.55, bat: 1.1, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
-      ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem', 'bog', 'ember', 'frost', 'phantom', 'scarab', 'skeleton', 'bonelet', 'comet', 'boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7', 'boss0b', 'boss1b', 'boss2b', 'boss3b', 'boss4b', 'boss5b', 'boss6b', 'boss7b']
+      ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem', 'bog', 'ember', 'frost', 'phantom', 'scarab', 'skeleton', 'bonelet', 'comet', ...LORDS.map((_, i) => 'lord' + i)]
         .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
       const SPR_K = { goblin: 4.3, imp: 4.6, bat: 4.6, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
-      function spriteFor(s) { const base = s.isBoss ? 'boss' + (s.bossKind | 0) : s.type, ids = s.isBoss && !s.isRealm ? [base + 'b', base] : [base]; for (const id of ids) { const ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; if (im && im.complete && im.naturalWidth) return im; } return null; } // ara boss (b) ve bölge boss'u farklı görsel
+      function spriteFor(s) { const id = s.isBoss ? 'lord' + (s.bossKind | 0) : s.type, ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; return im && im.complete && im.naturalWidth ? im : null; }
       // ===== İskeletli robot (Kabus Robotu): parçalı çizim, elle yazılmış yürüme animasyonu =====
       const ROBOT = { img: new Image(), ok: false, R: {"torso": [0, 0, 227, 175], "shL": [229, 0, 53, 120], "shR": [284, 0, 53, 119], "head": [339, 0, 97, 111], "uaR": [438, 0, 47, 108], "uaL": [0, 177, 49, 107], "faL": [51, 177, 53, 101], "faR": [106, 177, 50, 101], "thR": [158, 177, 44, 89], "thL": [204, 177, 44, 88], "handL": [250, 177, 65, 78], "handR": [317, 177, 66, 76], "neck": [385, 177, 51, 67], "hips": [0, 286, 87, 59], "ftL": [89, 286, 55, 55], "ftR": [146, 286, 77, 52]} };
       ROBOT.img.onload = () => { ROBOT.ok = true; }; ROBOT.img.src = 'img/robot_parts.webp';
@@ -6499,66 +6502,27 @@
         c.translate(0, 16); c.rotate(Math.sin(ph - 0.6) * 0.05 * amp); c.translate(0, -111); part('head'); c.restore();
         c.restore();
       }
-      // ===== Boss kafa animasyonu: sadece kafa bölgesi gövdeden kopmadan döner/sallanır (ağ bükme) =====
-      // cfg: kafa merkezi (cx,cy), yarıçaplar (rx,ry) ve boyun ekseni (px,py) — hepsi resmin oranı olarak
-      const BOSS_HEAD = {
-        boss0: { cx: .50, cy: .28, rx: .48, ry: .22, px: .50, py: .52 }, boss1: { cx: .50, cy: .17, rx: .22, ry: .13, px: .50, py: .30 },
-        boss2: { cx: .50, cy: .25, rx: .26, ry: .20, px: .50, py: .42 }, boss3: { cx: .50, cy: .22, rx: .26, ry: .18, px: .50, py: .38 },
-        boss4: { cx: .50, cy: .25, rx: .30, ry: .22, px: .50, py: .45 }, boss5: { cx: .50, cy: .17, rx: .27, ry: .14, px: .48, py: .30 },
-        boss6: { cx: .50, cy: .09, rx: .17, ry: .08, px: .50, py: .17 }, boss7: { cx: .50, cy: .27, rx: .33, ry: .22, px: .50, py: .45 },
-        boss0b: { cx: .52, cy: .28, rx: .30, ry: .17, px: .50, py: .45 }, boss2b: { cx: .50, cy: .27, rx: .27, ry: .20, px: .50, py: .44 },
-        boss3b: { cx: .50, cy: .27, rx: .27, ry: .20, px: .50, py: .44 }, boss5b: { cx: .52, cy: .27, rx: .32, ry: .20, px: .50, py: .42 },
-        boss6b: { cx: .60, cy: .25, rx: .30, ry: .16, px: .50, py: .42 }
-      };
-      BOSS_HEAD.boss1b = BOSS_HEAD.boss0; BOSS_HEAD.boss7b = BOSS_HEAD.boss4;
-      const HEADMAP = new Map(), HEADIMG = {};
-      ['boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7', 'boss0b', 'boss1b', 'boss2b', 'boss3b', 'boss4b', 'boss5b', 'boss6b', 'boss7b'].forEach(id => { const hi = new Image(); hi.src = 'img/head_' + id + '.webp'; HEADIMG[id] = hi; if (SPR[id]) HEADMAP.set(SPR[id], id); });
-      // ===== Sadece kafa: boss sprite'ından kafa bölgesi kesilir, boyun tarafı yumuşakça silinir =====
-      function headCanvas(im, cfg) {
-        if (cfg._cv) return cfg._cv;
-        const iw = im.naturalWidth, ih = im.naturalHeight, kx = 1.25, ky = 1.2, kb = 1.05;
-        const x0 = Math.max(0, (cfg.cx - cfg.rx * kx) * iw), x1 = Math.min(iw, (cfg.cx + cfg.rx * kx) * iw), y0 = Math.max(0, (cfg.cy - cfg.ry * ky) * ih), y1 = Math.min(ih, (cfg.cy + cfg.ry * kb) * ih);
-        const w = Math.max(2, Math.round(x1 - x0)), h = Math.max(2, Math.round(y1 - y0)), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-        const g = cv.getContext('2d'); g.drawImage(im, x0, y0, w, h, 0, 0, w, h);
-        try {
-          const d = g.getImageData(0, 0, w, h), a = d.data;
-          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-            const ex = ((x0 + x) / iw - cfg.cx) / (cfg.rx * kx), py = (y0 + y) / ih, ey = (py - cfg.cy) / (py > cfg.cy ? cfg.ry * kb : cfg.ry * ky), e = Math.hypot(ex, ey), k = (y * w + x) * 4 + 3;
-            a[k] = a[k] * (1 - wsm(0.8, 1.0, e));
-          }
-          g.putImageData(d, 0, 0);
-        } catch (_) {}
-        return (cfg._cv = { cv, w, h });
-      }
-      function drawHeadWarp(c, im, cfg, dw, dh, ang, dy, ph) {
-        const iw = im.naturalWidth, ih = im.naturalHeight, N = LOWFX ? 8 : 12, kx = dw / iw, ky = dh / ih, px = cfg.px * iw, py = cfg.py * ih, ca = Math.cos(ang), sa = Math.sin(ang), g = [];
-        for (let j = 0; j <= N; j++) { g[j] = []; for (let i = 0; i <= N; i++) {
-          const u = i / N * iw, v = j / N * ih, e = Math.hypot((u / iw - cfg.cx) / cfg.rx, (v / ih - cfg.cy) / cfg.ry), w = 1 - wsm(0.7, 1.3, e);
-          let X = u, Y = v;
-          if (w > 0.001) { const rx = px + (u - px) * ca - (v - py) * sa, ry = py + (u - px) * sa + (v - py) * ca; X = u + (rx - u) * w; Y = v + (ry - v) * w + dy * w; }
-          g[j][i] = { u, v, X: -dw / 2 + X * kx, Y: -dh / 2 + Y * ky };
-        } }
-        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = g[j][i], b = g[j][i + 1], d = g[j + 1][i], e = g[j + 1][i + 1]; warpTriBoss(c, im, a, b, d); warpTriBoss(c, im, b, e, d); }
-      }
-      function warpTriBoss(c, im, p0, p1, p2) {
-        const cx = (p0.X + p1.X + p2.X) / 3, cy = (p0.Y + p1.Y + p2.Y) / 3, ex = 0.6, f = p => [p.X + (p.X - cx > 0 ? ex : -ex), p.Y + (p.Y - cy > 0 ? ex : -ex)];
-        const den = (p1.u - p0.u) * (p2.v - p0.v) - (p2.u - p0.u) * (p1.v - p0.v); if (Math.abs(den) < 1e-6) return;
-        c.save(); c.beginPath(); let q = f(p0); c.moveTo(q[0], q[1]); q = f(p1); c.lineTo(q[0], q[1]); q = f(p2); c.lineTo(q[0], q[1]); c.closePath(); c.clip();
-        const a = ((p1.X - p0.X) * (p2.v - p0.v) - (p2.X - p0.X) * (p1.v - p0.v)) / den, cc = ((p2.X - p0.X) * (p1.u - p0.u) - (p1.X - p0.X) * (p2.u - p0.u)) / den;
-        const b = ((p1.Y - p0.Y) * (p2.v - p0.v) - (p2.Y - p0.Y) * (p1.v - p0.v)) / den, d = ((p2.Y - p0.Y) * (p1.u - p0.u) - (p1.Y - p0.Y) * (p2.u - p0.u)) / den;
-        c.transform(a, b, cc, d, p0.X - a * p0.u - cc * p0.v, p0.Y - b * p0.u - d * p0.v); c.drawImage(im, 0, 0); c.restore();
+      // ===== Uçan lord: kanatlar gövdeden dışa doğru artan şekilde dikey çırpılır (şeritler kesintisiz eğilir) =====
+      function drawFlap(c, im, cfg, dw, dh, ph) {
+        const iw = im.naturalWidth, ih = im.naturalHeight, N = LOWFX ? 14 : 28, beat = Math.sin(ph) + 0.22 * Math.sin(ph * 2);
+        const off = u => { const d = Math.max(0, Math.abs(u - 0.5) - cfg.body) / (0.5 - cfg.body); return -beat * cfg.amp * dh * Math.pow(d, 1.5); };
+        for (let i = 0; i < N; i++) {
+          const u0 = i / N, u1 = (i + 1) / N, y0 = off(u0), y1 = off(u1), w = dw / N;
+          c.save(); c.transform(1, (y1 - y0) / w, 0, 1, -dw / 2 + u0 * dw, y0);
+          c.drawImage(im, u0 * iw, 0, iw / N, ih, 0, -dh / 2, w + 0.35, dh); c.restore();
+        }
       }
       function drawShadowSprite(s, im, c, ghost) {
-        const k = s.isBoss ? 3.35 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss ? (s.isRealm ? 1.08 : 1) : 0.8); // sıradan düşmanlar %20 küçük çizilir
+        const k = s.isBoss ? 4.5 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss ? 1 : 0.8); // sıradan düşmanlar %20 küçük çizilir
         const anim = !!im._anim, nf = (!s.isBoss && SPR_NF[s.type]) || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
-        const w = s.wobble || 0, fly = !!SPR_FLY[s.type], bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
+        const w = s.wobble || 0, fly = s.isBoss || !!SPR_FLY[s.type], bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (s.isBoss ? 6 : fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (s.isBoss ? 0 : anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
         const jit = s.charge > 0 ? (Math.random() - 0.5) * 5 : 0;
         // yürüme animasyonu: gerçek yer değiştirmeden hız ölçülür; yürürken adım adım zıplar, yalpalar, iner inmez ezilir
         const nowT = performance.now();
         if (s._pt === undefined) { s._pt = nowT; s._px = s.x; s._py = s.y; s._mv = 0; }
         else if (nowT - s._pt > 8) { const dts = Math.min(0.1, (nowT - s._pt) / 1000), tg = Math.min(1, Math.hypot(s.x - s._px, s.y - s._py) / dts / 90); s._mv += (tg - s._mv) * Math.min(1, dts * 9); s._pt = nowT; s._px = s.x; s._py = s.y; }
         let hopY = 0, walkRot = 0, walkSq = 1;
-        if (!anim && !fly && s.type !== 'comet' && s._mv > 0.05 && !(s.isBoss && HEADMAP.has(im))) {
+        if (!anim && !fly && s.type !== 'comet' && s._mv > 0.05) {
           const ph = w * 1.75, hp = Math.abs(Math.sin(ph)), m = s._mv;
           hopY = -hp * dh * 0.07 * m; walkRot = Math.sin(ph) * 0.1 * m; walkSq = 1 + (1 - hp) * 0.06 * m - hp * 0.025 * m;
         }
@@ -6567,19 +6531,14 @@
         if (ghost) c.globalAlpha *= 0.3;
         if (s.type === 'comet') c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); else { c.scale(s.facing || 1, 1); c.rotate(Math.sin(w * 1.3) * 0.045); }
         c.scale(1 / sq, sq); if (walkSq !== 1) c.scale(1 / walkSq, walkSq); if (s.dashTime > 0) c.scale(1.12, 0.9);
-        const hid = s.isBoss && !anim ? HEADMAP.get(im) : null, himg = hid ? HEADIMG[hid] : null;
-        if (himg && himg.complete && himg.naturalWidth) { // bossun gövdesi yok: sadece kafa süzülür, adımla yalpalar, bakınır
-          const mv = s._mv || 0, hph = w * 1.75, tt = nowT / 1000, hw = md * 0.9, hh = hw * himg.naturalHeight / himg.naturalWidth; s._hdh = hh;
-          const sw = Math.sin(tt * 1.5 + s.x * 0.01) * (1 + mv * 0.8), hov = -hh * 0.08, tilt = sw * 0.045, swx = sw * hw * 0.035; // yalnızca sağa sola salınır
-          c.save(); c.fillStyle = 'rgba(0,0,0,0.32)'; c.beginPath(); c.ellipse(0, hh * 0.5 + 6, hw * 0.34 * (1 + hov / hh * 0.5), hw * 0.07, 0, 0, 6.2832); c.fill(); c.restore();
-          c.save(); c.translate(swx, hov); c.rotate(tilt); c.drawImage(himg, -hw / 2, -hh / 2, hw, hh); c.restore();
-        } else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+        if (s.isBoss) drawFlap(c, im, LORDS[s.bossKind | 0], dw, dh, nowT / 1000 * LORDS[s.bossKind | 0].flap);
+        else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
         if (s.isElite && s.hp > 1) { c.save(); c.strokeStyle = 'rgba(251,113,133,0.8)'; c.lineWidth = 2.2; c.beginPath(); c.arc(s.x, s.y, s.r + 4, 0, 6.2832); c.stroke(); c.restore(); }
         else if (s.hp > 1 && (s.type === 'golem' || s.type === 'scarab')) { c.save(); c.strokeStyle = s.type === 'golem' ? 'rgba(56,189,248,0.6)' : 'rgba(250,204,21,0.6)'; c.lineWidth = 2.2; c.beginPath(); c.arc(s.x, s.y, s.r + 3, 0, 6.2832); c.stroke(); c.restore(); }
-        if (s.isBoss && (s.isRealm || s.isMega)) { // bölge boss'u: altın taç
-          const cy = s.y - (s._hdh || dh) / 2 - 6 - (s._hdh ? s._hdh * 0.1 : 0); c.save(); c.translate(s.x, cy); c.fillStyle = '#fde047'; c.strokeStyle = '#7c4a03'; c.lineWidth = 1.6;
+        if (s.isBoss && s.isMega) { // mega boss: altın taç
+          const cy = s.y - dh / 2 - 6; c.save(); c.translate(s.x, cy); c.fillStyle = '#fde047'; c.strokeStyle = '#7c4a03'; c.lineWidth = 1.6;
           c.beginPath(); c.moveTo(-13, 7); c.lineTo(-15, -7); c.lineTo(-6, 0); c.lineTo(0, -11); c.lineTo(6, 0); c.lineTo(15, -7); c.lineTo(13, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
         }
       }
