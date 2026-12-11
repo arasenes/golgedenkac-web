@@ -2971,7 +2971,7 @@
         { tr: 'TAŞ GARGOYL', en: 'STONE GARGOYLE', glow: '#a855f7', eye: '#f5d0fe', abil: 7, hTr: 'Yukarıdan taş yağıyor!', hEn: 'Rocks rain from above!', flap: 3.6, amp: 0.08, body: 0.2 },
         { tr: 'KARANLIK LORD', en: 'THE DARK LORD', glow: '#8b5cf6', eye: '#f5d0fe', abil: 3, hTr: 'Halkanın boşluğundan geç!', hEn: 'Slip through the gaps in the ring!', flap: 4.0, amp: 0.11, body: 0.14 },
         { tr: 'GÖLGE YUSUFÇUĞU', en: 'SHADOW DRAGONFLY', glow: '#c084fc', eye: '#e9d5ff', abil: 4, hTr: 'Bir görünüp bir kaybolur!', hEn: 'It blinks around you!', flap: 22, amp: 0.045, body: 0.1 },
-        { tr: 'KEMİK AKBABASI', en: 'BONE VULTURE', glow: '#cbd5e1', eye: '#f87171', abil: 6, hTr: 'İskelet yavruları çağırıyor!', hEn: 'It calls bone minions!', flap: 4.4, amp: 0.1, body: 0.18 },
+        { tr: 'KEMİK AKBABASI', en: 'BONE VULTURE', glow: '#cbd5e1', eye: '#f87171', abil: 6, hTr: 'Gölge çağırıyor!', hEn: 'It calls shadows!', flap: 4.4, amp: 0.1, body: 0.18 },
         { tr: 'KÂBUS ARISI', en: 'NIGHTMARE WASP', glow: '#e879f9', eye: '#fca5a5', abil: 5, hTr: 'Sürü çağırıyor!', hEn: 'It summons a swarm!', flap: 24, amp: 0.045, body: 0.12 },
         { tr: 'HAYALET VATOZ', en: 'GHOST MANTA', glow: '#ec4899', eye: '#f9a8d4', abil: 3, hTr: 'Halkanın boşluğundan geç!', hEn: 'Slip through the gaps in the ring!', flap: 2.8, amp: 0.1, body: 0.1 },
         { tr: 'GÖLGE MANTİKORU', en: 'SHADOW MANTICORE', glow: '#818cf8', eye: '#fda4af', abil: 2, hTr: 'Ateş saçıyor!', hEn: 'It breathes fire!', flap: 4.2, amp: 0.09, body: 0.17 }
@@ -3074,7 +3074,7 @@
           addFloat(s.x, s.y - 40, tr('SÜRÜ!', 'SWARM!'), '#fde047');
         } else if (k === 6) {
           if (shadows.length < 34) for (let i = 0; i < 3; i++) spawnShadow('bonelet', s.x + (i - 1) * 34, s.y + 30);
-          addFloat(s.x, s.y - 40, tr('KEMİKLER!', 'BONES!'), '#e2e8f0');
+          addFloat(s.x, s.y - 40, tr('GÖLGELER!', 'SHADOWS!'), '#e2e8f0');
         } else if (k === 7) {
           for (let i = 0; i < 4; i++) { const x = Math.max(20, Math.min(W - 20, player.x + (i - 1.5) * 90 + (Math.random() - 0.5) * 50)); projectiles.push({ x, y: -12, vx: (Math.random() - 0.5) * 40, vy: 235, r: 9, color: '#a5b4fc', life: 6 }); }
         }
@@ -3424,7 +3424,6 @@
       }
 
       function spawnShadow(forceType, fx, fy) {
-        if (level % 10 !== 0) return; // küçük gölgeler yalnızca boss bölümlerinde çıkar
         // Telefonda alt şerit oyuncuya kapalı: canavarlar yalnızca üstten, sağdan ve soldan gelir
         const side = LOWFX ? [0, 1, 3][Math.floor(Math.random() * 3)] : Math.floor(Math.random() * 4); let x, y;
         const yMax = LOWFX ? playMaxY() : H;
@@ -3434,19 +3433,11 @@
         else { x = -34; y = Math.random() * yMax; }
         if (fx !== undefined) { x = fx; y = fy; }
 
-        const activeList = Array.from(enabledShadows);
-        let pool;
-        if (activeList.length < SHADOW_TYPES.length) pool = activeList;
-        else {
-          pool = ['goblin', 'imp'];
-          if (level >= 4) pool.push('bat', 'goblin');
-          if (level >= 10) pool.push('wolf', 'spider', 'bat');
-          if (level >= 25) pool.push('golem', 'wolf', 'spider');
-          if (level >= 75) pool.push('golem', 'wolf', 'spider', 'bat');
-          if (level >= 250) pool.push('golem', 'wolf', 'spider');
-        }
-        let type = forceType || pool[Math.floor(Math.random() * pool.length)];
-        { const rm = REALM_MON[biomeIndex(level)]; if (!forceType && rm && activeList.length >= SHADOW_TYPES.length && Math.random() < 0.38) type = rm.id; }
+        // Düşman olarak yalnızca gölge var (üç hız: sıradan, çevik, hızlı); başka yaratık çıkmaz
+        const pool = ['goblin', 'goblin', 'imp'];
+        if (level >= 4) pool.push('bat');
+        if (level >= 25) pool.push('imp', 'bat');
+        const type = forceType ? 'bat' : pool[Math.floor(Math.random() * pool.length)];
         const specs = SHADOW_MAP[type] || REALM_MAP[type] || SHADOW_TYPES[0];
 
         // Smooth 1000-level tiered scaling: speed, Elites (Lv.25+), Multi-HP Armor (Lv.200 / 500 / 800)
@@ -3866,7 +3857,6 @@
           persistSave();
           levelHits = 0; frenzyT = 0; // av zamanı bölümle birlikte biter
           level++;
-          shadows.length = 0; respawnQueue.length = 0; projectiles.length = 0; hazards.length = 0; // boss bölümünden kalan gölgeler dağılır
           xpNeeded = calcXpNeeded(level);
           updateLevelBadge();
           const earnedOz = addEssence(5 + (lastStars === 3 ? 3 : 0));
@@ -6526,23 +6516,10 @@
       // ===== Gemini ile üretilmiş canavar ve boss görselleri =====
       const SPR_NF = { goblin: 24, imp: 24, bat: 24 }; // animasyon karesi (yoksa 4)
       const SPR = {}, SPRA = {}, SPR_FR = { goblin: 2.55, imp: 2.55, bat: 1.1, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
-      ['comet', ...LORDS.map((_, i) => 'lord' + i), ...LORDS.map((_, i) => 'mini' + i)]
+      ['goblin', ...LORDS.map((_, i) => 'lord' + i)]
         .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
       const SPR_K = { goblin: 4.3, imp: 4.6, bat: 4.6, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
-      // Küçük gölgeler: lordların minik halleri (hangi tür hangi lordun yavrusu)
-      const MINI = { goblin: 4, imp: 2, bat: 2, wolf: 9, spider: 5, golem: 3, bog: 0, ember: 1, frost: 8, phantom: 8, scarab: 7, skeleton: 6, bonelet: 6 };
-      const MINI_NF = 12, MINI_CACHE = [];
-      function miniFrame(li, im, ph) { // kanat çırpma kareleri bir kez hazırlanır (kalabalık ekranda ucuz çizim)
-        let set = MINI_CACHE[li];
-        if (!set) {
-          const cfg = LORDS[li], iw = im.naturalWidth, ih = im.naturalHeight, pad = Math.ceil(ih * cfg.amp * 1.3);
-          set = MINI_CACHE[li] = { pad, f: [] };
-          for (let i = 0; i < MINI_NF; i++) { const cv = document.createElement('canvas'); cv.width = iw; cv.height = ih + pad * 2; const g = cv.getContext('2d'); g.translate(iw / 2, ih / 2 + pad); drawFlap(g, im, cfg, iw, ih, i / MINI_NF * 6.2832); set.f.push(cv); }
-        }
-        const t = ((ph / 6.2832) % 1 + 1) % 1;
-        return { cv: set.f[Math.floor(t * MINI_NF) % MINI_NF], pad: set.pad };
-      }
-      function spriteFor(s) { const id = s.isBoss ? 'lord' + (s.bossKind | 0) : MINI[s.type] !== undefined ? 'mini' + MINI[s.type] : s.type, ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; return im && im.complete && im.naturalWidth ? im : null; }
+      function spriteFor(s) { const id = s.isBoss ? 'lord' + (s.bossKind | 0) : 'goblin', ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; return im && im.complete && im.naturalWidth ? im : null; }
       // ===== İskeletli robot (Kabus Robotu): parçalı çizim, elle yazılmış yürüme animasyonu =====
       const ROBOT = { img: new Image(), ok: false, R: {"torso": [0, 0, 227, 175], "shL": [229, 0, 53, 120], "shR": [284, 0, 53, 119], "head": [339, 0, 97, 111], "uaR": [438, 0, 47, 108], "uaL": [0, 177, 49, 107], "faL": [51, 177, 53, 101], "faR": [106, 177, 50, 101], "thR": [158, 177, 44, 89], "thL": [204, 177, 44, 88], "handL": [250, 177, 65, 78], "handR": [317, 177, 66, 76], "neck": [385, 177, 51, 67], "hips": [0, 286, 87, 59], "ftL": [89, 286, 55, 55], "ftR": [146, 286, 77, 52]} };
       ROBOT.img.onload = () => { ROBOT.ok = true; }; ROBOT.img.src = 'img/robot_parts.webp';
@@ -6582,9 +6559,9 @@
         }
       }
       function drawShadowSprite(s, im, c, ghost) {
-        const mini = s.isBoss ? undefined : MINI[s.type], k = s.isBoss ? 4.5 : mini !== undefined ? 4.6 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss ? 1 : 0.8); // sıradan düşmanlar %20 küçük çizilir
+        const k = s.isBoss ? 4.5 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss ? 1 : 0.8); // sıradan düşmanlar %20 küçük çizilir
         const anim = !!im._anim, nf = (!s.isBoss && SPR_NF[s.type]) || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
-        const w = s.wobble || 0, fly = s.isBoss || mini !== undefined || !!SPR_FLY[s.type], bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (s.isBoss ? 6 : fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (s.isBoss || mini !== undefined ? 0 : anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
+        const w = s.wobble || 0, fly = true, bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (s.isBoss ? 6 : fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (s.isBoss ? 0 : anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
         const jit = s.charge > 0 ? (Math.random() - 0.5) * 5 : 0;
         // yürüme animasyonu: gerçek yer değiştirmeden hız ölçülür; yürürken adım adım zıplar, yalpalar, iner inmez ezilir
         const nowT = performance.now();
@@ -6601,7 +6578,6 @@
         if (s.type === 'comet') c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); else { c.scale(s.facing || 1, 1); c.rotate(Math.sin(w * 1.3) * 0.045); }
         c.scale(1 / sq, sq); if (walkSq !== 1) c.scale(1 / walkSq, walkSq); if (s.dashTime > 0) c.scale(1.12, 0.9);
         if (s.isBoss) drawFlap(c, im, LORDS[s.bossKind | 0], dw, dh, nowT / 1000 * LORDS[s.bossKind | 0].flap);
-        else if (mini !== undefined) { const fr = miniFrame(mini, im, nowT / 1000 * LORDS[mini].flap * 1.35 + w); c.drawImage(fr.cv, -dw / 2, -dh / 2 - fr.pad * sc, dw, fr.cv.height * sc); }
         else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
