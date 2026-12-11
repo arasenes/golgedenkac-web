@@ -1429,6 +1429,9 @@
     .shop-item.pot { border-image-source: url(img/ui_row_norm_plain.webp) !important; } /* ikon kendi çerçevesiyle gelir */
     #shopList .shop-item.pot .pot-ico { flex: 0 0 auto; display: block; width: 74px; height: 79px; }
     #shopList .shop-item.pot .shop-item-left { gap: 14px !important; padding-left: 0 !important; }
+    #tabPotions .tab-ico { width: 40px; height: 38px; margin-top: -6px; margin-bottom: -1px; }
+    #tabPotions .tab-ico .mi { object-fit: contain; }
+    #tabPotions.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
     #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
@@ -1741,7 +1744,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v277</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v278</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -5159,6 +5162,7 @@
       });
 
       { const ic = document.querySelector('#tabChars .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_phoenix.webp" alt="">'; } // karakter sekmesi: Phoenix
+      { const ic = document.querySelector('#tabPotions .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_moves.webp" alt="">'; } // ekstra hamle sekmesi: patlama yıldızı
       // --- Update Loop (including LIVE Animated Background Demo on Main Menu!) ---
       let shadowSpawnTimer = 3.5, flySpawnTimer = 1.2, lanternTimer = 11, powerupTimer = 14;
       let demoTime = 0, demoPulseTimer = 3.2;
