@@ -1338,10 +1338,16 @@
     .menu-stats-bar .menu-stat-chip:nth-child(2)::before { background-image: url(img/ui_ic_trophy_s.webp); }
     .menu-stats-bar .menu-stat-chip:nth-child(3)::before { background-image: url(img/ui_ic_flag.webp); }
     .menu-hero-mini::after { left: 50% !important; right: auto !important; width: 230px !important; height: 92px !important; margin-left: -115px; bottom: 58px !important; border-radius: 0 !important; background: url(img/ui_ic_rune.webp) center / contain no-repeat !important; opacity: 0.95; }
-    .nav-btn[data-drawer="settings"] { grid-column: 1 / -1; flex-direction: row !important; justify-content: center !important; }
-    .nav-btn[data-drawer="settings"] .nb-left { flex-direction: row !important; align-items: center; gap: 10px; }
-    .nav-btn[data-drawer="settings"] .nb-ico { width: 38px !important; height: 38px !important; }
-    .nav-btn[data-drawer="settings"] .nav-tag { margin-left: 8px; }
+    #questNavBtn .nb-ico { background-image: url(img/qi_scroll.webp) !important; border-radius: 9px !important; }
+    #questNavBtn .notif-dot { position: absolute; top: 8px; right: 10px; margin: 0; }
+    .qtabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .qtab { flex: 1; position: relative; padding: 9px 4px; border-radius: 4px 12px 4px 12px; border: 1px solid rgba(201,181,132,0.35); background: rgba(10,20,28,0.75); color: #d8c48f; font-family: var(--ui-font); font-size: 13px; cursor: pointer; }
+    .qtab.on { background: linear-gradient(180deg, #f5c542, #c98a12); color: #2a1604; border-color: #ffe08a; }
+    .qtab .dot { display: none; position: absolute; top: -4px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: #f43f5e; border: 1.5px solid #fff; }
+    .qtab.has .dot { display: block; }
+    .q-timer { text-align: center; font-size: 12px; color: #9fb3c8; margin: 2px 0 8px; font-family: system-ui, sans-serif; }
+    .quest-ico { background: none !important; padding: 0; }
+    .quest-ico img { width: 100%; height: 100%; border-radius: 10px; display: block; }
     .nav-btn.play-main .nav-tag { background: rgba(255,244,214,0.92) !important; color: #5a3a0a !important; font-weight: 800; border-radius: 6px; padding: 2px 8px; }
     /* --- ayarlar düzeltme: telefon genişliği --- */
     .menu-drawer { border-width: 24px !important; border-image-width: 24px !important; }
@@ -1682,13 +1688,13 @@
           <button type="button" class="nav-btn play-main" id="startBtn"><span class="nb-left"><i class="nb-ico">▶</i><span data-i18n="navPlay">Oyuna Başla</span></span><span class="nav-tag">SPACE</span></button>
           <button type="button" class="nav-btn" id="continueBtn" style="display:none;border-color:rgba(103,232,249,0.5);background:rgba(14,116,144,0.28);"><span class="nb-left"><i class="nb-ico">⏩</i><span id="continueBtnTxt">Devam Et</span></span><span class="nav-tag" id="continueBtnTag">Bl. 1</span></button>
           <button type="button" class="nav-btn" id="levelSelBtn"><span class="nb-left"><i class="nb-ico">🗺️</i><span id="levelSelTxt">Bölümler</span></span><span class="nav-tag">8 BÖLGE</span></button>
-          <button type="button" class="nav-btn c-amber" id="testLvBtn"><span class="nb-left"><i class="nb-ico">🧪</i><span>TEST: Bölüm Seç</span></span><span class="nav-tag">1-1000</span></button>
+          <button type="button" class="nav-btn c-green" data-drawer="quests" id="questNavBtn"><span class="nb-left"><i class="nb-ico">📜</i><span data-i18n="navQuests">Görevler</span><span id="questBadge" class="notif-dot" style="display:none;">0</span></span><span class="nav-tag" data-i18n="navQuestsTag">Ödül</span></button>
           <button type="button" class="nav-btn c-amber" id="openLbBtn"><span class="nb-left"><i class="nb-ico">🏆</i><span>Liderlik</span></span><span class="nav-tag">Sıralama</span></button>
           <button type="button" class="nav-btn c-blue" data-drawer="profile" style="display:none" hidden><span class="nb-left"><i class="nb-ico">👤</i><span data-i18n="navProfile">Profil</span></span><span class="nav-tag" id="profileNavTag">Gezgin</span></button>
           <button type="button" class="nav-btn c-amber" data-drawer="chars" style="display:none" hidden><span class="nb-left"><i class="nb-ico">✨</i><span data-i18n="navChars">Karakterler</span></span><span class="nav-tag" data-i18n="navCharsTag">10 Ruh</span></button>
           <button type="button" class="nav-btn c-violet" data-drawer="shadows" style="display:none" hidden><span class="nb-left"><i class="nb-ico">👾</i><span data-i18n="navShadows">Gölgeler</span></span><span class="nav-tag" data-i18n="navShadowsTag">6 Yaratık</span></button>
-          <button type="button" class="nav-btn c-green" data-drawer="quests" id="questNavBtn" style="display:none" hidden><span class="nb-left"><i class="nb-ico">📜</i><span data-i18n="navQuests">Görevler</span><span id="questBadge" class="notif-dot" style="display:none;">0</span></span><span class="nav-tag" data-i18n="navQuestsTag">Ödül</span></button>
           <button type="button" class="nav-btn c-pink" id="openShopBtn"><span class="nb-left"><i class="nb-ico">🛒</i><span data-i18n="navShop">Mağaza</span></span><span class="nav-tag" data-i18n="navShopTag">Yükselt</span></button>
+          <button type="button" class="nav-btn c-amber" id="testLvBtn"><span class="nb-left"><i class="nb-ico">🧪</i><span>TEST: Bölüm Seç</span></span><span class="nav-tag">1-1000</span></button>
           <button type="button" class="nav-btn c-slate" data-drawer="settings"><span class="nb-left"><i class="nb-ico">⚙️</i><span data-i18n="navSettings">Ayarlar</span></span><span class="nav-tag" data-i18n="navSettingsTag">Ses & Dil</span></button>
         </div>
       </div>
@@ -1730,6 +1736,8 @@
         </div>
 
         <div class="menu-pane" id="paneQuests">
+          <div class="qtabs" id="qTabs"><button type="button" class="qtab on" data-qt="daily">Günlük<i class="dot"></i></button><button type="button" class="qtab" data-qt="weekly">Haftalık<i class="dot"></i></button><button type="button" class="qtab" data-qt="ach">Başarımlar<i class="dot"></i></button></div>
+          <div class="q-timer" id="qTimer"></div>
           <div class="quest-list" id="questList"></div>
         </div>
 
@@ -1767,7 +1775,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v298</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v299</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2925,16 +2933,55 @@
       })();
 
       // --- Quests System ---
+      // Başarımlar (tek seferlik): eski 5 görev + yenileri
       const QUEST_DEFS = [
-        { id: 'q_flies',    key: 'flies',    name: 'Ateşböceği Avcısı', nameEn: 'Firefly Seeker',  desc: '15 ateşböceği topla',      descEn: 'Collect 15 fireflies',      target: 15, reward: 25, ico: '✨' },
-        { id: 'q_kills',    key: 'kills',    name: 'Gölge Temizleyici', nameEn: 'Shadow Banisher', desc: '10 gölge yaratığı yok et', descEn: 'Banish 10 shadow beasts',   target: 10, reward: 35, ico: '👾' },
-        { id: 'q_lanterns', key: 'lanterns', name: 'Fener Bekçisi',     nameEn: 'Lantern Keeper',  desc: '3 orman feneri yak',       descEn: 'Light 3 forest lanterns',   target: 3,  reward: 30, ico: '🏮' },
-        { id: 'q_level5',   key: 'maxLv',    name: 'Derin Orman',       nameEn: 'Deep Woods',      desc: 'Bölüm 5\'e ulaş',          descEn: 'Reach Level 5',             target: 5,  reward: 45, ico: '🌲' },
-        { id: 'q_boss',     key: 'bosses',   name: 'Boss Avcısı',       nameEn: 'Boss Slayer',     desc: '1 Gölge Boss\'u yen',      descEn: 'Defeat 1 Shadow Boss',      target: 1,  reward: 60, ico: '👑' }
+        { id: 'q_flies',    key: 'flies',    img: 'fly',     name: 'Ateşböceği Avcısı', nameEn: 'Firefly Seeker',  desc: '15 ateşböceği topla',      descEn: 'Collect 15 fireflies',      target: 15, reward: 25 },
+        { id: 'q_kills',    key: 'kills',    img: 'shadow',  name: 'Gölge Temizleyici', nameEn: 'Shadow Banisher', desc: '10 gölge yaratığı yok et', descEn: 'Banish 10 shadow beasts',   target: 10, reward: 35 },
+        { id: 'q_lanterns', key: 'lanterns', img: 'lantern', name: 'Fener Bekçisi',     nameEn: 'Lantern Keeper',  desc: '3 orman feneri yak',       descEn: 'Light 3 forest lanterns',   target: 3,  reward: 30 },
+        { id: 'q_level5',   key: 'maxLv',    img: 'flag',    name: 'Derin Orman',       nameEn: 'Deep Woods',      desc: 'Bölüm 5\'e ulaş',          descEn: 'Reach Level 5',             target: 5,  reward: 45 },
+        { id: 'q_boss',     key: 'bosses',   img: 'boss',    name: 'Boss Avcısı',       nameEn: 'Boss Slayer',     desc: '1 Gölge Boss\'u yen',      descEn: 'Defeat 1 Shadow Boss',      target: 1,  reward: 60 },
+        { id: 'a_flies1k',  key: 'flies',    img: 'fly',     name: 'Işık Hasatçısı',    nameEn: 'Light Harvester', desc: 'Toplam 1.000 ateşböceği topla', descEn: 'Collect 1,000 fireflies in total', target: 1000, reward: 300 },
+        { id: 'a_lv25',     key: 'maxLv',    img: 'flag',    name: 'Bölüm 25',          nameEn: 'Level 25',        desc: 'Bölüm 25\'e ulaş',         descEn: 'Reach Level 25',            target: 25,   reward: 100 },
+        { id: 'a_lv50',     key: 'maxLv',    img: 'flag',    name: 'Bölüm 50',          nameEn: 'Level 50',        desc: 'Bölüm 50\'ye ulaş',        descEn: 'Reach Level 50',            target: 50,   reward: 150 },
+        { id: 'a_lv100',    key: 'maxLv',    img: 'flag',    name: 'Bölüm 100',         nameEn: 'Level 100',       desc: 'Bölüm 100\'e ulaş',        descEn: 'Reach Level 100',           target: 100,  reward: 250 },
+        { id: 'a_lv250',    key: 'maxLv',    img: 'medal',   name: 'Bölüm 250',         nameEn: 'Level 250',       desc: 'Bölüm 250\'ye ulaş',       descEn: 'Reach Level 250',           target: 250,  reward: 400 },
+        { id: 'a_lv500',    key: 'maxLv',    img: 'medal',   name: 'Bölüm 500',         nameEn: 'Level 500',       desc: 'Bölüm 500\'e ulaş',        descEn: 'Reach Level 500',           target: 500,  reward: 700 },
+        { id: 'a_lv1000',   key: 'maxLv',    img: 'trophy',  name: 'Bölüm 1000',        nameEn: 'Level 1000',      desc: 'Bölüm 1000\'e ulaş',       descEn: 'Reach Level 1000',          target: 1000, reward: 1500 },
+        { id: 'a_heroes',   key: 'heroes',   img: 'hero',    name: 'Ruh Koleksiyoncusu', nameEn: 'Soul Collector', desc: '10 farklı karakterle bölüm bitir', descEn: 'Finish a level with 10 different heroes', target: 10, reward: 300 },
+        { id: 'a_cleanboss', key: 'cleanBoss', img: 'heart', name: 'Kusursuz Avcı',     nameEn: 'Flawless Hunter', desc: '5 boss\'u hiç can kaybetmeden yen', descEn: 'Defeat 5 bosses without losing a heart', target: 5, reward: 400 }
       ];
+      // Günlük görevler: havuzdan her gün 3 tanesi seçilir
+      const DAILY_POOL = [
+        { id: 'd_flies',    key: 'flies',    img: 'fly',     name: 'Böcek Toplayıcı', nameEn: 'Firefly Gatherer', desc: '30 ateşböceği topla',  descEn: 'Collect 30 fireflies',  target: 30, reward: 20 },
+        { id: 'd_kills',    key: 'kills',    img: 'shadow',  name: 'Gölge Avı',       nameEn: 'Shadow Hunt',      desc: '20 gölge yok et',      descEn: 'Banish 20 shadows',     target: 20, reward: 25 },
+        { id: 'd_levels',   key: 'levels',   img: 'flag',    name: 'Yola Devam',      nameEn: 'Onward',           desc: '2 bölüm bitir',        descEn: 'Finish 2 levels',       target: 2,  reward: 30 },
+        { id: 'd_clean',    key: 'clean',    img: 'heart',   name: 'Kusursuz Bölüm',  nameEn: 'Flawless Level',   desc: 'Bir bölümü can kaybetmeden bitir', descEn: 'Finish a level without losing a heart', target: 1, reward: 35 },
+        { id: 'd_blasts',   key: 'blasts',   img: 'blast',   name: 'Patlama Ustası',  nameEn: 'Blast Master',     desc: '5 patlama yap',        descEn: 'Use 5 blasts',          target: 5,  reward: 20 },
+        { id: 'd_lanterns', key: 'lanterns', img: 'lantern', name: 'Fener Nöbeti',    nameEn: 'Lantern Watch',    desc: '3 orman feneri yak',   descEn: 'Light 3 forest lanterns', target: 3, reward: 25 }
+      ];
+      const WEEKLY_DEFS = [
+        { id: 'w_kills',  key: 'kills',  img: 'shadow', name: 'Gölge Fırtınası', nameEn: 'Shadow Storm',  desc: '200 gölge yok et', descEn: 'Banish 200 shadows', target: 200, reward: 120 },
+        { id: 'w_boss',   key: 'bosses', img: 'boss',   name: 'Lord Avcısı',     nameEn: 'Lord Hunter',   desc: '5 boss yen',       descEn: 'Defeat 5 bosses',    target: 5,   reward: 200 },
+        { id: 'w_levels', key: 'levels', img: 'flag',   name: 'Uzun Yolculuk',   nameEn: 'Long Journey',  desc: '10 bölüm bitir',   descEn: 'Finish 10 levels',   target: 10,  reward: 150 }
+      ];
+      const DAILY_BONUS = 40;
+      const QP_KEYS = ['flies', 'kills', 'lanterns', 'bosses', 'levels', 'clean', 'blasts'];
+
+      function qNow() { const off = new Date().getTimezoneOffset() * 60000; const local = Date.now() - off; const day = Math.floor(local / 86400000); return { local, day, wk: Math.floor((day + 3) / 7) }; }
+      function qEnsure() {
+        const n = qNow();
+        if (!save.qd || save.qd.day !== n.day) save.qd = { day: n.day, prog: {}, claimed: [], bonus: false };
+        if (!save.qw || save.qw.wk !== n.wk) save.qw = { wk: n.wk, prog: {}, claimed: [] };
+        if (!save.quests) save.quests = { flies: 0, kills: 0, lanterns: 0, maxLv: 1, bosses: 0, claimed: [] };
+        if (!Array.isArray(save.quests.heroes)) save.quests.heroes = [];
+        return n;
+      }
+      function qDailyList() { const n = qNow(); const s = n.day % DAILY_POOL.length; return [0, 2, 4].map(k => DAILY_POOL[(s + k) % DAILY_POOL.length]); }
+      function qAchVal(key) { const q = save.quests || {}; return key === 'heroes' ? (q.heroes || []).length : (q[key] || 0); }
+      function qNoteHero() { qEnsure(); if (!save.quests.heroes.includes(selectedCharId)) { save.quests.heroes.push(selectedCharId); updateQuestBadge(); } }
 
       function updateQuestProgress(key, inc = 1, isMax = false) {
-        if (!save.quests) save.quests = { flies: 0, kills: 0, lanterns: 0, maxLv: 1, bosses: 0, claimed: [] };
+        qEnsure();
         const prev = save.quests[key] || 0;
         save.quests[key] = isMax ? Math.max(prev, inc) : prev + inc;
         QUEST_DEFS.forEach(q => {
@@ -2942,54 +2989,84 @@
             addFloat(player.x, player.y - 38, `📜 ${tr('GÖREV TAMAM', 'QUEST DONE')}: ${isEn() ? q.nameEn : q.name}!`, '#a7f3d0');
           }
         });
+        if (!isMax && QP_KEYS.includes(key)) {
+          const pd = save.qd.prog[key] || 0; save.qd.prog[key] = pd + inc;
+          save.qw.prog[key] = (save.qw.prog[key] || 0) + inc;
+          qDailyList().forEach(q => { if (q.key === key && pd < q.target && pd + inc >= q.target) addFloat(player.x, player.y - 38, `📜 ${tr('GÜNLÜK GÖREV TAMAM', 'DAILY QUEST DONE')}!`, '#a7f3d0'); });
+        }
         updateQuestBadge();
       }
 
+      function qReadyCount() {
+        qEnsure();
+        let n = 0;
+        QUEST_DEFS.forEach(q => { if (qAchVal(q.key) >= q.target && !save.quests.claimed.includes(q.id)) n++; });
+        qDailyList().forEach(q => { if ((save.qd.prog[q.key] || 0) >= q.target && !save.qd.claimed.includes(q.id)) n++; });
+        WEEKLY_DEFS.forEach(q => { if ((save.qw.prog[q.key] || 0) >= q.target && !save.qw.claimed.includes(q.id)) n++; });
+        if (qDailyList().every(q => save.qd.claimed.includes(q.id)) && !save.qd.bonus) n++;
+        return n;
+      }
       function updateQuestBadge() {
-        const claimed = (save.quests && save.quests.claimed) || [];
-        const ready = QUEST_DEFS.filter(q => ((save.quests && save.quests[q.key]) || 0) >= q.target && !claimed.includes(q.id)).length;
+        const ready = qReadyCount();
         questBadge.style.display = ready > 0 ? 'inline-block' : 'none';
         questBadge.textContent = ready;
       }
 
+      let qTab = 'daily';
+      function qFmt(ms) { ms = Math.max(0, ms); const d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000); return d > 0 ? `${d}${tr('g', 'd')} ${h}${tr('s', 'h')}` : `${h}${tr('s', 'h')} ${m}${tr('dk', 'm')}`; }
+      function qTimerText() {
+        const n = qNow();
+        if (qTab === 'daily') return tr('Yenilenmeye kalan: ', 'Resets in: ') + qFmt((n.day + 1) * 86400000 - n.local);
+        if (qTab === 'weekly') return tr('Yenilenmeye kalan: ', 'Resets in: ') + qFmt(((n.wk + 1) * 7 - 3) * 86400000 - n.local);
+        return tr('Bir kez alınır, kalıcı ödül', 'One-time permanent rewards');
+      }
+      function qRow(def, val, claimed, onClaim) {
+        const v = Math.min(def.target, val), done = v >= def.target, pct = Math.min(100, v / def.target * 100);
+        const row = document.createElement('div');
+        row.className = 'quest-item' + (claimed ? ' claimed' : done ? ' ready' : '');
+        row.innerHTML = `
+          <div class="quest-ico"><img src="img/qi_${def.img}.webp" alt=""></div>
+          <div class="quest-main">
+            <div class="quest-name">${isEn() ? def.nameEn : def.name}</div>
+            <div class="quest-prog">${isEn() ? def.descEn : def.desc} (${v}/${def.target})</div>
+            <div class="quest-bar"><div class="quest-bar-fill" style="width:${pct}%"></div></div>
+          </div>`;
+        const btn = document.createElement('button');
+        btn.className = 'buy-btn' + (claimed ? ' owned' : '');
+        if (claimed) { btn.textContent = tr('Alındı ✓', 'Claimed ✓'); btn.disabled = true; }
+        else if (done) { btn.classList.add('claim'); btn.innerHTML = `${tr('Al', 'Claim')} +${OZ_ICON} ${def.reward}`; btn.addEventListener('click', () => { save.essence += def.reward; onClaim(); persistSave(); playLevelUp(); renderQuests(); }); }
+        else { btn.innerHTML = `${OZ_ICON} ${def.reward}`; btn.disabled = true; }
+        row.appendChild(btn);
+        return row;
+      }
+      function qSort(rows) { return rows.sort((a, b) => (a.rank - b.rank)).map(r => r.el); }
+
       function renderQuests() {
+        qEnsure();
+        const dl = qDailyList();
+        const tabs = {
+          daily: dl.some(q => (save.qd.prog[q.key] || 0) >= q.target && !save.qd.claimed.includes(q.id)) || (dl.every(q => save.qd.claimed.includes(q.id)) && !save.qd.bonus),
+          weekly: WEEKLY_DEFS.some(q => (save.qw.prog[q.key] || 0) >= q.target && !save.qw.claimed.includes(q.id)),
+          ach: QUEST_DEFS.some(q => qAchVal(q.key) >= q.target && !save.quests.claimed.includes(q.id))
+        };
+        const tabBar = document.getElementById('qTabs');
+        if (tabBar) tabBar.querySelectorAll('.qtab').forEach(b => { b.classList.toggle('on', b.dataset.qt === qTab); b.classList.toggle('has', !!tabs[b.dataset.qt]); const l = { daily: tr('Günlük', 'Daily'), weekly: tr('Haftalık', 'Weekly'), ach: tr('Başarımlar', 'Achievements') }[b.dataset.qt]; b.firstChild.textContent = l; });
+        const tm = document.getElementById('qTimer'); if (tm) tm.textContent = qTimerText();
         questList.innerHTML = '';
-        const claimed = (save.quests && save.quests.claimed) || [];
-        QUEST_DEFS.forEach(q => {
-          const val = Math.min(q.target, (save.quests && save.quests[q.key]) || 0);
-          const done = val >= q.target;
-          const isClaimed = claimed.includes(q.id);
-          const pct = Math.min(100, (val / q.target) * 100);
-          const row = document.createElement('div');
-          row.className = 'quest-item' + (isClaimed ? ' claimed' : done ? ' ready' : '');
-          row.innerHTML = `
-            <div class="quest-ico">${iconSvg(q.ico || '📜')}</div>
-            <div class="quest-main">
-              <div class="quest-name">${isEn() ? q.nameEn : q.name}</div>
-              <div class="quest-prog">${isEn() ? q.descEn : q.desc} (${val}/${q.target})</div>
-              <div class="quest-bar"><div class="quest-bar-fill" style="width:${pct}%"></div></div>
-            </div>
-          `;
-          const btn = document.createElement('button');
-          btn.className = 'buy-btn' + (isClaimed ? ' owned' : '');
-          if (isClaimed) { btn.textContent = tr('Alındı ✓', 'Claimed ✓'); btn.disabled = true; }
-          else if (done) {
-            btn.classList.add('claim');
-            btn.innerHTML = `${tr('Al', 'Claim')} +${OZ_ICON} ${q.reward}`;
-            btn.addEventListener('click', () => {
-              save.quests.claimed.push(q.id);
-              save.essence += q.reward;
-              persistSave(); playLevelUp(); updateQuestBadge(); renderQuests();
-            });
-          } else {
-            btn.innerHTML = `${OZ_ICON} ${q.reward}`;
-            btn.disabled = true;
-          }
-          row.appendChild(btn);
-          questList.appendChild(row);
-        });
+        if (qTab === 'daily') {
+          dl.forEach(q => questList.appendChild(qRow(q, save.qd.prog[q.key] || 0, save.qd.claimed.includes(q.id), () => save.qd.claimed.push(q.id))));
+          const all = dl.every(q => save.qd.claimed.includes(q.id));
+          questList.appendChild(qRow({ id: 'd_bonus', img: 'chest', name: 'Günün Sandığı', nameEn: 'Daily Chest', desc: 'Üç günlük görevi de tamamla', descEn: 'Complete all three daily quests', target: 1, reward: DAILY_BONUS }, all ? 1 : 0, save.qd.bonus, () => { save.qd.bonus = true; }));
+        } else if (qTab === 'weekly') {
+          WEEKLY_DEFS.forEach(q => questList.appendChild(qRow(q, save.qw.prog[q.key] || 0, save.qw.claimed.includes(q.id), () => save.qw.claimed.push(q.id))));
+        } else {
+          const rows = QUEST_DEFS.map(q => { const v = qAchVal(q.key), cl = save.quests.claimed.includes(q.id), dn = v >= q.target; return { rank: cl ? 2 : dn ? 0 : 1, prog: q.target - v, el: qRow(q, v, cl, () => save.quests.claimed.push(q.id)) }; });
+          rows.sort((a, b) => a.rank - b.rank || a.prog - b.prog).forEach(r => questList.appendChild(r.el));
+        }
         updateQuestBadge();
       }
+      document.querySelectorAll('#qTabs .qtab').forEach(b => b.addEventListener('click', () => { qTab = b.dataset.qt; renderQuests(); }));
+      setInterval(() => { if (activeDrawer === 'quests') { const day = qNow().day; if (save.qd && save.qd.day !== day) renderQuests(); else { const tm = document.getElementById('qTimer'); if (tm) tm.textContent = qTimerText(); } } }, 1000);
 
       // --- Shadow Roster ---
       const SHADOW_TYPES = [
@@ -3920,6 +3997,7 @@
           if (selectedCharId === 'sakura' && level % 5 === 0 && !player.shield) { player.shield = true; renderLives(); addFloat(player.x, player.y - 50, tr('ÇİÇEK KALKANI! 🛡️', 'BLOSSOM SHIELD! 🛡️'), '#fbcfe8'); }
           if (level > save.bestLevel) { save.bestLevel = level; persistSave(); }
           updateQuestProgress('maxLv', level, true);
+          updateQuestProgress('levels', 1); if (lastStars === 3) updateQuestProgress('clean', 1); qNoteHero();
           playLevelUp();
           xpBar.style.width = Math.min(100, (xp / xpNeeded) * 100).toFixed(1) + '%';
           powerLabel.textContent = `Güç: x${getPowerMult().toFixed(1)}`;
@@ -4224,7 +4302,7 @@
         const wasBoss = s.isBoss;
         shadows.splice(si, 1);
         if (wasBoss) {
-          save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1);
+          save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1); if (levelHits === 0) updateQuestProgress('cleanBoss', 1);
           bossBarWrap.classList.remove('show'); projectiles = [];
           if (lives < maxLives) { lives++; renderLives(); }
           xp = Math.max(xp, xpNeeded); checkLevelUp();
@@ -4241,6 +4319,7 @@
         if (!free) {
           player.charges--;
           player.light = Math.max(8, player.light - 7);
+          updateQuestProgress('blasts', 1);
         }
 
         shockwaves.push({ follow: true, x: player.x, y: player.y, r: 16, maxR: radius, age: 0, duration: ch.id === 'phoenix' ? 0.95 : 0.88, alpha: 1, color: free ? '#fef08a' : ch.pulseColor, style: ch.id, rot: Math.random() * Math.PI * 2 });
@@ -4275,7 +4354,7 @@
             killedNow++; shadowsKilled++;
             save.stats.kills = (save.stats.kills || 0) + 1;
             updateQuestProgress('kills', 1);
-            if (s.isBoss) { save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1); }
+            if (s.isBoss) { save.stats.bosses = (save.stats.bosses || 0) + 1; updateQuestProgress('bosses', 1); if (levelHits === 0) updateQuestProgress('cleanBoss', 1); }
             const killColor = s.eyeColor || '#c084fc';
             addBurst(s.x, s.y, killColor, s.isBoss ? 44 : 18, s.isBoss ? 260 : 175, 'star');
             addBurst(s.x, s.y, '#fef08a', s.isBoss ? 28 : 8, 150, 'dot');
