@@ -1283,6 +1283,12 @@
     .shop-item.sel { border-image-source: url(img/ui_row_sel.webp) !important; }
     .shop-item.leg { border-image-source: url(img/ui_row_leg.webp) !important; }
     .shop-item .char-avatar, .shop-item .shop-icon { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+    .shop-item.chr { flex-wrap: wrap; row-gap: 6px; }
+    .ff-bar { flex: 0 0 100%; display: flex; gap: 8px; }
+    .ff-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 4px 10px; border-radius: 10px; border: 1px solid rgba(201,164,92,0.55); background: rgba(8,24,32,0.72); color: #f1e7c6; font: inherit; font-size: 13px; cursor: pointer; }
+    .ff-btn.on { background: linear-gradient(180deg, #ffe08a, #e0a52c); border-color: #fff0b8; color: #2a1a03; font-weight: 800; }
+    .ff-btn img { width: 30px; height: 26px; object-fit: contain; }
+    .ff-btn b { color: #fde68a; font-size: 14px; }
     .shop-item.chr { border-image-source: url(img/ui_row_norm_plain.webp) !important; }
     .shop-item.chr.sel { border-image-source: url(img/ui_row_sel_plain.webp) !important; }
     .shop-item.chr.leg { border-image-source: url(img/ui_row_leg_plain.webp) !important; }
@@ -4601,16 +4607,16 @@
           const CP = window.CdvPurchase;
           if (!CP) return;
           const { store, ProductType, Platform } = CP;
-          STORE_PACKS.filter(pk => !pk.isAd).forEach(pk => {
+          STORE_PACKS.filter(pk => !pk.isAd).concat(ffPackList()).forEach(pk => {
             store.register({ id: pk.id, type: pk.once ? ProductType.NON_CONSUMABLE : ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY });
           });
           store.when()
             .productUpdated(prod => {
-              try { const off = prod.getOffer(); if (off && off.pricingPhases && off.pricingPhases[0]) { MONET.prices[prod.id] = off.pricingPhases[0].price; if (state === 'shop' && shopTab === 'packs') renderShop(); } } catch {}
+              try { if (prod.owned && prod.id.indexOf('ff_') === 0) { const fp = ffPackList().find(x => x.id === prod.id); if (fp) applyPack(fp, true); } const off = prod.getOffer(); if (off && off.pricingPhases && off.pricingPhases[0]) { MONET.prices[prod.id] = off.pricingPhases[0].price; if (state === 'shop' && (shopTab === 'packs' || shopTab === 'chars')) renderShop(); } } catch {}
             })
             .approved(tx => {
               try {
-                tx.products.forEach(pr => { const pk = STORE_PACKS.find(x => x.id === pr.id); if (pk) applyPack(pk, true); });
+                tx.products.forEach(pr => { const pk = STORE_PACKS.concat(ffPackList()).find(x => x.id === pr.id); if (pk) applyPack(pk, true); });
               } catch {}
               tx.finish();
             });
@@ -4886,6 +4892,10 @@
           save.selectedTrail = pack.unlockTrail;
         }
         if (pack.once) save.boughtPacks.push(pack.id);
+        if (pack.ff) { // görünüm alınınca karakter de açılır ve görünüm takılır
+          if (!save.unlockedChars.includes(pack.ff)) save.unlockedChars.push(pack.ff);
+          selectedCharId = pack.ff; save.selectedChar = pack.ff; if (!save.ffOn) save.ffOn = {}; save.ffOn[pack.ff] = true;
+        }
         persistSave();
         playLevelUp();
         paintForestEnvironment();
@@ -4957,7 +4967,7 @@
             row.className = 'shop-item chr' + (active ? ' sel' : '') + (ch.id === 'phoenix' ? ' leg' : '');
 
             const left = document.createElement('div'); left.className = 'shop-item-left';
-            const av = document.createElement('img'); av.className = 'char-art'; av.alt = ch.name; av.src = 'img/card_' + ch.id + '.webp';
+            const av = document.createElement('img'); av.className = 'char-art'; av.alt = ch.name; av.src = cardSrc(ch.id);
             const txt = document.createElement('div');
             txt.innerHTML = `<div class="shop-name">${ch.name}</div><div class="shop-desc">${isEn() ? ch.traitEn : ch.trait}</div>`;
             left.appendChild(av); left.appendChild(txt);
@@ -4978,6 +4988,19 @@
               });
             }
             row.appendChild(left); row.appendChild(btn);
+            const bar = document.createElement('div'); bar.className = 'ff-bar';
+            const mk = (label, on, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ff-btn' + (on ? ' on' : ''); b.innerHTML = label; b.addEventListener('click', fn); bar.appendChild(b); };
+            const setSkin = v => { if (!save.ffOn) save.ffOn = {}; save.ffOn[ch.id] = v; persistSave(); updateHeroSpotlight(); renderShop(); };
+            if (ffOwned(ch.id)) {
+              if (owned) { mk(tr('Normal', 'Normal'), !ffOn(ch.id), () => setSkin(false)); mk(tr('Ateş Böceği', 'Firefly'), ffOn(ch.id), () => setSkin(true)); }
+            } else {
+              const pk = ffPackList().find(x => x.ff === ch.id), price = (MONET.prices && MONET.prices[pk.id]) || (isEn() ? pk.priceEn : pk.price);
+              mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr('Ateş Böceği görünümü', 'Firefly look')}</span><b>${price}</b>`, false, () => {
+                if (TEST_SKINS && !(MONET.native && MONET.ready)) { applyPack(pk, true); showShopToast(tr('TEST: görünüm ücretsiz açıldı', 'TEST: look unlocked for free')); }
+                else monetBuy(pk);
+              });
+            }
+            if (bar.children.length) row.appendChild(bar);
             shopList.appendChild(row);
           });
         } else if (shopTab === 'items') {
@@ -5604,6 +5627,36 @@
       ['shroom', 'dragon', 'pumpkin', 'star', 'sakura', 'coral', 'phoenix', 'fox', 'lumi', 'owl'].forEach(id => { const im = new Image(); im.onload = () => { try { updateHeroSpotlight(); } catch (_) {} try { renderShop(); } catch (_) {} try { syncSettingsUI(); } catch (_) {} try { buildCharacterSelector(); } catch (_) {} try { renderProfile(); } catch (_) {} }; im.src = 'img/chr_' + id + '_a.webp?v=240'; CHR_A[id] = im; const f = new Image(); f.src = 'img/chr_' + id + '_f.webp?v=240'; CHR_F[id] = f; });
       // döngü süreleri (sn): [durma, uçuş]
       const CHR_SIZE = { lumi: 1, fox: 1.02, owl: 1, star: 1, sakura: 1.33, pumpkin: 1.23, phoenix: 1.17, shroom: 1.15, dragon: 1.21, coral: 1.21 }; // oyunda hepsi aynı görsel boyda
+      // ===== Ateş böceği görünümleri (gerçek parayla; Solis'inki bedava). Alan kişi istediği an Normal'e dönebilir =====
+      const TEST_SKINS = true; // GEÇİCİ: satın alma çalışmayan yerde (web/test APK) ücretsiz açar (yayından önce false yap)
+      const FF_IDS = ['lumi', 'fox', 'owl', 'shroom', 'star', 'dragon', 'sakura', 'pumpkin', 'coral', 'phoenix'];
+      const SKIN_IMG = {}, SKIN_FRAMES = {};
+      FF_IDS.forEach(id => { const im = new Image(); im.src = 'img/ff_' + id + '.webp'; SKIN_IMG[id] = im; });
+      const ffPackList = () => FF_IDS.filter(id => id !== 'lumi').map(id => { const ch = CHARACTERS.find(c => c.id === id), big = id === 'phoenix'; return { id: 'ff_' + id, ff: id, once: true, price: big ? '₺49,99' : '₺29,99', priceEn: big ? '$1.99' : '$0.99', name: ch.name + ' Ateş Böceği', nameEn: ch.name + ' Firefly' }; });
+      function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id); }
+      function ffOn(id) { return ffOwned(id) && !!(save.ffOn && save.ffOn[id]); }
+      const cardSrc = id => (ffOn(id) ? 'img/ffc_' : 'img/card_') + id + '.webp';
+      function drawFireflySkin(c, charId, x, y, scale, t, lookX, walkPhase) {
+        const im = SKIN_IMG[charId], NF = 16; let set = SKIN_FRAMES[charId];
+        if (!set) { // kanat kareleri bir kez hazırlanır
+          const iw = Math.round(im.naturalWidth * 0.65), ih = Math.round(im.naturalHeight * 0.65), pad = Math.ceil(ih * 0.14), cfg = { amp: 0.085, body: 0.17 };
+          set = SKIN_FRAMES[charId] = { iw, ih, pad, f: [] };
+          const base = document.createElement('canvas'); base.width = iw; base.height = ih; base.getContext('2d').drawImage(im, 0, 0, iw, ih);
+          Object.defineProperties(base, { naturalWidth: { value: iw }, naturalHeight: { value: ih } });
+          for (let i = 0; i < NF; i++) { const cv = document.createElement('canvas'); cv.width = iw; cv.height = ih + pad * 2; const g = cv.getContext('2d'); g.translate(iw / 2, ih / 2 + pad); drawFlap(g, base, cfg, iw, ih, i / NF * 6.2832); set.f.push(cv); }
+        }
+        const rs = rigWalk['ff_' + charId] || (rigWalk['ff_' + charId] = { wp: walkPhase || 0, at: -1e9, ph: 0, last: performance.now() }), nowMs = performance.now();
+        if (Math.abs((walkPhase || 0) - rs.wp) > 0.001) { rs.wp = walkPhase; rs.at = nowMs; }
+        const moving = !HERO_STILL && nowMs - rs.at < 140, dtS = Math.min(0.1, (nowMs - rs.last) / 1000); rs.last = nowMs;
+        rs.ph = (rs.ph + dtS * (moving ? 3.2 : HERO_STILL || HERO_SLOW ? 0.8 : 1.7)) % 1;
+        const k = Math.min((charFxOn ? 70 : 62) * scale / set.ih, (charFxOn ? 90 : 70) * scale / set.iw), dw = set.iw * k, dh = set.ih * k;
+        const bob = HERO_STILL ? Math.sin(t * 1.4) * 0.45 * scale : Math.sin(t * (moving ? 7 : 3)) * 2.1 * scale, cy = y - 15 * scale + bob;
+        if (!HERO_STILL) { c.save(); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x, y + 20 * scale, 11 * scale, 3.2 * scale, 0, 0, 6.2832); c.fill(); c.restore(); }
+        c.save(); c.globalCompositeOperation = 'lighter'; const gc = CHR_GLOW[charId] || '255,225,120', g = c.createRadialGradient(x, cy + dh * 0.22, 1, x, cy + dh * 0.22, 26 * scale); g.addColorStop(0, `rgba(${gc},0.45)`); g.addColorStop(1, `rgba(${gc},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, cy + dh * 0.22, 26 * scale, 0, 6.2832); c.fill(); c.restore();
+        c.save(); c.translate(x, cy); if (lookX < -0.15) c.scale(-1, 1);
+        c.drawImage(set.f[Math.floor(rs.ph * NF) % NF], -dw / 2, -dh / 2 - set.pad * k, dw, (set.ih + set.pad * 2) * k); c.restore();
+        if (charFxOn) charBox = { dx: 0, dy: -15 * scale + bob, r: dh * 0.46 };
+      }
       const CHR_T = { lumi: [1.33, .65], fox: [1.33, .65], owl: [1.33, .65], star: [1.1, .65], sakura: [1.05, .58], pumpkin: [1.55, .6], phoenix: [1.5, .85], shroom: [3.0, 1.25], dragon: [3.0, 1.2], coral: [1.55, .6] };
       // Karakter hareket efektleri (kodla): patlamada sıkışıp genişleme, hasarda kırmızı yanıp sönme + titreme, durunca nefes alma
       let charHitAt = -1e9, charBlastAt = -1e9, charFxOn = false;
@@ -5748,6 +5801,7 @@
         return (im._sg = g);
       }
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
+        if (ffOn(charId) && SKIN_IMG[charId].complete && SKIN_IMG[charId].naturalWidth) { drawFireflySkin(c, charId, x, y, scale, t, lookX, walkPhase); return; }
         const idle = CHR_A[charId];
         if (idle && idle.complete && idle.naturalWidth) { // uçan ruhlar: durunca süzülme şeridi, hareket edince uçuş şeridi
           const rk = (HERO_SLOW ? 'm_' : 's_') + charId, rs = rigWalk[rk] || (rigWalk[rk] = { wp: walkPhase || 0, at: -1e9, fly: 0, ph: 0, last: performance.now() }), nowMs = performance.now();
@@ -6000,7 +6054,7 @@
         const ch = getChar();
         paintHeroPortrait(0.8);
         { const hc = document.querySelector('.menu-hero-mini'); if (hc) { const gc = (Object.assign({ owl: '147,197,253' }, CHR_GLOW)[ch.id]) || '253,224,71', [r, g, b] = gc.split(',').map(Number).map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), dl = mx - mn; let hh = 0; if (dl > 0) { hh = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; hh *= 60; if (hh < 0) hh += 360; } hc.style.setProperty('--hg', gc); hc.style.setProperty('--hrot', ((hh - 48 + 360) % 360) + 'deg'); } }
-        { const hi = document.getElementById('heroCard'); if (hi) { hi.src = 'img/card_' + ch.id + '.webp'; hi.alt = ch.name; } }
+        { const hi = document.getElementById('heroCard'); if (hi) { hi.src = cardSrc(ch.id); hi.alt = ch.name; } }
         heroName.textContent = ch.name;
         heroTrait.textContent = isEn() ? ch.traitEn : ch.trait;
         preloadCharSfx(ch.id);
