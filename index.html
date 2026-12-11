@@ -1408,11 +1408,11 @@
     .card-fx.hero { grid-area: c; margin: 0 0 2px; }
     /* karakter paketleri: dikey kart ızgarası */
     .pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 0 0 auto; }
-    .pk-card { position: relative; display: block; width: 100%; aspect-ratio: 225 / 296; padding: 0; border: 0; background: none; cursor: pointer; container-type: inline-size; }
-    .pk-card:disabled { cursor: default; }
-    .pk-card > img { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .pk-card > i { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 43%, rgba(var(--fx),0.28) 47%, rgba(var(--fx),0.75) 49.4%, rgba(255,255,255,0.45) 50%, rgba(var(--fx),0.75) 50.6%, rgba(var(--fx),0.28) 53%, transparent 57%) no-repeat; background-size: 300% 100%; background-position: 100% 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; animation: cardSheen 6.5s ease-in-out infinite; }
-    .pk-card:nth-child(even) > i { animation-delay: 1s; }
+    .pk-tile { position: relative; display: block; width: 100%; aspect-ratio: 225 / 296; padding: 0; border: 0; background: none; cursor: pointer; container-type: inline-size; }
+    .pk-tile:disabled { cursor: default; }
+    .pk-tile > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pk-tile > i { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(105deg, transparent 43%, rgba(var(--fx),0.28) 47%, rgba(var(--fx),0.75) 49.4%, rgba(255,255,255,0.45) 50%, rgba(var(--fx),0.75) 50.6%, rgba(var(--fx),0.28) 53%, transparent 57%) no-repeat; background-size: 300% 100%; background-position: 100% 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; animation: cardSheen 6.5s ease-in-out infinite; }
+    .pk-tile:nth-child(even) > i { animation-delay: 1s; }
     .pk-e, .pk-p { position: absolute; left: 0; right: 0; text-align: center; transform: translateY(-50%); white-space: nowrap; line-height: 1; }
     .pk-e { top: 79.6%; font-size: 7.6cqw; color: #f0e6cd; text-shadow: 0 1px 2px rgba(0,0,0,0.7); }
     .pk-p { top: 92.8%; font-size: 9cqw; font-weight: 800; color: #3a2206; }
@@ -1432,6 +1432,19 @@
     #tabPotions .tab-ico { width: 40px; height: 38px; margin-top: -6px; margin-bottom: -1px; }
     #tabPotions .tab-ico .mi { object-fit: contain; }
     #tabPotions.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
+    /* paket penceresi */
+    #packCard { border: 26px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 26px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px !important; }
+    #packCard .pk-x { top: -4px; right: -4px; border-radius: 8px; border: 1px solid #c9a45c; background: rgba(8,24,32,0.85); }
+    #packCard .pk-head { padding-bottom: 14px; background: url(img/ui_divider.webp) center bottom / 90% auto no-repeat; }
+    #packCard .pk-head img.pk-pic { width: 74px; height: 74px; flex: 0 0 auto; }
+    #packCard .pk-name { font-size: 29px; color: #f6d98a; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 16px rgba(245,180,70,0.35); }
+    #packCard .pk-row { border: 14px solid transparent; border-image: url(img/ui_row_norm_plain.webp) 48 fill / 14px stretch; border-radius: 0; background: none; padding: 0 2px; gap: 12px; }
+    #packCard .pk-row img.pk-pic { width: 54px; height: 54px; flex: 0 0 auto; }
+    #packCard .pk-s { font-size: 12.5px; color: #d5dde8; }
+    #packCard .pk-price { font-size: 30px; color: #f6d98a; white-space: nowrap; }
+    #tabPacks .tab-ico { width: 40px; height: 36px; margin-top: -5px; margin-bottom: -1px; }
+    #tabPacks .tab-ico .mi { object-fit: contain; }
+    #tabPacks.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
     #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
     /* ===== Liderlik ilk 3: altın / gümüş / bronz süslü satırlar + madalyonlar ===== */
     .lb-row.t1, .lb-row.t2, .lb-row.t3 { border-width: 16px !important; margin: 8px 0 !important; }
@@ -1744,7 +1757,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v278</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v279</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4917,7 +4930,9 @@
         const rows = [];
         const medal = (inner, c) => `<div class="shop-icon" style="--c:${c}">${inner}</div>`;
         const row = (inner, c, title, sub, tag) => `<div class="pk-row" style="--c:${c}">${medal(inner, c)}<div class="pk-txt"><div class="pk-t">${title}</div><div class="pk-s">${sub || ''}</div></div>${tag ? `<span class="pk-tag">${tag}</span>` : ''}</div>`;
-        if (pack.essence) rows.push(row(`<span class="pk-oz">${OZ_ICON}</span>`, '45,212,191', `+${pack.essence.toLocaleString(isEn() ? 'en-US' : 'tr-TR')} ${tr('Elmas', 'Diamonds')}`, tr('Hemen hesabına eklenir', 'Added to your account instantly')));
+        const pic = (n) => `<img class="pk-pic" src="img/${n}.webp" alt="">`;
+        const prow = (n, title, sub) => `<div class="pk-row pk-line">${pic(n)}<div class="pk-txt"><div class="pk-t">${title}</div><div class="pk-s">${sub}</div></div></div>`;
+        if (pack.essence) rows.push(prow('pm_gem', `+${pack.essence.toLocaleString(isEn() ? 'en-US' : 'tr-TR')} ${tr('Elmas', 'Diamonds')}`, tr('Hemen hesabına eklenir', 'Added to your account instantly')));
         let avatarJobs = [];
         (pack.unlockChars || (pack.unlockChar ? [pack.unlockChar] : [])).forEach(cid => {
           const ch = CHARACTERS.find(c => c.id === cid);
@@ -4927,7 +4942,7 @@
           avatarJobs.push(ch.id);
         });
         if (pack.ff) rows.push(row(`<img src="img/ff_${pack.ff}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`, '253,224,71', tr('Ateş böceği tasarımı', 'Firefly design'), tr('Bu karakterle oynarken topladığın böcekler böyle görünür', 'Collected fireflies look like this with this hero')));
-        if (pack.ffAll) { rows.push(row(shopIco('⭐'), '253,224,71', tr('9 karakter', '9 heroes'), tr('Tüm karakterler hemen açılır', 'Every hero unlocks instantly'))); rows.push(row(shopIco('🦋'), '45,212,191', tr('9 ateş böceği tasarımı', '9 firefly designs'), tr('Her karakter kendi böceğiyle', 'Each hero with its own firefly'))); }
+        if (pack.ffAll) { rows.push(prow('pm_hero', tr('9 karakter', '9 heroes'), tr('Tüm karakterler hemen açılır', 'Every hero unlocks instantly'))); rows.push(prow('pm_bug', tr('9 ateş böceği tasarımı', '9 firefly designs'), tr('Her karakter kendi böceğiyle', 'Each hero with its own firefly'))); }
         if (pack.revives) rows.push(row(shopIco('💎'), '45,212,191', `${pack.revives}× ${tr('Diriliş Taşı', 'Revive Stone')}`, tr('Ölünce kaldığın yerden tam ışık ve 2 canla devam et', 'Continue where you fell with full light and 2 hearts')));
         if (pack.grantPet) { const it = SHOP_ITEMS.find(i => i.id === 'pet'); rows.push(row(shopIco('🦋'), '253,224,71', tr('Yoldaş Ateşböceği', 'Companion Firefly'), tr('Kalıcı: yakındaki ateşböceklerini otomatik toplar', 'Permanent: auto-collects nearby fireflies'), (save.shopLevels && save.shopLevels.pet) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
         if (pack.unlockTrail) { const tl = TRAIL_ITEMS.find(t => t.id === pack.unlockTrail); if (tl) rows.push(row(shopIco(tl.icon), '167,139,250', isEn() ? tl.nameEn : tl.name, tr('Karakterinin arkasında kalan özel iz', 'A special trail behind your hero'), (save.unlockedTrails || []).includes(tl.id) ? tr('Sahipsin ✓', 'Owned ✓') : '')); }
@@ -4940,7 +4955,7 @@
         const once = pack.once ? `<div class="pk-note">${tr('Bu paket hesabına yalnızca bir kez alınabilir.', 'This pack can only be bought once.')}</div>` : '';
         card.innerHTML = `
           <button type="button" class="pk-x" id="pkClose" aria-label="Kapat">✕</button>
-          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
+          <div class="pk-head" style="--c:${(SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c}">${pack.ff || pack.ffAll ? pic('pm_chest') : medal(shopIco(pack.icon), (SHOP_ICONS[pack.icon] || { c: '245,158,11' }).c)}
             <div><div class="pk-name">${isEn() ? pack.nameEn : pack.name}</div>${(isEn() ? pack.badgeEn : pack.badge) ? `<span class="pack-badge">${isEn() ? pack.badgeEn : pack.badge}</span>` : ''}</div></div>
           <div class="pk-lbl">${tr('Pakette neler var', 'What you get')}</div>
           <div class="pk-list">${rows.join('')}</div>
@@ -5128,7 +5143,7 @@
           const grid = document.createElement('div'); grid.className = 'pk-grid';
           const priceOf = pk => MONET.prices[pk.id] || (isEn() ? pk.priceEn : pk.price);
           const tile = (pk, id) => {
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'pk-card';
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'pk-tile';
             const have = !pk || ffOwned(id), src = `img/pk_${id}.webp`;
             b.innerHTML = `<img src="${src}" alt="${pk ? tr(pk.name, pk.nameEn) : 'Solis'}"><i style="--fx:${CARD_RGB[id]};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></i>` + (pk ? `<span class="pk-e">${pk.essence} ${tr('Elmas', 'Diamonds')}</span><span class="pk-p">${have ? tr('Alındı ✓', 'Owned ✓') : priceOf(pk)}</span>` : '');
             if (pk && !have) b.addEventListener('click', () => openPackModal(pk)); else b.disabled = true;
@@ -5163,6 +5178,7 @@
 
       { const ic = document.querySelector('#tabChars .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_phoenix.webp" alt="">'; } // karakter sekmesi: Phoenix
       { const ic = document.querySelector('#tabPotions .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_moves.webp" alt="">'; } // ekstra hamle sekmesi: patlama yıldızı
+      { const ic = document.querySelector('#tabPacks .tab-ico'); if (ic) ic.innerHTML = '<img class="mi" src="img/ui_tab_packs.webp" alt="">'; } // paketler sekmesi: elmas sandığı
       // --- Update Loop (including LIVE Animated Background Demo on Main Menu!) ---
       let shadowSpawnTimer = 3.5, flySpawnTimer = 1.2, lanternTimer = 11, powerupTimer = 14;
       let demoTime = 0, demoPulseTimer = 3.2;
