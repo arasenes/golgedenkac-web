@@ -1775,7 +1775,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v300</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v301</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -3025,7 +3025,7 @@
         const row = document.createElement('div');
         row.className = 'quest-item' + (claimed ? ' claimed' : done ? ' ready' : '');
         row.innerHTML = `
-          <div class="quest-ico"><img src="img/qi_${def.img}.webp" alt=""></div>
+          <div class="quest-ico"><img src="img/qi_${def.img}.webp?v=2" alt=""></div>
           <div class="quest-main">
             <div class="quest-name">${isEn() ? def.nameEn : def.name}</div>
             <div class="quest-prog">${isEn() ? def.descEn : def.desc} (${v}/${def.target})</div>
