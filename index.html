@@ -1350,6 +1350,27 @@
     .qtab.on { background: linear-gradient(180deg, #f5c542, #c98a12); color: #2a1604; border-color: #ffe08a; }
     .qtab .dot { display: none; position: absolute; top: -4px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: #f43f5e; border: 1.5px solid #fff; }
     .qtab.has .dot { display: block; }
+    #dailyModal { z-index: 61; }
+    .dl-card { width: min(92vw, 380px); padding: 18px 14px 14px; border-radius: 18px; background: linear-gradient(180deg, #1c2236, #0e1322); border: 2px solid #c79a3b; box-shadow: 0 0 40px rgba(245,180,70,0.25); text-align: center; font-family: system-ui, sans-serif; }
+    .dl-title { font-family: var(--font-title); font-size: 22px; color: #f6d98a; text-shadow: 0 2px 0 rgba(0,0,0,0.55); }
+    .dl-sub { font-size: 12px; color: #9fb3c8; margin: 4px 0 12px; }
+    .dl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .dl-day { position: relative; padding: 8px 2px 6px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.12); color: #cfd8e3; font-size: 11px; }
+    .dl-ico { display: block; width: 46px; height: 46px; margin: 4px auto 2px; object-fit: contain; }
+    .dl-day small { display: block; font-size: 10px; font-weight: 600; color: #9fe3b5; line-height: 1.1; }
+    .dl-amt { display: block; font-size: 14px; font-weight: 800; color: #fff3c4; margin-top: 2px; }
+    .dl-day b { display: block; font-size: 15px; color: #fff3c4; margin-top: 3px; }
+    .dl-day .oz-ico-sm { width: 12px; height: 14px; vertical-align: -2px; }
+    .dl-day.big { grid-column: span 2; background: linear-gradient(180deg, rgba(245,180,70,0.28), rgba(245,180,70,0.08)); border-color: #e0b04a; }
+    .dl-day.done { opacity: 0.5; }
+    .dl-day.done::after { content: '✔'; position: absolute; top: 2px; right: 5px; color: #7dff9a; font-size: 12px; }
+    .dl-day.now { border-color: #ffd86b; box-shadow: 0 0 14px rgba(255,216,107,0.7); background: rgba(255,216,107,0.18); }
+    .dl-btn { width: 100%; border: none; border-radius: 12px; padding: 12px; font-size: 16px; font-weight: 800; color: #3a2204; background: linear-gradient(180deg, #ffe08a, #e0a93a); cursor: pointer; }
+    .dl-btn:disabled { opacity: 0.45; cursor: default; }
+    .dl-close { margin-top: 8px; background: none; border: none; color: #9fb3c8; font-size: 13px; cursor: pointer; }
+    .dl-open { position: relative; display: block; width: 100%; margin: 0 0 8px; padding: 10px; border-radius: 12px; border: 1.5px solid #c79a3b; background: linear-gradient(180deg, rgba(245,180,70,0.22), rgba(245,180,70,0.06)); color: #f6d98a; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .dl-open .dot { display: none; position: absolute; top: 6px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #ff4d4d; }
+    .dl-open.has .dot { display: block; }
     .q-timer { text-align: center; font-size: 12px; color: #9fb3c8; margin: 2px 0 8px; font-family: system-ui, sans-serif; }
     .quest-ico { background: none !important; padding: 0; }
     .quest-ico img { width: 100%; height: 100%; border-radius: 10px; display: block; }
@@ -1746,6 +1767,7 @@
 
         <div class="menu-pane" id="paneQuests">
           <div class="qtabs" id="qTabs"><button type="button" class="qtab on" data-qt="daily">Günlük<i class="dot"></i></button><button type="button" class="qtab" data-qt="weekly">Haftalık<i class="dot"></i></button><button type="button" class="qtab" data-qt="ach">Başarım<i class="dot"></i></button><button type="button" class="qtab" data-qt="hero">Kahraman<i class="dot"></i></button></div>
+          <button type="button" class="dl-open" id="dlOpen"><img src="img/ri_gift.webp" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:4px;"><span id="dlOpenTxt">Günlük Giriş Ödülü</span><i class="dot" id="dlOpenDot"></i></button>
           <div class="q-timer" id="qTimer"></div>
           <div class="quest-list" id="questList"></div>
         </div>
@@ -1784,7 +1806,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v303</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v304</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -1833,6 +1855,17 @@
   <!-- Paket Detay Penceresi -->
   <div class="overlay hidden" id="packModal">
     <div class="pk-card" id="packCard"></div>
+  </div>
+
+  <!-- Günlük Giriş Ödülü -->
+  <div class="overlay hidden" id="dailyModal">
+    <div class="dl-card">
+      <div class="dl-title" id="dlTitle">Günlük Giriş Ödülü</div>
+      <div class="dl-sub" id="dlSub"></div>
+      <div class="dl-grid" id="dlGrid"></div>
+      <button type="button" class="dl-btn" id="dlClaim">Al</button>
+      <button type="button" class="dl-close" id="dlClose">Kapat</button>
+    </div>
   </div>
 
   <!-- Level-Up 3 Upgrade Cards Modal -->
@@ -2009,7 +2042,7 @@
         unlockedChars: ['lumi', 'fox', 'owl', 'shroom', 'star', 'dragon', 'sakura', 'pumpkin', 'coral', 'phoenix'],
         enabledShadows: ['goblin', 'imp', 'bat', 'wolf', 'spider', 'golem'],
         shopLevels: { maxHp: 0, blastRadius: 0, blastCd: 0, magnet: 0, greed: 0, startShield: 0, pet: 0, doubleBlast: 0, slowAura: 0 },
-        consumables: { revive: 0, doubleEssence: 0, extraLife: 0, shield: 0, readyBlast: 0, magnet: 0 },
+        consumables: { timeStop: 0, revive: 0, doubleEssence: 0, extraLife: 0, shield: 0, readyBlast: 0, magnet: 0 },
         selectedTrail: 'classic',
         unlockedTrails: ['classic'],
         vip: false,
@@ -2171,6 +2204,7 @@
         { id: 'shield',        icon: '🛡️', name: 'Hazır Kalkan',    nameEn: 'Ready Shield',   desc: 'Sıradaki oyuna 1 darbe emen kalkanla başla.', descEn: 'Start the next run with a shield that absorbs 1 hit.', cost: 20 },
         { id: 'readyBlast',    icon: '⚡', name: 'Hazır Patlama',   nameEn: 'Ready Blast',    desc: 'Sıradaki oyuna patlaman dolu olarak başla.', descEn: 'Start the next run with your blast charged.', cost: 15 },
         { id: 'magnet',        icon: '🧲', name: 'Mıknatıs',        nameEn: 'Magnet',         desc: 'Sıradaki oyunun ilk 30 saniyesinde böcekler sana gelsin.', descEn: 'Fireflies fly to you for the first 30 seconds.', cost: 15 },
+        { id: 'timeStop',      icon: '⏳', name: 'Zaman Durdurucu', nameEn: 'Time Freeze',    desc: 'Sıradaki oyunun ilk 10 saniyesinde gölgeler donar.', descEn: 'Shadows freeze for the first 10 seconds.', cost: 30 },
         { id: 'doubleEssence', icon: '🧪', name: '2x Elmas İksiri', nameEn: '2x Diamond Potion', desc: 'Sıradaki oyunda kazandığın Elmas 2 katına çıkar.', descEn: 'Doubles Diamonds earned in the next run.', cost: 40 }
       ];
 
@@ -3033,7 +3067,7 @@
         return n;
       }
       function updateQuestBadge() {
-        const ready = qReadyCount();
+        const ready = qReadyCount() + (loginState().claimedToday ? 0 : 1);
         questBadge.style.display = ready > 0 ? 'inline-block' : 'none';
         questBadge.textContent = ready;
       }
@@ -3097,6 +3131,49 @@
       }
       document.querySelectorAll('#qTabs .qtab').forEach(b => b.addEventListener('click', () => { qTab = b.dataset.qt; renderQuests(); }));
       setInterval(() => { if (activeDrawer === 'quests') { const day = qNow().day; if (save.qd && save.qd.day !== day) renderQuests(); else { const tm = document.getElementById('qTimer'); if (tm) tm.textContent = qTimerText(); } } }, 1000);
+
+      // --- Günlük giriş ödülü ---
+      const LOGIN_REWARDS = [{ e: 20 }, { item: 'extraLife' }, { e: 40 }, { item: 'magnet' }, { item: 'timeStop' }, { e: 80, item: 'shield' }, { e: 200, item: 'revive' }];
+      const RI_MAP = { extraLife: 'heart', magnet: 'magnet', timeStop: 'freeze', shield: 'shield', revive: 'revive' };
+      function loginRewLabel(r) { const it = r.item && CONSUMABLE_ITEMS.find(c => c.id === r.item); const ic = it ? RI_MAP[r.item] : 'gem'; return `<img class="dl-ico" src="img/ri_${ic}.webp" alt="">` + (it ? `<small>${isEn() ? it.nameEn : it.name}</small>` : '') + (r.e ? `<span class="dl-amt">${OZ_ICON} ${r.e}</span>` : ''); }
+      function loginState() {
+        const d = qNow().day, L = save.login || { last: -99, streak: 0 };
+        const claimedToday = L.last === d;
+        const cont = L.last === d - 1 || claimedToday;
+        const idx = claimedToday ? (L.streak - 1) % 7 : (cont ? L.streak % 7 : 0);
+        return { d, L, claimedToday, idx };
+      }
+      function renderLogin() {
+        const st = loginState();
+        document.getElementById('dlTitle').textContent = tr('Günlük Giriş Ödülü', 'Daily Login Reward');
+        document.getElementById('dlSub').textContent = st.claimedToday ? tr('Bugünün ödülünü aldın, yarın tekrar gel!', 'Reward claimed, come back tomorrow!') : tr('Her gün gir: Elmas ve avantaj ödülleri, 7. gün büyük ödül!', 'Log in daily, big prize on day 7!');
+        const g = document.getElementById('dlGrid'); g.innerHTML = '';
+        LOGIN_REWARDS.forEach((r, i) => {
+          const el = document.createElement('div');
+          el.className = 'dl-day' + (i === 6 ? ' big' : '') + (i < st.idx || (st.claimedToday && i === st.idx) ? ' done' : '') + (!st.claimedToday && i === st.idx ? ' now' : '');
+          el.innerHTML = `${tr('Gün', 'Day')} ${i + 1}${loginRewLabel(r)}`;
+          g.appendChild(el);
+        });
+        const b = document.getElementById('dlClaim');
+        b.disabled = st.claimedToday;
+        { const r = LOGIN_REWARDS[st.idx], it = r.item && CONSUMABLE_ITEMS.find(c => c.id === r.item); b.innerHTML = st.claimedToday ? tr('Alındı', 'Claimed') : `${tr('Al', 'Claim')} ${r.e ? '+' + r.e + ' ' + OZ_ICON : ''} ${it ? '+ ' + (isEn() ? it.nameEn : it.name) : ''}`; }
+        document.getElementById('dlClose').textContent = tr('Kapat', 'Close');
+        document.getElementById('dlOpenTxt').textContent = tr('Günlük Giriş Ödülü', 'Daily Login Reward');
+        document.getElementById('dlOpen').classList.toggle('has', !st.claimedToday);
+        if (typeof updateQuestBadge === 'function') updateQuestBadge();
+      }
+      function openLogin() { renderLogin(); document.getElementById('dailyModal').classList.remove('hidden'); }
+      document.getElementById('dlClose').addEventListener('click', () => document.getElementById('dailyModal').classList.add('hidden'));
+      document.getElementById('dlOpen').addEventListener('click', openLogin);
+      document.getElementById('dlClaim').addEventListener('click', () => {
+        const st = loginState(); if (st.claimedToday) return;
+        const r = LOGIN_REWARDS[st.idx];
+        if (r.e) save.essence += r.e;
+        if (r.item) save.consumables[r.item] = (save.consumables[r.item] || 0) + 1;
+         save.login = { last: st.d, streak: (st.L.last === st.d - 1 ? st.L.streak : 0) + 1 };
+        persistSave(); playLevelUp(); renderLogin();
+      });
+      setTimeout(() => { if (!loginState().claimedToday && !document.getElementById('startScreen').classList.contains('hidden')) openLogin(); else renderLogin(); }, 900);
 
       // --- Shadow Roster ---
       const SHADOW_TYPES = [
@@ -3300,7 +3377,7 @@
       let levelHits = 0, lastStars = 0, chillTimer = 0, chillMsgT = 0, levelTime = 0;
       let fliesCollected = 0, shadowsKilled = 0, elapsed = 0, combo = 0, comboTimer = 0;
       let shake = 0, flashAlpha = 0, bannerTimer = 0;
-      let slowTimer = 0, magnetTimer = 0, doubleEssenceActive = false;
+      let slowTimer = 0, magnetTimer = 0, freezeTimer = 0, doubleEssenceActive = false;
       let runMods = { radiusMult: 1, cdBonus: 0, speedMult: 1, drainMult: 1, magnetBonus: 0 };
 
       const player = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 15, light: 100, pulseFlies: 0, charges: 0, maxCharges: 1, shield: false, trail: [], lookX: 1, lookY: 0, walkPhase: 0 };
@@ -3337,6 +3414,7 @@
         if (player.shield) html += `<span class="buff-pill">${emojiHtml('🛡️')} ${tr('KALKAN', 'SHIELD')}</span>`;
         if (doubleEssenceActive) html += `<span class="buff-pill" style="border-color:#fde047;color:#fef08a;">${emojiHtml('🧪')} 2x ${tr('ELMAS', 'DIAMONDS')}</span>`;
         if (slowTimer > 0) html += `<span class="buff-pill">${emojiHtml('⏳')} ${slowTimer.toFixed(0)}s</span>`;
+        if (freezeTimer > 0) html += `<span class="buff-pill">${emojiHtml('⏳')} ${freezeTimer.toFixed(0)}s</span>`;
         if (magnetTimer > 0) html += `<span class="buff-pill">${emojiHtml('🧲')} ${magnetTimer.toFixed(0)}s</span>`;
         livesRow.innerHTML = html;
       }
@@ -4421,7 +4499,7 @@
         levelHits = 0; hazards = []; projectiles = []; chillTimer = 0; lastStars = 0; levelTime = 0;
         score = 0; runEssence = 0; level = initLv; xp = 0; xpNeeded = calcXpNeeded(level); powerLevel = Math.min(25, Math.floor((level - 1) * 0.5));
         fliesCollected = 0; shadowsKilled = 0; elapsed = 0; combo = 0; comboTimer = 0; frenzyT = 0; frenzyFlies = 0; frenzyK = 1;
-        shake = 0; flashAlpha = 0; bannerTimer = 0; slowTimer = 0; magnetTimer = 0;
+        shake = 0; flashAlpha = 0; bannerTimer = 0; slowTimer = 0; magnetTimer = 0; freezeTimer = 0;
         runMods = { radiusMult: 1, cdBonus: 0, speedMult: 1, drainMult: 1, magnetBonus: 0 };
 
         player.x = W / 2; player.y = H / 2; player.vx = 0; player.vy = 0; player.tx = undefined; player.ty = undefined;
@@ -4445,6 +4523,7 @@
         if (selectedCharId === 'dragon' && paidHero('dragon')) player.charges = Math.max(player.charges, 1);
         if (player.charges < 1 && useItem('readyBlast')) player.charges = 1;
         if (useItem('magnet')) magnetTimer = 30;
+        if (useItem('timeStop')) freezeTimer = 10;
         if (used.length) persistSave();
         pointer.x = W / 2; pointer.y = H / 2;
 
@@ -5439,6 +5518,7 @@
         let buffChanged = false;
         if (slowTimer > 0) { slowTimer = Math.max(0, slowTimer - dt); buffChanged = true; }
         if (magnetTimer > 0) { magnetTimer = Math.max(0, magnetTimer - dt); buffChanged = true; }
+        if (freezeTimer > 0) { freezeTimer = Math.max(0, freezeTimer - dt); buffChanged = true; }
         if (buffChanged) renderLives();
 
         // Movement
@@ -5612,7 +5692,7 @@
           shadowSpawnTimer = Math.max(0.52, 3.4 - Math.pow(level, 0.52) * 0.14);
         }
 
-        const slowMultBase = slowTimer > 0 ? 0.45 : 1.0;
+        const slowMultBase = freezeTimer > 0 ? 0.03 : (slowTimer > 0 ? 0.45 : 1.0);
         const mossAura = selectedCharId === 'shroom' && paidHero('shroom'), upgAura = (save.shopLevels.slowAura || 0) > 0, auraK = (upgAura ? 0.78 : 1) * (mossAura ? 0.78 : 1);
         const hasSlowAura = upgAura || mossAura;
         const lightRadius = 76 + (player.light / 100) * getLightRadiusBase();
