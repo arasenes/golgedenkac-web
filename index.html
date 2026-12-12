@@ -66,11 +66,11 @@
       border: 1px solid rgba(253, 224, 71, 0.42); color: #fef08a; display: flex; align-items: center; gap: 6px;
     }
     .oz-ico {
-      width: 15px; height: 17px; display: inline-block; vertical-align: -3px; flex-shrink: 0;
+      width: 20px; height: 20px; object-fit: contain; display: inline-block; vertical-align: -3px; flex-shrink: 0;
       filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.8));
     }
     .oz-ico-sm {
-      width: 13px; height: 15px; display: inline-block; vertical-align: -2.5px; flex-shrink: 0;
+      width: 17px; height: 17px; object-fit: contain; display: inline-block; vertical-align: -2.5px; flex-shrink: 0;
       filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.7));
     }
     .score-wrap { display: flex; align-items: center; gap: 7px; }
@@ -1360,7 +1360,7 @@
     .dl-day small { display: block; font-size: 10px; font-weight: 600; color: #9fe3b5; line-height: 1.1; }
     .dl-amt { display: block; font-size: 14px; font-weight: 800; color: #fff3c4; margin-top: 2px; }
     .dl-day b { display: block; font-size: 15px; color: #fff3c4; margin-top: 3px; }
-    .dl-day .oz-ico-sm { width: 12px; height: 14px; vertical-align: -2px; }
+    .dl-day .oz-ico-sm { width: 18px; height: 18px; vertical-align: -4px; }
     .dl-day.big { grid-column: span 2; background: linear-gradient(180deg, rgba(245,180,70,0.28), rgba(245,180,70,0.08)); border-color: #e0b04a; }
     .dl-day.done { opacity: 0.5; }
     .dl-day.done::after { content: '✔'; position: absolute; top: 2px; right: 5px; color: #7dff9a; font-size: 12px; }
@@ -1649,7 +1649,7 @@
     </div>
 
     <div class="hud-right">
-      <div class="essence-pill"><svg class="oz-ico" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/><path d="M3 10.5H21" stroke="#fef9c3" stroke-opacity="0.55" stroke-width="1"/><defs><linearGradient id="ozG1" x1="12" y1="1" x2="12" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#fef08a"/><stop offset="0.5" stop-color="#34d399"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs></svg><span id="hudEssence">0</span></div>
+      <div class="essence-pill"><img class="oz-ico" src="img/elmas.webp" alt=""><span id="hudEssence">0</span></div>
       <span class="combo-badge" id="comboEl">x2</span>
       <div class="score-wrap">
         <svg class="fly-icon" viewBox="0 0 36 36" fill="none">
@@ -1698,7 +1698,7 @@
         </div>
 
         <div class="menu-stats-bar">
-          <span class="menu-stat-chip"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <b id="menuEssence">0</b> <span data-i18n="ozUnit">Elmas</span></span>
+          <span class="menu-stat-chip"><img class="oz-ico-sm" src="img/elmas.webp" alt=""> <b id="menuEssence">0</b> <span data-i18n="ozUnit">Elmas</span></span>
           <span class="menu-stat-chip">🏆 <b id="startBest">0</b></span>
           <span class="menu-stat-chip">🗺️ <span data-i18n="lvShort">Bl.</span><b id="startBestLv">1</b></span>
         </div>
@@ -1806,7 +1806,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v304</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v305</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -1836,7 +1836,7 @@
   <div class="overlay hidden" id="shopScreen">
     <div class="card">
       <div style="position:relative;"><button type="button" class="shop-top-back" id="shopTopBack">‹ <span data-i18n="backBtn">Geri Dön</span></button><div class="title" style="font-size:26px;" data-i18n="shopTitle">Mağaza</div></div>
-      <div class="subtitle" style="margin-bottom:10px;"><span data-i18n="shopEssLbl">Elmasların:</span> <b style="color:#fef08a;"><svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg> <span id="shopEssence">0</span></b> — <span data-i18n="shopEssSub">Bölüm tamamlayarak Elmas kazan!</span></div>
+      <div class="subtitle" style="margin-bottom:10px;"><span data-i18n="shopEssLbl">Elmasların:</span> <b style="color:#fef08a;"><img class="oz-ico-sm" src="img/elmas.webp" alt=""> <span id="shopEssence">0</span></b> — <span data-i18n="shopEssSub">Bölüm tamamlayarak Elmas kazan!</span></div>
       <div class="shop-tabs">
         <button class="shop-tab active" id="tabChars"><i class="tab-ico" data-ic="✨"></i><span data-i18n="tabChars">Karakter</span></button>
         <button class="shop-tab" id="tabItems"><i class="tab-ico" data-ic="🔮"></i><span data-i18n="tabItems">Kalıcı</span></button>
@@ -3135,7 +3135,7 @@
       // --- Günlük giriş ödülü ---
       const LOGIN_REWARDS = [{ e: 20 }, { item: 'extraLife' }, { e: 40 }, { item: 'magnet' }, { item: 'timeStop' }, { e: 80, item: 'shield' }, { e: 200, item: 'revive' }];
       const RI_MAP = { extraLife: 'heart', magnet: 'magnet', timeStop: 'freeze', shield: 'shield', revive: 'revive' };
-      function loginRewLabel(r) { const it = r.item && CONSUMABLE_ITEMS.find(c => c.id === r.item); const ic = it ? RI_MAP[r.item] : 'gem'; return `<img class="dl-ico" src="img/ri_${ic}.webp" alt="">` + (it ? `<small>${isEn() ? it.nameEn : it.name}</small>` : '') + (r.e ? `<span class="dl-amt">${OZ_ICON} ${r.e}</span>` : ''); }
+      function loginRewLabel(r) { const it = r.item && CONSUMABLE_ITEMS.find(c => c.id === r.item); const ic = it ? RI_MAP[r.item] : 'gem'; return `<img class="dl-ico" src="img/${it ? 'ri_' + ic : 'elmas_yigin'}.webp" alt="">` + (it ? `<small>${isEn() ? it.nameEn : it.name}</small>` : '') + (r.e ? `<span class="dl-amt">${OZ_ICON} ${r.e}</span>` : ''); }
       function loginState() {
         const d = qNow().day, L = save.login || { last: -99, streak: 0 };
         const claimedToday = L.last === d;
@@ -5128,7 +5128,7 @@
         else monetBuy(pack);
       }
 
-      const OZ_ICON = '<svg class="oz-ico-sm" viewBox="0 0 24 28" fill="none"><path d="M12 1L21 10.5L12 27L3 10.5L12 1Z" fill="url(#ozG1)" stroke="#fef9c3" stroke-width="1.4"/><path d="M12 1L16.5 10.5L12 27L7.5 10.5L12 1Z" fill="#fffbeb" fill-opacity="0.45"/></svg>';
+      const OZ_ICON = '<img class="oz-ico-sm" src="img/elmas.webp" alt="">';
 
       // --- Paket detay penceresi: satın almadan önce ne alacağını göster ---
       function openPackModal(pack) {
