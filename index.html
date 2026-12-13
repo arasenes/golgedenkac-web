@@ -1806,7 +1806,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v308</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v309</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7118,6 +7118,8 @@
         const curTheme = WORLD_THEMES[selectedCharId] || WORLD_THEMES.lumi;
         for (const m of motes) { const dist = Math.hypot(m.x - player.x, m.y - player.y), vis = Math.max(0.08, 1 - dist / 240); ctx.fillStyle = `rgba(${BIOME_MOTE[currentBiome % 8] || curTheme.moteRgb}, ${vis * 0.72})`; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); }
 
+        let cutR = 100; // karanlık kapalıyken de ışık yarıçapı
+        if (perfMode < 1) {
         // Darkness Mask (respects Settings -> Karanlık Yoğunluğu)
         dctx.globalCompositeOperation = 'source-over';
         const dkMode = save.settings.darkness || 'normal';
@@ -7129,7 +7131,7 @@
         dctx.fillRect(0, 0, W, H);
         dctx.globalCompositeOperation = 'destination-out';
         const flicker = Math.sin(t * 6.5) * 4 + Math.cos(t * 11) * 2;
-        const cutR = 76 + (player.light / 100) * getLightRadiusBase() + flicker + flashAlpha * 280;
+        cutR = 76 + (player.light / 100) * getLightRadiusBase() + flicker + flashAlpha * 280;
         const lg = dctx.createRadialGradient(player.x, player.y, cutR * 0.15, player.x, player.y, cutR);
         lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(0.72, 'rgba(0,0,0,0.92)'); lg.addColorStop(0.92, 'rgba(0,0,0,0.45)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
         dctx.fillStyle = lg; dctx.beginPath(); dctx.arc(player.x, player.y, cutR, 0, Math.PI * 2); dctx.fill();
@@ -7151,6 +7153,8 @@
           dctx.fillStyle = sg; dctx.beginPath(); dctx.arc(sw.x, sw.y, sw.r + 45, 0, Math.PI * 2); dctx.fill();
         }
         ctx.drawImage(darkCanvas, 0, 0, W, H);
+        } else { cutR = 76 + (player.light / 100) * getLightRadiusBase(); }
+        if (perfMode < 2) {
         if (fireflies.length) {
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           for (const f of fireflies) {
@@ -7182,7 +7186,9 @@
         const warmG = ctx.createRadialGradient(player.x, player.y, 8, player.x, player.y, cutR);
         warmG.addColorStop(0, chGlow.glowInner); warmG.addColorStop(0.75, chGlow.glowMid); warmG.addColorStop(0.95, chGlow.glowEdge); warmG.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = warmG; ctx.beginPath(); ctx.arc(player.x, player.y, cutR, 0, Math.PI * 2); ctx.fill();
+        }
 
+        if (perfMode < 3) {
         // Additive VFX Layer OVER darkness!
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -7211,6 +7217,7 @@
           ctx.restore();
         }
         ctx.restore();
+        }
 
         drawHazards(ctx);
         for (const s of shadows) drawShadowEyes(s);
@@ -7220,11 +7227,17 @@
       }
 
       let last = performance.now();
+      let perfMode = 0, _pf = 0, _pt = performance.now(), _pc = 0;
+      const perfBox = document.createElement('div');
+      perfBox.style.cssText = 'position:fixed;left:6px;bottom:230px;z-index:45;background:rgba(0,0,0,0.6);color:#9fe3b5;font:600 12px monospace;padding:5px 8px;border-radius:8px;border:1px solid rgba(159,227,181,0.4);';
+      perfBox.addEventListener('click', () => { perfMode = (perfMode + 1) % 5; dprCap = perfMode === 4 ? 1 : 1.5; resize(); });
+      document.body.appendChild(perfBox);
       let _fa = 0, _fn = 0, _qCool = 0;
       function loop(now) {
-        const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; update(dt); render(now); requestAnimationFrame(loop);
+        const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; const _c0 = performance.now(); update(dt); render(now); _pc += performance.now() - _c0; requestAnimationFrame(loop);
+        if (++_pf >= 30) { const tn = performance.now(); perfBox.textContent = 'M' + perfMode + '  ' + Math.round(_pf * 1000 / (tn - _pt)) + ' fps  cpu ' + (_pc / _pf).toFixed(1) + 'ms'; _pf = 0; _pc = 0; _pt = tn; }
         // otomatik kalite: oyun yavaşsa çözünürlüğü kademeli düşür
-        if (state === 'playing' && raw > 0 && raw < 250) { _fa += raw; if (++_fn >= 90) { if (_qCool <= 0 && _fa / _fn > 24 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.25); resize(); _qCool = 3; } else if (_qCool > 0) _qCool--; _fa = 0; _fn = 0; } } else { _fa = 0; _fn = 0; }
+        if (state === 'playing' && raw > 0 && raw < 250) { _fa += raw; if (++_fn >= 90) { if (perfMode === 0 && _qCool <= 0 && _fa / _fn > 24 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.25); resize(); _qCool = 3; } else if (_qCool > 0) _qCool--; _fa = 0; _fn = 0; } } else { _fa = 0; _fn = 0; }
       }
 
       document.body.classList.add('in-menu');
