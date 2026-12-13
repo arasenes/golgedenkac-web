@@ -1806,7 +1806,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v307</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v308</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2607,10 +2607,13 @@
         };
       }
 
+      let dprCap = (('ontouchstart' in window) || !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) ? 1.5 : 2;
+      const _radC = {};
+      function radSpr(r, rgb) { const k = r + '|' + rgb; let c = _radC[k]; if (c) return c; c = document.createElement('canvas'); c.width = c.height = r * 2; const x = c.getContext('2d'), g = x.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return (_radC[k] = c); }
       function resize() {
         W = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 800);
         H = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 600);
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dpr = Math.min(window.devicePixelRatio || 1, dprCap);
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         darkCanvas.width = W; darkCanvas.height = H;
@@ -7131,22 +7134,13 @@
         lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(0.72, 'rgba(0,0,0,0.92)'); lg.addColorStop(0.92, 'rgba(0,0,0,0.45)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
         dctx.fillStyle = lg; dctx.beginPath(); dctx.arc(player.x, player.y, cutR, 0, Math.PI * 2); dctx.fill();
 
-        for (const l of lanterns) {
-          const lr = l.lit ? 145 : 32;
-          const lg2 = dctx.createRadialGradient(l.x, l.y, 4, l.x, l.y, lr);
-          lg2.addColorStop(0, 'rgba(0,0,0,0.95)'); lg2.addColorStop(1, 'rgba(0,0,0,0)');
-          dctx.fillStyle = lg2; dctx.beginPath(); dctx.arc(l.x, l.y, lr, 0, Math.PI * 2); dctx.fill();
-        }
-        for (const pu of powerups) {
-          const pg = dctx.createRadialGradient(pu.x, pu.y, 2, pu.x, pu.y, 44);
-          pg.addColorStop(0, 'rgba(0,0,0,0.9)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
-          dctx.fillStyle = pg; dctx.beginPath(); dctx.arc(pu.x, pu.y, 44, 0, Math.PI * 2); dctx.fill();
-        }
-        for (const f of fireflies) {
-          const fr = f.super ? 54 : 34, fg = dctx.createRadialGradient(f.x, f.y, 1, f.x, f.y, fr);
-          fg.addColorStop(0, 'rgba(0,0,0,0.92)'); fg.addColorStop(1, 'rgba(0,0,0,0)');
-          dctx.fillStyle = fg; dctx.beginPath(); dctx.arc(f.x, f.y, fr, 0, Math.PI * 2); dctx.fill();
-        }
+        dctx.globalAlpha = 0.95;
+        for (const l of lanterns) { const lr = l.lit ? 145 : 32; dctx.drawImage(radSpr(lr, '0,0,0'), l.x - lr, l.y - lr); }
+        dctx.globalAlpha = 0.9;
+        for (const pu of powerups) dctx.drawImage(radSpr(44, '0,0,0'), pu.x - 44, pu.y - 44);
+        dctx.globalAlpha = 0.92;
+        for (const f of fireflies) { const fr = f.super ? 54 : 34; dctx.drawImage(radSpr(fr, '0,0,0'), f.x - fr, f.y - fr); }
+        dctx.globalAlpha = 1;
         for (const sw of shockwaves) {
           let sg;
           if (LOWFX) sg = `rgba(0,0,0,${sw.alpha * 0.9})`;
@@ -7160,18 +7154,16 @@
         if (fireflies.length) {
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           for (const f of fireflies) {
-            const rgb = ffCols(f).rgb, a = 0.28 + 0.2 * Math.sin(t * 4 + f.phase), r = f.super ? 34 : 22, g = ctx.createRadialGradient(f.x, f.y + 4, 1, f.x, f.y + 4, r);
-            g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y + 4, r, 0, 6.2832); ctx.fill();
+            const rgb = ffCols(f).rgb, r = f.super ? 34 : 22;
+            ctx.globalAlpha = 0.28 + 0.2 * Math.sin(t * 4 + f.phase); ctx.drawImage(radSpr(r, rgb), f.x - r, f.y + 4 - r);
           }
           ctx.restore();
         }
         if (powerups.length) {
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           for (const pu of powerups) {
-            const st = POWER_STYLE[pu.type] || POWER_STYLE.slow, a = 0.3 + 0.2 * Math.sin(t * 5 + pu.phase), g = ctx.createRadialGradient(pu.x, pu.y, 2, pu.x, pu.y, 40);
-            g.addColorStop(0, `rgba(${st.rgb},${a})`); g.addColorStop(1, `rgba(${st.rgb},0)`);
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pu.x, pu.y, 40, 0, 6.2832); ctx.fill();
+            const st = POWER_STYLE[pu.type] || POWER_STYLE.slow;
+            ctx.globalAlpha = 0.3 + 0.2 * Math.sin(t * 5 + pu.phase); ctx.drawImage(radSpr(40, st.rgb), pu.x - 40, pu.y - 40);
           }
           ctx.restore();
         }
@@ -7179,15 +7171,8 @@
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           for (const l of lanterns) {
             const st = LANTERN_STYLE[(l.bi | 0) % 8];
-            if (l.lit) {
-              const fl = 0.8 + 0.2 * Math.sin(t * 9 + l.x), g = ctx.createRadialGradient(l.x, l.y, 2, l.x, l.y, 130);
-              g.addColorStop(0, `rgba(${st.rgb},${0.34 * fl})`); g.addColorStop(1, `rgba(${st.rgb},0)`);
-              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.x, l.y, 130, 0, 6.2832); ctx.fill();
-            } else {
-              const a = 0.25 + 0.25 * Math.sin(t * 3 + l.x), g = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, 16);
-              g.addColorStop(0, `rgba(${st.rgb},${a})`); g.addColorStop(1, `rgba(${st.rgb},0)`);
-              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(l.x, l.y, 16, 0, 6.2832); ctx.fill();
-            }
+            if (l.lit) { ctx.globalAlpha = 0.34 * (0.8 + 0.2 * Math.sin(t * 9 + l.x)); ctx.drawImage(radSpr(130, st.rgb), l.x - 130, l.y - 130); }
+            else { ctx.globalAlpha = 0.25 + 0.25 * Math.sin(t * 3 + l.x); ctx.drawImage(radSpr(16, st.rgb), l.x - 16, l.y - 16); }
           }
           ctx.restore();
         }
@@ -7235,7 +7220,12 @@
       }
 
       let last = performance.now();
-      function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt); render(now); requestAnimationFrame(loop); }
+      let _fa = 0, _fn = 0, _qCool = 0;
+      function loop(now) {
+        const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; update(dt); render(now); requestAnimationFrame(loop);
+        // otomatik kalite: oyun yavaşsa çözünürlüğü kademeli düşür
+        if (state === 'playing' && raw > 0 && raw < 250) { _fa += raw; if (++_fn >= 90) { if (_qCool <= 0 && _fa / _fn > 24 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.25); resize(); _qCool = 3; } else if (_qCool > 0) _qCool--; _fa = 0; _fn = 0; } } else { _fa = 0; _fn = 0; }
+      }
 
       document.body.classList.add('in-menu');
       player.x = W > 740 ? W * 0.64 : W * 0.5;
