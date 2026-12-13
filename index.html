@@ -1806,7 +1806,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v305</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v306</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -3689,7 +3689,7 @@
         const mini = level % 10 === 0 && (forceType || Math.random() < 0.5) ? (Math.max(1, Math.floor(level / 10)) - 1) % LORDS.length : undefined;
         shadows.push({
           x, y, vx: 0, vy: 0,
-          r: specs.r + (isElite ? 3 : 0),
+          r: (specs.r + (isElite ? 3 : 0)) * 0.75, // gölgeler %25 küçültüldü (karakterler kaçabilsin)
           type, mini,
           isElite,
           hp, maxHp: hp,
