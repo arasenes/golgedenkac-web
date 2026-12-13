@@ -1806,7 +1806,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v306</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v307</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -5903,6 +5903,8 @@
       // Yalnız Elmas satan paketler (tekrar tekrar alınabilir)
       const GEM_PACKS = [[250, '29,99 TL', '$0.99', 'Avuç Elmas', 'Handful of Diamonds', '255,205,90'], [600, '59,99 TL', '$1.99', 'Elmas Kesesi', 'Diamond Pouch', '90,220,235'], [1300, '119,99 TL', '$3.99', 'Elmas Torbası', 'Diamond Bag', '90,200,255'], [2800, '229,99 TL', '$6.99', 'Elmas Sandığı', 'Diamond Chest', '70,235,200'], [6500, '449,99 TL', '$13.99', 'Kraliyet Hazinesi', 'Royal Hoard', '255,200,70'], [15000, '899,99 TL', '$26.99', 'Efsanevi Hazine', 'Legendary Treasure', '200,80,255']].map(g => ({ id: 'elmas_' + g[0], gem: true, once: false, icon: '💎', essence: g[0], price: g[1], priceEn: g[2], name: g[3], nameEn: g[4], rgb: g[5] }));
       const ffSales = () => ffPackList().concat(FF_ALL);
+      // TEST: tüm karakter paketleri + ateş böceği görünümleri bu cihazda açık (yayından önce TEST_SKINS ile birlikte kalkacak)
+      if (TEST_SKINS && !(MONET.native && MONET.ready)) { if (!Array.isArray(save.boughtPacks)) save.boughtPacks = []; if (!save.boughtPacks.includes('ff_all')) { save.boughtPacks.push('ff_all'); FF_IDS.forEach(id => { if (!save.unlockedChars.includes(id)) save.unlockedChars.push(id); if (save.bugOff) delete save.bugOff[id]; }); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} } }
       function ffOwned(id) { return id === 'lumi' || (save.boughtPacks || []).includes('ff_' + id) || (save.boughtPacks || []).includes('ff_all'); }
       // Toplanan ateş böcekleri her zaman oynanan karakterle uyumlu: onun tasarımı alınmışsa (ve kapatılmadıysa) o, yoksa normal
       function bugSkin() { const id = selectedCharId; return ffOwned(id) && !(save.bugOff && save.bugOff[id]) ? id : null; }
