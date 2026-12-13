@@ -1806,7 +1806,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v309</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v310</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7230,12 +7230,20 @@
       let perfMode = 0, _pf = 0, _pt = performance.now(), _pc = 0;
       const perfBox = document.createElement('div');
       perfBox.style.cssText = 'position:fixed;left:6px;bottom:230px;z-index:45;background:rgba(0,0,0,0.6);color:#9fe3b5;font:600 12px monospace;padding:5px 8px;border-radius:8px;border:1px solid rgba(159,227,181,0.4);';
-      perfBox.addEventListener('click', () => { perfMode = (perfMode + 1) % 5; dprCap = perfMode === 4 ? 1 : 1.5; resize(); });
+      const setPerf = m => { perfMode = m; dprCap = m === 4 ? 1 : 1.5; resize(); };
+      perfBox.addEventListener('pointerdown', e => { e.stopPropagation(); if (benchDone || benchOn) { benchOn = false; benchDone = false; benchRes = []; } setPerf((perfMode + 1) % 5); });
+      let benchOn = true, benchDone = false, benchT = 0, benchN = 0, benchTm = 0, benchRes = []; // otomatik ölçüm: her mod 7 sn (ilk 2 sn atılır)
       document.body.appendChild(perfBox);
       let _fa = 0, _fn = 0, _qCool = 0;
       function loop(now) {
         const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; const _c0 = performance.now(); update(dt); render(now); _pc += performance.now() - _c0; requestAnimationFrame(loop);
-        if (++_pf >= 30) { const tn = performance.now(); perfBox.textContent = 'M' + perfMode + '  ' + Math.round(_pf * 1000 / (tn - _pt)) + ' fps  cpu ' + (_pc / _pf).toFixed(1) + 'ms'; _pf = 0; _pc = 0; _pt = tn; }
+        if (benchOn && state === 'playing' && raw > 0 && raw < 1000) {
+          benchT += raw; const m = Math.min(4, Math.floor(benchT / 7000));
+          if (m !== perfMode) { benchRes.push('M' + perfMode + ' ' + (benchN ? Math.round(benchN * 1000 / benchTm) : 0) + 'fps'); benchN = 0; benchTm = 0; setPerf(m); }
+          else if (benchT % 7000 > 2000) { benchN++; benchTm += raw; }
+          if (benchT >= 35000) { benchRes.push('M4 ' + (benchN ? Math.round(benchN * 1000 / benchTm) : 0) + 'fps'); benchOn = false; benchDone = true; setPerf(0); }
+        }
+        if (++_pf >= 30) { const tn = performance.now(); perfBox.innerHTML = 'M' + perfMode + '  ' + Math.round(_pf * 1000 / (tn - _pt)) + ' fps  cpu ' + (_pc / _pf).toFixed(1) + 'ms' + (benchOn ? '<br>ölçüm: ' + Math.min(35, Math.floor(benchT / 1000)) + '/35 sn' : '') + (benchRes.length ? '<br>' + benchRes.join('<br>') : ''); _pf = 0; _pc = 0; _pt = tn; }
         // otomatik kalite: oyun yavaşsa çözünürlüğü kademeli düşür
         if (state === 'playing' && raw > 0 && raw < 250) { _fa += raw; if (++_fn >= 90) { if (perfMode === 0 && _qCool <= 0 && _fa / _fn > 24 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.25); resize(); _qCool = 3; } else if (_qCool > 0) _qCool--; _fa = 0; _fn = 0; } } else { _fa = 0; _fn = 0; }
       }
