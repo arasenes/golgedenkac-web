@@ -1810,7 +1810,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v315</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v316</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -5257,7 +5257,7 @@
                 <img class="pot-ico sq" src="img/kl_${item.id}.webp" alt="">
                 <div>
                   <div class="shop-name">${isEn() ? item.nameEn : item.name} <span style="font-size:11px;color:#a7f3d0;">(${tr('Stok', 'Owned')}: ${stock})</span></div>
-                  <div class="shop-desc">${isEn() ? item.descEn : item.desc} ${tr('Oyun başında 1 adet harcanır.', 'Uses 1 piece at the start of a run.')}</div>
+                  <div class="shop-desc">${isEn() ? item.descEn : item.desc} ${tr('3 adet. Oyun başında 1 adet harcanır.', '3 pieces. Uses 1 at the start of a run.')}</div>
                 </div>
               </div>
             `;
@@ -5265,7 +5265,7 @@
             btn.className = 'buy-btn' + (stock > 0 ? ' owned' : '');
             if (stock > 0) { btn.textContent = tr('Stokta ✓', 'In stock ✓'); btn.disabled = true; }
             else {
-              btn.innerHTML = `${OZ_ICON} ${cost} <small>${tr('3 adet', '3 pcs')}</small>`;
+              btn.innerHTML = `${OZ_ICON} ${cost}`;
               btn.disabled = save.essence < cost;
               btn.addEventListener('click', () => {
                 if (save.essence < cost) return;
