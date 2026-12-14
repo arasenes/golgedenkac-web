@@ -1813,7 +1813,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v322</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v323</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7250,7 +7250,8 @@
       perfBox.style.cssText = 'position:fixed;left:6px;bottom:230px;z-index:45;background:rgba(0,0,0,0.6);color:#9fe3b5;font:600 12px monospace;padding:5px 8px;border-radius:8px;border:1px solid rgba(159,227,181,0.4);';
       const setPerf = m => { perfMode = m; dprCap = m === 4 ? 1 : 1.5; resize(); };
       perfBox.addEventListener('pointerdown', e => { e.stopPropagation(); if (benchDone || benchOn) { benchOn = false; benchDone = false; benchRes = []; } setPerf((perfMode + 1) % 5); });
-      let benchOn = true, benchDone = false, benchT = 0, benchN = 0, benchTm = 0, benchRes = []; // otomatik ölçüm: her mod 7 sn (ilk 2 sn atılır)
+      let benchOn = false, benchDone = false, benchT = 0, benchN = 0, benchTm = 0, benchRes = []; // otomatik ölçüm: her mod 7 sn (ilk 2 sn atılır)
+      perfBox.style.display = 'none'; // fps kutusu kaldırıldı
       document.body.appendChild(perfBox);
       let _fa = 0, _fn = 0, _qCool = 0;
       function loop(now) {
