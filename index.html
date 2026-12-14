@@ -50,9 +50,9 @@
     .xp-frame { width: 125px; height: 5px; border-radius: 999px; background: rgba(8, 12, 22, 0.72); border: 1px solid rgba(201, 181, 132, 0.35); overflow: hidden; }
     #xpBar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.2s ease; }
     #powerLabel { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; color: #fde68a; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
-    #extrasRow { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; max-width: 270px; pointer-events: auto; }
+    #extrasRow { position: fixed; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); display: flex; flex-wrap: wrap-reverse; gap: 6px; max-width: 220px; pointer-events: auto; z-index: 12; }
     #extrasRow:empty { display: none; }
-    .ex-ic { position: relative; width: 34px; height: 34px; border-radius: 7px; background: rgba(10,14,28,0.62); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 0 6px rgba(0,0,0,0.5); flex-shrink: 0; }
+    .ex-ic { position: relative; width: 42px; height: 42px; border-radius: 7px; background: rgba(10,14,28,0.62); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 0 6px rgba(0,0,0,0.5); flex-shrink: 0; }
     .ex-ic img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; display: block; }
     .ex-ic b { position: absolute; right: -3px; bottom: -4px; font-size: 9px; font-weight: 800; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; line-height: 1; }
     .ex-ic.on { border-color: #fde68a; box-shadow: 0 0 10px rgba(253,230,138,0.8); }
@@ -1822,7 +1822,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v333</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v334</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
