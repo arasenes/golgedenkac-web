@@ -1831,7 +1831,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v337</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v338</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2097,6 +2097,8 @@
       selectedCharId = save.selectedChar || 'lumi';
       ['maxHp', 'magnet', 'startShield', 'doubleBlast'].forEach(k => { if (save.shopLevels) save.shopLevels[k] = 0; });
       if (!save.levelStars || typeof save.levelStars !== 'object') save.levelStars = {};
+      // Tek seferlik: bölüm ilerlemesini 1'e döndür (elmas, karakter, eşya ve ayarlar korunur)
+      if (!save.lvlResetV1) { save.lvlResetV1 = true; save.bestLevel = 1; save.levelStars = {}; save.levelTimes = {}; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
       function persistSave() {
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
         hudEssence.textContent = save.essence;
