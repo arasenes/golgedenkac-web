@@ -1810,7 +1810,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v313</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v314</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2074,6 +2074,7 @@
         }
       } catch {}
       selectedCharId = save.selectedChar || 'lumi';
+      ['maxHp', 'magnet', 'startShield', 'doubleBlast'].forEach(k => { if (save.shopLevels) save.shopLevels[k] = 0; });
       if (!save.levelStars || typeof save.levelStars !== 'object') save.levelStars = {};
       function persistSave() {
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
@@ -2190,14 +2191,10 @@
       // --- 9 Permanent Shop Items ---
       const SHOP_ITEMS = [
         { id: 'pet',         icon: '🦋', name: 'Yoldaş Ateşböceği', nameEn: 'Companion Firefly', desc: 'Yanında uçup yakındaki ateşböceklerini otomatik toplar!', descEn: 'Flies beside you and auto-collects nearby fireflies!', maxLv: 1, baseCost: 130, stepCost: 0 },
-        { id: 'doubleBlast', icon: '⚡', name: 'Çift Şarjlı Patlama', nameEn: 'Double-Charge Blast', desc: 'Patlamayı art arda 2 kez biriktirip kullan!', descEn: 'Store up to 2 Light Blasts at once!', maxLv: 1, baseCost: 160, stepCost: 0 },
         { id: 'slowAura',    icon: '❄️', name: 'Yavaşlatıcı Aura',  nameEn: 'Chilling Aura', desc: 'Işık çemberine giren tüm gölgeler otomatik %22 yavaşlar.', descEn: 'Shadows entering your light radius slow down by 22%.', maxLv: 1, baseCost: 120, stepCost: 0 },
-        { id: 'maxHp',       icon: '❤️', name: 'Yaşam Taşı',        nameEn: 'Vitality Stone', desc: 'Başlangıç maksimum canını +1 artırır.', descEn: 'Increases starting max hearts by +1.', maxLv: 2, baseCost: 75, stepCost: 90 },
         { id: 'blastRadius', icon: '💥', name: 'Geniş Patlama',     nameEn: 'Wide Shockwave', desc: 'Patlama menzilini +%10 artırır.', descEn: 'Increases Light Blast radius by +10%.', maxLv: 5, baseCost: 45, stepCost: 40 },
         { id: 'blastCd',     icon: '⏱️', name: 'Hızlı Şarj',        nameEn: 'Quick Charge', desc: 'Patlama için gereken ateşböceğini -1 azaltır.', descEn: 'Reduces fireflies needed per blast by -1.', maxLv: 5, baseCost: 50, stepCost: 45 },
-        { id: 'magnet',      icon: '🧲', name: 'Işık Mıknatısı',    nameEn: 'Light Magnet', desc: 'Ateşböceği çekim alanını büyütür.', descEn: 'Widens firefly attraction range.', maxLv: 5, baseCost: 40, stepCost: 35 },
         { id: 'greed',       icon: '✨', name: 'Bereket Tılsımı',   nameEn: 'Diamond Charm', desc: 'Kazanılan Elmasları +%25 artırır.', descEn: 'Boosts Diamonds earned by +25%.', maxLv: 4, baseCost: 55, stepCost: 55 },
-        { id: 'startShield', icon: '🛡️', name: 'Koruyucu Kalkan',   nameEn: 'Guardian Shield', desc: 'Her oyuna 1 darbe emen Altın Kalkanla başla.', descEn: 'Start every run with a Golden Shield that absorbs 1 hit.', maxLv: 1, baseCost: 110, stepCost: 0 }
       ];
 
       // --- Consumables (Potions & Revives) ---
@@ -2209,6 +2206,7 @@
         { id: 'readyBlast',    icon: '⚡', name: 'Hazır Patlama',   nameEn: 'Ready Blast',    desc: 'Sıradaki oyuna patlaman dolu olarak başla.', descEn: 'Start the next run with your blast charged.', cost: 15 },
         { id: 'magnet',        icon: '🧲', name: 'Mıknatıs',        nameEn: 'Magnet',         desc: 'Sıradaki oyunun ilk 30 saniyesinde böcekler sana gelsin.', descEn: 'Fireflies fly to you for the first 30 seconds.', cost: 15 },
         { id: 'timeStop',      icon: '⏳', name: 'Zaman Durdurucu', nameEn: 'Time Freeze',    desc: 'Sıradaki oyunun ilk 10 saniyesinde gölgeler donar.', descEn: 'Shadows freeze for the first 10 seconds.', cost: 30 },
+        { id: 'doubleBlast',   icon: '⚡', name: 'Çift Şarj',       nameEn: 'Double Charge',  desc: 'Sıradaki oyunda patlamayı art arda 2 kez biriktirip kullan.', descEn: 'Store up to 2 Light Blasts in the next run.', cost: 35 },
         { id: 'doubleEssence', icon: '🧪', name: '2x Elmas İksiri', nameEn: '2x Diamond Potion', desc: 'Sıradaki oyunda kazandığın Elmas 2 katına çıkar.', descEn: 'Doubles Diamonds earned in the next run.', cost: 40 }
       ];
 
@@ -4502,6 +4500,7 @@
       const shopStockCost = it => it.baseCost + ((SHOP_TIER[it.id] || 1) - 1) * (it.stepCost || 0);
       function applyShopStock() {
         if (!save.shopStock || typeof save.shopStock !== 'object') save.shopStock = {};
+        ['maxHp', 'magnet', 'startShield', 'doubleBlast'].forEach(k => { save.shopLevels[k] = 0; }); // artık Ekstra Hamle olarak satılıyor
         SHOP_ITEMS.forEach(it => { let on = false; if ((save.shopStock[it.id] || 0) > 0) { save.shopStock[it.id]--; on = true; } save.shopLevels[it.id] = on ? (SHOP_TIER[it.id] || 1) : (it.id === 'pet' && save.petPerm ? 1 : 0); });
         persistSave();
       }
@@ -4539,6 +4538,7 @@
         if (selectedCharId === 'dragon' && paidHero('dragon')) player.charges = Math.max(player.charges, 1);
         if (player.charges < 1 && useItem('readyBlast')) player.charges = 1;
         if (useItem('magnet')) magnetTimer = 30;
+        if (useItem('doubleBlast')) { save.shopLevels.doubleBlast = 1; player.maxCharges = 2; }
         if (useItem('timeStop')) freezeTimer = 10;
         if (used.length) persistSave();
         pointer.x = W / 2; pointer.y = H / 2;
