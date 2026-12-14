@@ -50,14 +50,19 @@
     .xp-frame { width: 125px; height: 5px; border-radius: 999px; background: rgba(8, 12, 22, 0.72); border: 1px solid rgba(201, 181, 132, 0.35); overflow: hidden; }
     #xpBar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.2s ease; }
     #powerLabel { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; color: #fde68a; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
-    #extrasRow { position: fixed; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); display: flex; flex-wrap: wrap-reverse; gap: 6px; max-width: 220px; pointer-events: auto; z-index: 12; }
-    #extrasRow:empty { display: none; }
-    .ex-ic { position: relative; width: 42px; height: 42px; border-radius: 7px; background: rgba(10,14,28,0.62); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 0 6px rgba(0,0,0,0.5); flex-shrink: 0; }
-    .ex-ic img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; display: block; }
-    .ex-ic b { position: absolute; right: -3px; bottom: -4px; font-size: 9px; font-weight: 800; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; line-height: 1; }
-    .ex-ic.on { border-color: #fde68a; box-shadow: 0 0 10px rgba(253,230,138,0.8); }
-    .ex-ic.passive { width: 24px; height: 24px; opacity: 0.9; pointer-events: none; }
-    .ex-ic[data-ex] { cursor: pointer; }
+    #extrasRow { position: fixed; right: 16px; bottom: calc(max(env(safe-area-inset-bottom, 0px), 56px) + 90px); display: grid; grid-template-rows: repeat(4, 78px); grid-auto-columns: 78px; gap: 8px; direction: rtl; z-index: 12; pointer-events: none; }
+    body.hand-left #extrasRow { right: auto; left: 16px; direction: ltr; }
+    body.in-menu #extrasRow, body.in-menu #passiveRow { display: none; }
+    #extrasRow:empty, #passiveRow:empty { display: none; }
+    .ex-ic { position: relative; width: 78px; height: 78px; border-radius: 18px; background: rgba(10,14,28,0.55); border: 1.5px solid rgba(255,255,255,0.22); box-shadow: 0 4px 14px rgba(0,0,0,0.55); flex-shrink: 0; pointer-events: auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .ex-ic img { width: 100%; height: 100%; object-fit: contain; border-radius: 16px; display: block; pointer-events: none; }
+    .ex-ic b { position: absolute; right: -4px; bottom: -5px; min-width: 22px; padding: 1px 5px; border-radius: 10px; background: rgba(8,12,24,0.92); border: 1px solid rgba(255,255,255,0.35); text-align: center; font-size: 13px; font-weight: 800; color: #fff; line-height: 1.25; }
+    .ex-ic.on { border-color: #fde68a; box-shadow: 0 0 14px rgba(253,230,138,0.85); }
+    #extrasRow.dragging .ex-ic { transform: scale(1.04); }
+    #passiveRow { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; max-width: 250px; }
+    .ps-ic { width: 24px; height: 24px; border-radius: 7px; background: rgba(10,14,28,0.62); border: 1px solid rgba(255,255,255,0.2); position: relative; }
+    .ps-ic img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; display: block; }
+    .ps-ic b { position: absolute; right: -3px; bottom: -4px; font-size: 9px; font-weight: 800; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; line-height: 1; }
     .lives-row { display: flex; align-items: center; gap: 4px; margin-top: 1px; }
     .heart { font-size: 14px; line-height: 1; filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.75)); transition: transform 0.2s, opacity 0.2s; }
     .heart.lost { opacity: 0.22; filter: grayscale(1); transform: scale(0.82); }
@@ -1660,6 +1665,7 @@
           <span id="powerLabel">Güç: x1.0</span>
         </div>
         <div class="lives-line"><div class="lives-row" id="livesRow"></div><span id="frenzyPill" title="Av Zamanı sayacı"><svg viewBox="0 0 36 36" fill="none"><ellipse cx="11" cy="16" rx="8" ry="4" transform="rotate(-22 11 16)" fill="#d9f99d" fill-opacity="0.75"/><ellipse cx="25" cy="16" rx="8" ry="4" transform="rotate(22 25 16)" fill="#d9f99d" fill-opacity="0.75"/><circle cx="18" cy="13" r="3.4" fill="#1e293b"/><ellipse cx="18" cy="23" rx="4.6" ry="6.5" fill="#fde047"/></svg><b id="frenzyTxt">0/20</b></span></div>
+        <div id="passiveRow"></div>
         <div id="extrasRow"></div>
       </div>
     </div>
@@ -1822,7 +1828,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v334</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v335</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -3457,20 +3463,50 @@
       function renderExtras() {
         const row = document.getElementById('extrasRow'); if (!row) return;
         let h = '';
-        const ic = (id, src, cls, txt) => `<span class="ex-ic${cls ? ' ' + cls : ''}"${id ? ` data-ex="${id}"` : ''}><img src="img/${src}.webp" alt="">${txt !== '' ? `<b>${txt}</b>` : ''}</span>`;
+        let gi = 0;
+        const ic = (id, src, cls, txt) => `<span class="ex-ic${cls ? ' ' + cls : ''}" style="grid-row:${4 - (gi % 4)};grid-column:${Math.floor(gi++ / 4) + 1}"${id ? ` data-ex="${id}"` : ''}><img src="img/${src}.webp" alt="">${txt !== '' ? `<b>${txt}</b>` : ''}</span>`;
         for (const id of EX_ORDER) {
           const q = save.consumables[id] || 0, on = exActive(id);
           if (q <= 0 && !on) continue;
           const tm = id === 'magnet' && magnetTimer > 0 ? Math.ceil(magnetTimer) + 's' : id === 'timeStop' && freezeTimer > 0 ? Math.ceil(freezeTimer) + 's' : '';
           h += ic(id, 'hm_' + id, on ? 'on' : '', tm || (q > 0 ? q : ''));
         }
+        let ph = '';
         for (const id of ['pet', 'slowAura', 'blastRadius', 'blastCd', 'greed']) {
           const lv = (save.shopLevels && save.shopLevels[id]) || 0;
-          if (lv > 0) h += ic('', 'kl_' + id, 'passive', lv > 1 ? 'x' + lv : '');
+          if (lv > 0) ph += `<span class="ps-ic"><img src="img/kl_${id}.webp" alt="">${lv > 1 ? `<b>x${lv}</b>` : ''}</span>`;
         }
-        if (row._h !== h) { row._h = h; row.innerHTML = h; }
+        const prow = document.getElementById('passiveRow'); if (prow && prow._h !== ph) { prow._h = ph; prow.innerHTML = ph; }
+        if (row._h !== h) { row._h = h; row.innerHTML = h; applyExtrasPos(); }
       }
-      document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('#extrasRow .ex-ic[data-ex]'); if (el) { e.stopPropagation(); e.preventDefault(); useExtra(el.dataset.ex); } }, true);
+      // Simgeler: dokun = kullan, basılı tutup sürükle = tüm grubu istediğin yere taşı
+      function applyExtrasPos() {
+        const row = document.getElementById('extrasRow'), bp = save.settings.extrasPos, st = row.style;
+        if (bp) { const w = row.offsetWidth || 78, h = row.offsetHeight || 78; st.left = Math.max(0, Math.min(innerWidth - w, bp.x * innerWidth)) + 'px'; st.top = Math.max(0, Math.min(innerHeight - h, bp.y * innerHeight)) + 'px'; st.right = 'auto'; st.bottom = 'auto'; }
+        else { st.left = st.top = st.right = st.bottom = ''; }
+      }
+      window.addEventListener('resize', applyExtrasPos);
+      let exDrag = null;
+      document.addEventListener('pointerdown', e => {
+        const el = e.target.closest && e.target.closest('#extrasRow .ex-ic[data-ex]'); if (!el) return;
+        e.stopPropagation(); e.preventDefault();
+        const row = document.getElementById('extrasRow'), r = row.getBoundingClientRect();
+        exDrag = { id: e.pointerId, ex: el.dataset.ex, ox: e.clientX - r.left, oy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false };
+      }, true);
+      document.addEventListener('pointermove', e => {
+        if (!exDrag || e.pointerId !== exDrag.id) return;
+        if (!exDrag.moved && Math.hypot(e.clientX - exDrag.sx, e.clientY - exDrag.sy) < 10) return;
+        exDrag.moved = true; const row = document.getElementById('extrasRow'); row.classList.add('dragging');
+        const w = row.offsetWidth, h = row.offsetHeight;
+        const x = Math.max(0, Math.min(innerWidth - w, e.clientX - exDrag.ox)), y = Math.max(0, Math.min(innerHeight - h, e.clientY - exDrag.oy));
+        save.settings.extrasPos = { x: x / innerWidth, y: y / innerHeight }; applyExtrasPos();
+      }, true);
+      const exDragEnd = e => {
+        if (!exDrag || e.pointerId !== exDrag.id) return;
+        const d = exDrag; exDrag = null; document.getElementById('extrasRow').classList.remove('dragging');
+        if (d.moved) persistSave(); else if (e.type === 'pointerup') useExtra(d.ex);
+      };
+      document.addEventListener('pointerup', exDragEnd, true); document.addEventListener('pointercancel', exDragEnd, true);
 
       function showBanner(title, sub) {
         lvBannerTitle.textContent = title; lvBannerSub.textContent = sub;
