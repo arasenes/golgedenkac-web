@@ -50,6 +50,14 @@
     .xp-frame { width: 125px; height: 5px; border-radius: 999px; background: rgba(8, 12, 22, 0.72); border: 1px solid rgba(201, 181, 132, 0.35); overflow: hidden; }
     #xpBar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.2s ease; }
     #powerLabel { font-family: system-ui, -apple-system, sans-serif; font-size: 11px; color: #fde68a; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+    #extrasRow { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; max-width: 270px; pointer-events: auto; }
+    #extrasRow:empty { display: none; }
+    .ex-ic { position: relative; width: 34px; height: 34px; border-radius: 7px; background: rgba(10,14,28,0.62); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 0 6px rgba(0,0,0,0.5); flex-shrink: 0; }
+    .ex-ic img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; display: block; }
+    .ex-ic b { position: absolute; right: -3px; bottom: -4px; font-size: 9px; font-weight: 800; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; line-height: 1; }
+    .ex-ic.on { border-color: #fde68a; box-shadow: 0 0 10px rgba(253,230,138,0.8); }
+    .ex-ic.passive { width: 24px; height: 24px; opacity: 0.9; pointer-events: none; }
+    .ex-ic[data-ex] { cursor: pointer; }
     .lives-row { display: flex; align-items: center; gap: 4px; margin-top: 1px; }
     .heart { font-size: 14px; line-height: 1; filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.75)); transition: transform 0.2s, opacity 0.2s; }
     .heart.lost { opacity: 0.22; filter: grayscale(1); transform: scale(0.82); }
@@ -1652,6 +1660,7 @@
           <span id="powerLabel">Güç: x1.0</span>
         </div>
         <div class="lives-line"><div class="lives-row" id="livesRow"></div><span id="frenzyPill" title="Av Zamanı sayacı"><svg viewBox="0 0 36 36" fill="none"><ellipse cx="11" cy="16" rx="8" ry="4" transform="rotate(-22 11 16)" fill="#d9f99d" fill-opacity="0.75"/><ellipse cx="25" cy="16" rx="8" ry="4" transform="rotate(22 25 16)" fill="#d9f99d" fill-opacity="0.75"/><circle cx="18" cy="13" r="3.4" fill="#1e293b"/><ellipse cx="18" cy="23" rx="4.6" ry="6.5" fill="#fde047"/></svg><b id="frenzyTxt">0/20</b></span></div>
+        <div id="extrasRow"></div>
       </div>
     </div>
 
@@ -1813,7 +1822,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v331</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v333</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -3385,7 +3394,7 @@
       let levelHits = 0, lastStars = 0, chillTimer = 0, chillMsgT = 0, levelTime = 0;
       let fliesCollected = 0, shadowsKilled = 0, elapsed = 0, combo = 0, comboTimer = 0;
       let shake = 0, flashAlpha = 0, bannerTimer = 0;
-      let slowTimer = 0, magnetTimer = 0, freezeTimer = 0, doubleEssenceActive = false;
+      let slowTimer = 0, magnetTimer = 0, freezeTimer = 0, doubleEssenceActive = false, runExtras = [], extrasT = 0;
       let runMods = { radiusMult: 1, cdBonus: 0, speedMult: 1, drainMult: 1, magnetBonus: 0 };
 
       const player = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 15, light: 100, pulseFlies: 0, charges: 0, maxCharges: 1, shield: false, trail: [], lookX: 1, lookY: 0, walkPhase: 0 };
@@ -3421,12 +3430,47 @@
         for (let i = 0; i < maxLives; i++) html += `<span class="heart${i >= lives ? ' lost' : ''}" style="animation-delay:-${(i * 0.23).toFixed(2)}s"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.800-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 10c0 6.200-8 11-8 11z"/></svg></span>`;
         if (save.vip) html += `<span class="buff-pill" style="border-color:#facc15;color:#fef08a;">${emojiHtml('👑')} VIP</span>`;
         if (player.shield) html += `<span class="buff-pill">${emojiHtml('🛡️')} ${tr('KALKAN', 'SHIELD')}</span>`;
-        if (doubleEssenceActive) html += `<span class="buff-pill" style="border-color:#fde047;color:#fef08a;">${emojiHtml('🧪')} 2x ${tr('ELMAS', 'DIAMONDS')}</span>`;
         if (slowTimer > 0) html += `<span class="buff-pill">${emojiHtml('⏳')} ${slowTimer.toFixed(0)}s</span>`;
-        if (freezeTimer > 0) html += `<span class="buff-pill">${emojiHtml('⏳')} ${freezeTimer.toFixed(0)}s</span>`;
-        if (magnetTimer > 0) html += `<span class="buff-pill">${emojiHtml('🧲')} ${magnetTimer.toFixed(0)}s</span>`;
         livesRow.innerHTML = html;
+        renderExtras();
       }
+
+      // Ekstra hamleler: oyuncu hangisini istiyorsa oyun sırasında simgeye dokunup kullanır
+      const EX_ORDER = ['extraLife', 'shield', 'readyBlast', 'magnet', 'timeStop', 'doubleBlast', 'doubleEssence'];
+      function exActive(id) {
+        return id === 'shield' ? !!player.shield : id === 'magnet' ? magnetTimer > 0 : id === 'timeStop' ? freezeTimer > 0 : id === 'doubleEssence' ? doubleEssenceActive : id === 'doubleBlast' ? player.maxCharges >= 2 : id === 'readyBlast' ? player.charges >= 1 : false;
+      }
+      function useExtra(id) {
+        if (state !== 'playing' || (save.consumables[id] || 0) <= 0 || exActive(id)) return;
+        const it = CONSUMABLE_ITEMS.find(c => c.id === id); if (!it) return;
+        if (id === 'extraLife') { maxLives++; lives++; }
+        else if (id === 'shield') player.shield = true;
+        else if (id === 'readyBlast') player.charges = Math.max(player.charges, 1);
+        else if (id === 'magnet') magnetTimer = 30;
+        else if (id === 'timeStop') freezeTimer = 10;
+        else if (id === 'doubleBlast') { save.shopLevels.doubleBlast = 1; player.maxCharges = 2; }
+        else if (id === 'doubleEssence') doubleEssenceActive = true;
+        save.consumables[id]--; persistSave();
+        addFloat(player.x, player.y - 34, (isEn() ? it.nameEn : it.name) + '!', '#fde68a'); addBurst(player.x, player.y, '#fde68a', 14, 150, 'star');
+        renderLives();
+      }
+      function renderExtras() {
+        const row = document.getElementById('extrasRow'); if (!row) return;
+        let h = '';
+        const ic = (id, src, cls, txt) => `<span class="ex-ic${cls ? ' ' + cls : ''}"${id ? ` data-ex="${id}"` : ''}><img src="img/${src}.webp" alt="">${txt !== '' ? `<b>${txt}</b>` : ''}</span>`;
+        for (const id of EX_ORDER) {
+          const q = save.consumables[id] || 0, on = exActive(id);
+          if (q <= 0 && !on) continue;
+          const tm = id === 'magnet' && magnetTimer > 0 ? Math.ceil(magnetTimer) + 's' : id === 'timeStop' && freezeTimer > 0 ? Math.ceil(freezeTimer) + 's' : '';
+          h += ic(id, 'hm_' + id, on ? 'on' : '', tm || (q > 0 ? q : ''));
+        }
+        for (const id of ['pet', 'slowAura', 'blastRadius', 'blastCd', 'greed']) {
+          const lv = (save.shopLevels && save.shopLevels[id]) || 0;
+          if (lv > 0) h += ic('', 'kl_' + id, 'passive', lv > 1 ? 'x' + lv : '');
+        }
+        if (row._h !== h) { row._h = h; row.innerHTML = h; }
+      }
+      document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('#extrasRow .ex-ic[data-ex]'); if (el) { e.stopPropagation(); e.preventDefault(); useExtra(el.dataset.ex); } }, true);
 
       function showBanner(title, sub) {
         lvBannerTitle.textContent = title; lvBannerSub.textContent = sub;
@@ -4536,15 +4580,10 @@
         DEVAM_SIRA.slice(0, devamN).forEach(id => RUN_UPGRADES.find(u => u.id === id).apply());
 
         // Stoktaki ek hamleler bu turda kullanılır
-        const used = [], useItem = id => { if ((save.consumables[id] || 0) <= 0) return false; save.consumables[id]--; const it = CONSUMABLE_ITEMS.find(c => c.id === id); used.push(isEn() ? it.nameEn : it.name); return true; };
-        doubleEssenceActive = useItem('doubleEssence');
-        if (useItem('extraLife')) { maxLives++; lives++; }
-        if (!player.shield && useItem('shield')) player.shield = true;
+        const used = [], usedIds = [], useItem = id => { if ((save.consumables[id] || 0) <= 0) return false; save.consumables[id]--; const it = CONSUMABLE_ITEMS.find(c => c.id === id); used.push(isEn() ? it.nameEn : it.name); usedIds.push(id); return true; };
+        doubleEssenceActive = false;
         if (selectedCharId === 'dragon' && paidHero('dragon')) player.charges = Math.max(player.charges, 1);
-        if (player.charges < 1 && useItem('readyBlast')) player.charges = 1;
-        if (useItem('magnet')) magnetTimer = 30;
-        if (useItem('doubleBlast')) { save.shopLevels.doubleBlast = 1; player.maxCharges = 2; }
-        if (useItem('timeStop')) freezeTimer = 10;
+        runExtras = usedIds;
         if (used.length) persistSave();
         pointer.x = W / 2; pointer.y = H / 2;
 
@@ -4558,7 +4597,6 @@
         scoreEl.textContent = '0'; updateLevelBadge(); xpBar.style.width = '0%'; powerLabel.textContent = 'Güç: x1.0';
         renderLives(); bossBarWrap.classList.remove('show'); comboEl.classList.remove('show'); levelBanner.classList.remove('show');
         startScreen.classList.add('hidden'); overScreen.classList.add('hidden'); shopScreen.classList.add('hidden'); upgradeScreen.classList.add('hidden');
-        if (used.length) showBanner(tr('EK HAMLE AKTİF!', 'EXTRA MOVE ACTIVE!'), used.join(' • '));
         document.body.classList.remove('in-menu');
         menuDrawer.classList.remove('open');
         save.stats.runs = (save.stats.runs || 0) + 1;
@@ -5542,6 +5580,7 @@
         if (magnetTimer > 0) { magnetTimer = Math.max(0, magnetTimer - dt); buffChanged = true; }
         if (freezeTimer > 0) { freezeTimer = Math.max(0, freezeTimer - dt); buffChanged = true; }
         if (buffChanged) renderLives();
+        extrasT -= dt; if (extrasT <= 0) { extrasT = 0.25; renderExtras(); }
 
         // Movement
         const speedBonus = Math.min(90, powerLevel * 3.5);
