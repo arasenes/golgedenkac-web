@@ -66,7 +66,8 @@
     .buff-pill.buff-img { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px 1px 2px; white-space: nowrap; }
     .buff-pill.buff-img img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; flex-shrink: 0; }
     .label-row { flex-wrap: nowrap !important; }
-    .game-label, .level-pill { white-space: nowrap !important; }
+    .game-label { display: none !important; }
+    .level-pill { white-space: nowrap !important; }
     .game-label { font-size: 13px !important; letter-spacing: 1px !important; }
     .level-pill { font-size: 11px !important; padding: 2px 8px !important; }
     .lives-row { display: flex; align-items: center; gap: 4px; margin-top: 1px; }
@@ -933,6 +934,8 @@
     .heart { width: 17px; height: 17px; display: inline-grid; place-items: center; animation: giBeat 1.6s ease-in-out infinite; filter: none; }
     .heart svg { width: 100%; height: 100%; fill: #fb4b6c; stroke: #ffe4e6; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(251, 75, 108, 0.6)); }
     .heart.lost { animation: none; opacity: 0.4; transform: scale(0.88); }
+    .heart img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 0 3px rgba(251,75,108,0.6)); }
+    .heart.lost img { filter: grayscale(1) brightness(0.7); opacity: 0.45; }
     .heart.lost svg { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.3); filter: none; }
     .icon-btn { font-size: 17px; }
     .icon-btn .gi { font-size: 18px; color: #ffe9a8; fill: rgba(255, 217, 120, 0.14); animation-duration: 3s; }
@@ -1546,7 +1549,7 @@
     /* Av Zamanı sayacı: canların yanında */
     .lives-line { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
     #frenzyPill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 9px 1px 5px; border-radius: 999px; background: rgba(12,18,30,0.75); border: 1px solid rgba(253,224,71,0.55); color: #fef08a; font-size: 13px; font-weight: 800; white-space: nowrap; }
-    #frenzyPill svg { width: 18px; height: 18px; }
+    #frenzyPill svg, #frenzyPill .fz-ic { width: 20px; height: 20px; object-fit: contain; }
     #frenzyPill.hunt { background: rgba(190,40,20,0.9); border-color: #ffd0a0; color: #fff; animation: blastHot 0.7s ease-in-out infinite; }
     #mobileBlastBtn.cooling { opacity: 0.72; filter: saturate(0.7); border: 0 !important; }
     /* patlama dolunca: kırmızı parlama + dönen kırmızı halka */
@@ -1670,7 +1673,7 @@
           <div class="xp-frame"><div id="xpBar"></div></div>
           <span id="powerLabel">Güç: x1.0</span>
         </div>
-        <div class="lives-line"><div class="lives-row" id="livesRow"></div><span id="frenzyPill" title="Av Zamanı sayacı"><svg viewBox="0 0 36 36" fill="none"><ellipse cx="11" cy="16" rx="8" ry="4" transform="rotate(-22 11 16)" fill="#d9f99d" fill-opacity="0.75"/><ellipse cx="25" cy="16" rx="8" ry="4" transform="rotate(22 25 16)" fill="#d9f99d" fill-opacity="0.75"/><circle cx="18" cy="13" r="3.4" fill="#1e293b"/><ellipse cx="18" cy="23" rx="4.6" ry="6.5" fill="#fde047"/></svg><b id="frenzyTxt">0/20</b></span></div>
+        <div class="lives-line"><div class="lives-row" id="livesRow"></div><span id="frenzyPill" title="Av Zamanı sayacı"><img src="img/ff_lumi.webp" alt="" class="fz-ic"><b id="frenzyTxt">0/20</b></span></div>
         <div id="passiveRow"></div>
         <div id="extrasRow"></div>
       </div>
@@ -1680,13 +1683,7 @@
       <div class="essence-pill"><img class="oz-ico" src="img/elmas.webp" alt=""><span id="hudEssence">0</span></div>
       <span class="combo-badge" id="comboEl">x2</span>
       <div class="score-wrap">
-        <svg class="fly-icon" viewBox="0 0 36 36" fill="none">
-          <ellipse cx="12" cy="17" rx="7" ry="3.2" transform="rotate(-22 12 17)" fill="#d9f99d" fill-opacity="0.72"/>
-          <ellipse cx="24" cy="17" rx="7" ry="3.2" transform="rotate(22 24 17)" fill="#d9f99d" fill-opacity="0.72"/>
-          <circle cx="18" cy="13.5" r="2.8" fill="#1e293b"/>
-          <ellipse cx="18" cy="21" rx="3.4" ry="5" fill="#bef264"/>
-          <ellipse cx="18" cy="22" rx="2.2" ry="3.2" fill="#fef9c3"/>
-        </svg>
+        <img class="fly-icon" src="img/ff_lumi.webp" alt="">
         <span class="score-num" id="scoreEl">0</span>
       </div>
       <button class="icon-btn" id="pauseBtn" title="Duraklat (P / Esc)">⏸</button>
@@ -1834,7 +1831,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v336</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v337</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -3439,7 +3436,7 @@
 
       function renderLives() {
         let html = '';
-        for (let i = 0; i < maxLives; i++) html += `<span class="heart${i >= lives ? ' lost' : ''}" style="animation-delay:-${(i * 0.23).toFixed(2)}s"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.800-8-11a4.500 4.500 0 0 1 8-2.800A4.500 4.500 0 0 1 20 10c0 6.200-8 11-8 11z"/></svg></span>`;
+        for (let i = 0; i < maxLives; i++) html += `<span class="heart${i >= lives ? ' lost' : ''}" style="animation-delay:-${(i * 0.23).toFixed(2)}s"><img src="img/hud_heart.webp" alt=""></span>`;
         if (save.vip) html += `<span class="buff-pill" style="border-color:#facc15;color:#fef08a;">${emojiHtml('👑')} VIP</span>`;
         if (player.shield) html += `<span class="buff-pill buff-img"><img src="img/hm_shield.webp" alt="">${tr('KALKAN', 'SHIELD')}</span>`;
         if (slowTimer > 0) html += `<span class="buff-pill">${emojiHtml('⏳')} ${slowTimer.toFixed(0)}s</span>`;
