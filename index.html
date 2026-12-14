@@ -1810,7 +1810,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v316</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v317</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -4497,7 +4497,7 @@
       // Takviyeler: 3 oyunluk stokla satılır; her oyun başında 1 adet harcanır, bitince yeniden alınır
       const SHOP_TIER = { maxHp: 2, blastRadius: 3, blastCd: 3, magnet: 3, greed: 3, startShield: 1, pet: 1, doubleBlast: 1, slowAura: 1 };
       const SHOP_PACK = 3;
-      const shopStockCost = it => it.baseCost + ((SHOP_TIER[it.id] || 1) - 1) * (it.stepCost || 0);
+      const shopStockCost = it => it.baseCost;
       function applyShopStock() {
         if (!save.shopStock || typeof save.shopStock !== 'object') save.shopStock = {};
         ['maxHp', 'magnet', 'startShield', 'doubleBlast'].forEach(k => { save.shopLevels[k] = 0; }); // artık Ekstra Hamle olarak satılıyor
