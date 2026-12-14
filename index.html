@@ -1813,7 +1813,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v328</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v329</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7200,15 +7200,6 @@
           ctx.restore();
         }
 
-        // Pembe karakter ışığı (gölgede belirgin olsun)
-        {
-          ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          const pk = 0.62 + 0.18 * Math.sin(t * 5);
-          ctx.globalAlpha = pk; ctx.drawImage(radSpr(58, '244,114,182'), player.x - 58, player.y - 58);
-          ctx.globalAlpha = pk * 0.7; ctx.drawImage(radSpr(26, '255,200,230'), player.x - 26, player.y - 26);
-          if ((save.shopLevels.pet || 0) > 0) { ctx.globalAlpha = pk * 0.8; ctx.drawImage(radSpr(34, '244,114,182'), pet.x - 34, pet.y - 34); }
-          ctx.restore();
-        }
         // Warm character glow
         const chGlow = getChar();
         const warmG = ctx.createRadialGradient(player.x, player.y, 8, player.x, player.y, cutR);
@@ -7248,6 +7239,11 @@
         }
 
         drawHazards(ctx);
+        if (shadows.length) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          for (const s of shadows) { const gr = Math.min(60, Math.round(s.r * 1.7 + 12)); ctx.globalAlpha = 0.5 + 0.15 * Math.sin(t * 4 + s.x * 0.05); ctx.drawImage(radSpr(gr, '244,114,182'), s.x - gr, s.y - gr); }
+          ctx.restore();
+        }
         for (const s of shadows) drawShadowEyes(s);
         ctx.font = '700 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
         for (const fl of floats) { ctx.globalAlpha = Math.max(0, fl.life); ctx.fillStyle = fl.color; ctx.fillText(fl.text, fl.x, fl.y); }
