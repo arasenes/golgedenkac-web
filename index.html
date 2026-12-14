@@ -1813,7 +1813,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v330</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v331</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -3390,6 +3390,7 @@
 
       const player = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 15, light: 100, pulseFlies: 0, charges: 0, maxCharges: 1, shield: false, trail: [], lookX: 1, lookY: 0, walkPhase: 0 };
       const pet = { x: W / 2 + 28, y: H / 2 - 20, phase: 0 };
+      let curCutR = 0;
       const pointer = { x: W / 2, y: H / 2, active: false };
       const keys = {};
 
@@ -7046,13 +7047,17 @@
       // Normal gölgelerin gözleri: karanlıkta da görünür, pembe ışık gözlerden yayılır
       function drawPinkEyes(s, im, c) {
         const md = s.r * (SPR_K[s.type] || 3.3) * 0.8, anim = !!im._anim, nf = SPR_NF[s.type] || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
-        const f = s.facing || 1, bob = Math.sin((s.wobble || 0) * 1.4) * 3, cy = s.y + bob + dh * 0.12, cx = s.x + f * dw * 0.2, sp = dw * 0.14, ew = dw * 0.085, eh = dw * 0.06;
-        const pulse = 0.8 + 0.2 * Math.sin((s.wobble || 0) * 3);
+        const f = s.facing || 1, bob = Math.sin((s.wobble || 0) * 1.4) * 3, cy = s.y + bob + dh * 0.12, cx = s.x + f * dw * 0.2, sp = dw * 0.14, ew = dw * 0.07, eh = dw * 0.05;
+        // sadece karanlıktaki gölgelerde (ışıktaki gölgenin zaten kendi gözleri var)
+        let vis = curCutR > 0 ? Math.max(0, Math.min(1, (Math.hypot(s.x - player.x, s.y - player.y) - curCutR * 0.8) / (curCutR * 0.18))) : 0;
+        if (vis > 0) for (const l of lanterns) if (l.lit && Math.hypot(s.x - l.x, s.y - l.y) < 125) { vis = 0; break; }
+        if (vis <= 0) return;
+        const pulse = (0.8 + 0.2 * Math.sin((s.wobble || 0) * 3)) * vis;
         c.save(); c.globalCompositeOperation = 'lighter';
         for (const d of [-1, 1]) {
           const ex = cx + d * sp * f, g = Math.round(ew * 3.2);
           c.globalAlpha = 0.6 * pulse; c.drawImage(radSpr(g, '244,114,182'), ex - g, cy - g);
-          c.globalAlpha = 1; c.fillStyle = '#ffd6ea'; c.beginPath(); c.ellipse(ex, cy, ew, eh, d * f * 0.35, 0, 6.2832); c.fill();
+          c.globalAlpha = vis; c.fillStyle = '#ffd6ea'; c.beginPath(); c.ellipse(ex, cy, ew, eh, d * f * 0.35, 0, 6.2832); c.fill();
         }
         c.restore();
       }
@@ -7164,6 +7169,7 @@
         dctx.globalCompositeOperation = 'destination-out';
         const flicker = Math.sin(t * 6.5) * 4 + Math.cos(t * 11) * 2;
         cutR = 76 + (player.light / 100) * getLightRadiusBase() + flicker + flashAlpha * 280;
+        curCutR = cutR;
         const lg = dctx.createRadialGradient(player.x, player.y, cutR * 0.15, player.x, player.y, cutR);
         lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(0.72, 'rgba(0,0,0,0.92)'); lg.addColorStop(0.92, 'rgba(0,0,0,0.45)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
         dctx.fillStyle = lg; dctx.beginPath(); dctx.arc(player.x, player.y, cutR, 0, Math.PI * 2); dctx.fill();
@@ -7185,7 +7191,7 @@
           dctx.fillStyle = sg; dctx.beginPath(); dctx.arc(sw.x, sw.y, sw.r + 45, 0, Math.PI * 2); dctx.fill();
         }
         ctx.drawImage(darkCanvas, 0, 0, W, H);
-        } else { cutR = 76 + (player.light / 100) * getLightRadiusBase(); }
+        } else { cutR = 76 + (player.light / 100) * getLightRadiusBase(); curCutR = 0; }
         if (perfMode < 2) {
         if (fireflies.length) {
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
