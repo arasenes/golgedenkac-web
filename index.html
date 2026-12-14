@@ -1813,7 +1813,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v329</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v330</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7043,9 +7043,22 @@
         c.restore();
       }
 
+      // Normal gölgelerin gözleri: karanlıkta da görünür, pembe ışık gözlerden yayılır
+      function drawPinkEyes(s, im, c) {
+        const md = s.r * (SPR_K[s.type] || 3.3) * 0.8, anim = !!im._anim, nf = SPR_NF[s.type] || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
+        const f = s.facing || 1, bob = Math.sin((s.wobble || 0) * 1.4) * 3, cy = s.y + bob + dh * 0.12, cx = s.x + f * dw * 0.2, sp = dw * 0.14, ew = dw * 0.085, eh = dw * 0.06;
+        const pulse = 0.8 + 0.2 * Math.sin((s.wobble || 0) * 3);
+        c.save(); c.globalCompositeOperation = 'lighter';
+        for (const d of [-1, 1]) {
+          const ex = cx + d * sp * f, g = Math.round(ew * 3.2);
+          c.globalAlpha = 0.6 * pulse; c.drawImage(radSpr(g, '244,114,182'), ex - g, cy - g);
+          c.globalAlpha = 1; c.fillStyle = '#ffd6ea'; c.beginPath(); c.ellipse(ex, cy, ew, eh, d * f * 0.35, 0, 6.2832); c.fill();
+        }
+        c.restore();
+      }
       function drawShadowEyes(s, targetCtx = ctx) {
         if (s.alpha !== undefined && s.alpha < 1) { targetCtx.save(); targetCtx.globalAlpha = Math.max(0.05, s.alpha); drawShadowEyes(Object.assign({}, s, { alpha: 1 }), targetCtx); targetCtx.restore(); return; }
-        { const spi = spriteFor(s); if (spi) { if (s.isBoss) drawShadowGlow(s, spi, targetCtx); return; } } // karanlıkta sıradan canavarlar görünmez, ışığa girince belirir
+        { const spi = spriteFor(s); if (spi) { if (s.isBoss) drawShadowGlow(s, spi, targetCtx); else if (s.mini === undefined) drawPinkEyes(s, spi, targetCtx); return; } } // karanlıkta sıradan canavarlar görünmez, ışığa girince belirir
         const c = targetCtx, eyeColor = s.eyeColor || '#d8b4fe';
         c.save(); c.translate(s.x, s.y); c.scale(s.facing, 1);
         c.fillStyle = eyeColor; c.shadowColor = s.glowColor || '#a855f7'; c.shadowBlur = s.isBoss ? 18 : 12;
@@ -7239,11 +7252,6 @@
         }
 
         drawHazards(ctx);
-        if (shadows.length) {
-          ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          for (const s of shadows) { const gr = Math.min(60, Math.round(s.r * 1.7 + 12)); ctx.globalAlpha = 0.5 + 0.15 * Math.sin(t * 4 + s.x * 0.05); ctx.drawImage(radSpr(gr, '244,114,182'), s.x - gr, s.y - gr); }
-          ctx.restore();
-        }
         for (const s of shadows) drawShadowEyes(s);
         ctx.font = '700 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
         for (const fl of floats) { ctx.globalAlpha = Math.max(0, fl.life); ctx.fillStyle = fl.color; ctx.fillText(fl.text, fl.x, fl.y); }
