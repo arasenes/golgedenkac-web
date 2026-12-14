@@ -1493,7 +1493,7 @@
     #tabPacks .tab-ico { width: 40px; height: 36px; margin-top: -5px; margin-bottom: -1px; }
     #tabPacks .tab-ico .mi { object-fit: contain; }
     #tabPacks.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
-    .shop-top-back { position: absolute; left: -2px; top: 2px; z-index: 2; padding: 6px 11px; border-radius: 9px; border: 1px solid #c9a45c; background: rgba(8,24,32,0.8); color: #f6edcf; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .shop-top-back { position: absolute; left: 8px; top: 2px; z-index: 2; padding: 6px 11px; border-radius: 9px; border: 1px solid #c9a45c; background: rgba(8,24,32,0.8); color: #f6edcf; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     #tabGems .tab-ico { width: 34px; height: 34px; margin-top: -3px; }
     #tabGems.active .tab-ico .mi { filter: drop-shadow(0 0 1px #2a1602) drop-shadow(0 0 1px #2a1602) drop-shadow(0 2px 3px rgba(40,20,0,0.8)) !important; }
     #heroName { display: none !important; } /* isim kartin plakasinda yaziyor */
@@ -1813,7 +1813,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v321</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v322</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -1842,7 +1842,7 @@
   </div>
   <div class="overlay hidden" id="shopScreen">
     <div class="card">
-      <div style="position:relative;"><button type="button" class="shop-top-back" id="shopTopBack">‹ <span data-i18n="backBtn">Geri Dön</span></button><div class="title" style="font-size:26px;" data-i18n="shopTitle">Mağaza</div></div>
+      <div style="position:relative;"><button type="button" class="shop-top-back" id="shopTopBack">‹ <span data-i18n="backShort">Geri</span></button><div class="title" style="font-size:26px;" data-i18n="shopTitle">Mağaza</div></div>
       <div class="subtitle" style="margin-bottom:10px;"><span data-i18n="shopEssLbl">Elmasların:</span> <b style="color:#fef08a;"><img class="oz-ico-sm" src="img/elmas.webp" alt=""> <span id="shopEssence">0</span></b> — <span data-i18n="shopEssSub">Bölüm tamamlayarak Elmas kazan!</span></div>
       <div class="shop-tabs">
         <button class="shop-tab active" id="tabChars"><i class="tab-ico" data-ic="✨"></i><span data-i18n="tabChars">Karakter</span></button>
@@ -2108,7 +2108,7 @@
           setResetLbl: 'İlerlemeyi Sıfırla', setResetSub: 'Rekor, Elmas ve mağaza kayıtlarını temizle',
           shopTitle: 'Mağaza', shopEssLbl: 'Elmasların:', shopEssSub: 'Bölüm tamamlayarak Elmas kazan!',
           tabChars: 'Karakter', tabItems: 'Takviye', tabPotions: 'Ekstra Hamle', tabTrails: 'İzler', tabPacks: 'Paketler', tabGems: 'Elmas',
-          backBtn: 'Geri Dön', upgSub: 'Bu tur için bir yükseltme seçerek ışığını büyüt:',
+          backBtn: 'Geri Dön', backShort: 'Geri', upgSub: 'Bu tur için bir yükseltme seçerek ışığını büyüt:',
           statScore: 'Skor', statLevel: 'Bölüm', statKills: 'Avlanan', statEss: 'Kazanılan Elmas',
           playAgain: 'Tekrar Oyna', bestLbl: 'Rekor:', fliesLbl: 'Ateşböceği:', timeLbl: 'Süre:',
           ozUnit: 'Elmas', lvShort: 'Bl.', activeShadows: 'Aktif Gölge Yaratıkları', selectAll: 'Tümünü Seç'
@@ -2128,7 +2128,7 @@
           setResetLbl: 'Reset Progress', setResetSub: 'Clear best score, Diamonds and upgrades',
           shopTitle: 'Shop', shopEssLbl: 'Your Diamonds:', shopEssSub: 'Clear levels to earn Diamonds!',
           tabChars: 'Heroes', tabItems: 'Upgrades', tabPotions: 'Extra Moves', tabTrails: 'Trails', tabPacks: 'Packs', tabGems: 'Diamonds',
-          backBtn: 'Back', upgSub: 'Pick an upgrade to empower your light for this run:',
+          backBtn: 'Back', backShort: 'Back', upgSub: 'Pick an upgrade to empower your light for this run:',
           statScore: 'Score', statLevel: 'Level', statKills: 'Banished', statEss: 'Diamonds Earned',
           playAgain: 'Play Again', bestLbl: 'Best:', fliesLbl: 'Fireflies:', timeLbl: 'Time:',
           ozUnit: 'Diamonds', lvShort: 'Lv.', activeShadows: 'Active Shadow Beasts', selectAll: 'Select All'
