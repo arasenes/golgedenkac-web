@@ -1371,6 +1371,10 @@
     .dl-open { position: relative; display: block; width: 100%; margin: 0 0 8px; padding: 10px; border-radius: 12px; border: 1.5px solid #c79a3b; background: linear-gradient(180deg, rgba(245,180,70,0.22), rgba(245,180,70,0.06)); color: #f6d98a; font-size: 14px; font-weight: 700; cursor: pointer; }
     .dl-open .dot { display: none; position: absolute; top: 6px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #ff4d4d; }
     .dl-open.has .dot { display: block; }
+    #settingsTopBtn { position: fixed !important; top: 8px; right: 10px; z-index: 6; width: 42px !important; height: 42px !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-image: none !important; border-radius: 50% !important; background: rgba(10, 20, 28, 0.72) !important; box-shadow: 0 0 0 2px rgba(255,217,120,0.55), 0 2px 8px rgba(0,0,0,0.5) !important; display: flex !important; align-items: center; justify-content: center; animation: none !important; }
+    #settingsTopBtn .nb-ico { width: 30px !important; height: 30px !important; margin: 0 !important; background-color: transparent !important; background-size: contain !important; background-repeat: no-repeat !important; background-position: center !important; }
+    #settingsTopBtn::before, #settingsTopBtn::after { display: none !important; }
+    #langQuickBtn { right: 60px !important; top: 14px !important; }
     .q-timer { text-align: center; font-size: 12px; color: #9fb3c8; margin: 2px 0 8px; font-family: system-ui, sans-serif; }
     .quest-ico { background: none !important; padding: 0; }
     .quest-ico img { width: 100%; height: 100%; border-radius: 10px; display: block; }
@@ -1687,6 +1691,7 @@
     <video id="menuVid" src="img/menuv.mp4" poster="img/map1.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
     <div id="menuShade" aria-hidden="true"></div>
     <button type="button" class="toggle-pill" id="langQuickBtn" style="font-size:11px;padding:4px 10px;flex-shrink:0;" title="Dil / Language">🌐 TR</button>
+    <button type="button" class="nav-btn c-slate" data-drawer="settings" id="settingsTopBtn" title="Ayarlar" aria-label="Ayarlar"><i class="nb-ico">⚙️</i></button>
     <div class="menu-shell">
       <div class="menu-rail">
         <div>
@@ -1725,7 +1730,6 @@
           <button type="button" class="nav-btn c-violet" data-drawer="shadows" style="display:none" hidden><span class="nb-left"><i class="nb-ico">👾</i><span data-i18n="navShadows">Gölgeler</span></span><span class="nav-tag" data-i18n="navShadowsTag">6 Yaratık</span></button>
           <button type="button" class="nav-btn c-pink" id="openShopBtn"><span class="nb-left"><i class="nb-ico">🛒</i><span data-i18n="navShop">Mağaza</span></span><span class="nav-tag" data-i18n="navShopTag">Yükselt</span></button>
           <button type="button" class="nav-btn c-amber" id="testLvBtn"><span class="nb-left"><i class="nb-ico">🧪</i><span>TEST: Bölüm Seç</span></span><span class="nav-tag">1-1000</span></button>
-          <button type="button" class="nav-btn c-slate" data-drawer="settings"><span class="nb-left"><i class="nb-ico">⚙️</i><span data-i18n="navSettings">Ayarlar</span></span><span class="nav-tag" data-i18n="navSettingsTag">Ses & Dil</span></button>
         </div>
       </div>
 
@@ -1806,7 +1810,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v310</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v311</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
