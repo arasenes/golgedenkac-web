@@ -1851,7 +1851,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v349</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v350</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2392,7 +2392,7 @@
       }
 
       function paintForestEnvironment() {
-        forestCanvas.width = W; forestCanvas.height = H;
+        forestCanvas.width = Math.round(W * dpr); forestCanvas.height = Math.round(H * dpr); fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const c = fctx, charId = selectedCharId || 'lumi', th = WORLD_THEMES[charId] || WORLD_THEMES.lumi;
         const seeds = { lumi: 4219, fox: 7711, owl: 8821, shroom: 9931, star: 5541, dragon: 6653, sakura: 3187, pumpkin: 2293, coral: 1949, phoenix: 9001 };
         const rng = mulberry32(seeds[charId] || 4219), cx = W / 2, cy = H / 2;
@@ -2638,10 +2638,10 @@
         const _paintForestBase = paintForestEnvironment;
         paintForestEnvironment = function () {
           const bi0 = currentBiome % BIOMES.length;
-          if (bi0 > 0) { forestCanvas.width = W; forestCanvas.height = H; const rim = realmPick(bi0); if (rim && rim.complete && rim.naturalWidth) drawRealmImage(fctx, rim, W, H); else paintRealm(fctx, bi0, W, H); return; }
+          if (bi0 > 0) { forestCanvas.width = Math.round(W * dpr); forestCanvas.height = Math.round(H * dpr); fctx.setTransform(dpr, 0, 0, dpr, 0, 0); const rim = realmPick(bi0); if (rim && rim.complete && rim.naturalWidth) drawRealmImage(fctx, rim, W, H); else paintRealm(fctx, bi0, W, H); return; }
           const fim = realmPick(0);
           if (fim && fim.complete && fim.naturalWidth) {
-            forestCanvas.width = W; forestCanvas.height = H; drawRealmImage(fctx, fim, W, H);
+            forestCanvas.width = Math.round(W * dpr); forestCanvas.height = Math.round(H * dpr); fctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawRealmImage(fctx, fim, W, H);
             const th0 = WORLD_THEMES[selectedCharId || 'lumi'] || WORLD_THEMES.lumi; // karaktere göre hafif renk dokunuşu
             fctx.save(); fctx.globalCompositeOperation = 'soft-light'; fctx.globalAlpha = 0.45; fctx.fillStyle = th0.center; fctx.fillRect(0, 0, W, H); fctx.restore();
             return;
@@ -2652,7 +2652,7 @@
         };
       }
 
-      let dprCap = (('ontouchstart' in window) || !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) ? 1.5 : 2;
+      let dprCap = (('ontouchstart' in window) || !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) ? 1.75 : 2;
       const _radC = {}, _warmC = {};
       function radSpr(r, rgb) { const k = r + '|' + rgb; let c = _radC[k]; if (c) return c; c = document.createElement('canvas'); c.width = c.height = r * 2; const x = c.getContext('2d'), g = x.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return (_radC[k] = c); }
       function resize() {
