@@ -1850,7 +1850,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v342</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v343</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -7010,6 +7010,9 @@
         const lvI = s.isBoss ? LORD_VI[(s.bossKind | 0) % LORD_VI.length] : null;
         if (lvI && lvI.complete && lvI.naturalWidth) { const m = LORD_V[(s.bossKind | 0) % LORD_V.length], k2 = md / m.cs, fi2 = Math.floor(nowT / 1000 * 12) % m.f; c.drawImage(lvI, fi2 * m.w, 0, m.w, m.h, -m.w * k2 / 2, -m.h * k2 / 2, m.w * k2, m.h * k2); }
         else if (s.isBoss) drawFlap(c, im, LORDS[s.bossKind | 0], dw, dh, nowT / 1000 * LORDS[s.bossKind | 0].flap);
+        else if (mini !== undefined && LORD_VI[mini % LORD_VI.length].complete && LORD_VI[mini % LORD_VI.length].naturalWidth) { // mini: aynı lordun video karelerini kullanır, her mini farklı karede başlar
+          const m = LORD_V[mini % LORD_V.length], k2 = md / m.cs, fi2 = Math.floor(nowT / 1000 * 12 + w * 2.3) % m.f; c.drawImage(LORD_VI[mini % LORD_VI.length], ((fi2 % m.f) + m.f) % m.f * m.w, 0, m.w, m.h, -m.w * k2 / 2, -m.h * k2 / 2, m.w * k2, m.h * k2);
+        }
         else if (mini !== undefined) { const fr = miniFrame(mini, im, nowT / 1000 * LORDS[mini].flap * 1.35 + w); c.drawImage(fr.cv, -dw / 2, -dh / 2 - fr.pad * sc, dw, fr.cv.height * sc); }
         else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
