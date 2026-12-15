@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Gölgeden Kaç</title>
+  <title>Firefly: Last Light</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Gölgeden Kaç" />
+  <meta name="apple-mobile-web-app-title" content="Firefly: Last Light" />
   <meta name="theme-color" content="#070b14" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -1026,6 +1026,7 @@
       filter: drop-shadow(0 0 18px rgba(245,158,11,0.5)) drop-shadow(0 3px 0 rgba(0,0,0,0.65));
       text-shadow: none; animation: mnTitle 5s ease-in-out infinite;
     }
+    .menu-brand-title { max-width: 6em; margin-left: auto; margin-right: auto; }
     .menu-brand-title::after { -webkit-text-fill-color: #f59e0b; margin-top: 10px; }
     .menu-brand-sub { text-align: center; font-size: 12.5px; margin: 6px 6px 0; color: #c7d0e0; }
     .menu-stats-bar { justify-content: center; margin: 0; gap: 8px; }
@@ -1684,7 +1685,7 @@
       </svg>
       <div class="bar-block">
         <div class="label-row">
-          <div class="game-label" data-i18n="gameTitleUpper">GÖLGEDEN KAÇ</div>
+          <div class="game-label" data-i18n="gameTitleUpper">FIREFLY: LAST LIGHT</div>
           <span class="level-pill" id="levelPill">BÖLÜM 1</span>
         </div>
         <div class="light-bar-frame"><div id="lightBar"></div></div>
@@ -1736,7 +1737,7 @@
       <div class="menu-rail">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <div class="menu-brand-title" data-i18n="gameTitle">Gölgeden Kaç</div>
+            <div class="menu-brand-title" data-i18n="gameTitle">Firefly: Last&nbsp;Light</div>
 
           </div>
           <div class="menu-brand-sub" data-i18n="menuSub">Işığını koru, gölgeleri yok et, sınırsız bölüme çık!</div>
@@ -1850,7 +1851,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v345</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v346</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2133,7 +2134,7 @@
       // --- Localization (TR / EN) ---
       const I18N = {
         tr: {
-          gameTitle: 'Gölgeden Kaç', gameTitleUpper: 'GÖLGEDEN KAÇ',
+          gameTitle: 'Firefly: Last\u00a0Light', gameTitleUpper: 'FIREFLY: LAST LIGHT',
           menuSub: 'Işığını koru, gölgeleri yok et, sınırsız bölüme çık!',
           hudShop: '🛒 Mağaza', hudMenu: '🏠 Menü', menuShort: 'Menü', shopShort: 'Mağaza',
           navPlay: 'Oyuna Başla', navProfile: 'Profil', navChars: 'Karakterler', navCharsTag: '10 Ruh',
@@ -2153,7 +2154,7 @@
           ozUnit: 'Elmas', lvShort: 'Bl.', activeShadows: 'Aktif Gölge Yaratıkları', selectAll: 'Tümünü Seç'
         },
         en: {
-          gameTitle: 'Escape the Shadow', gameTitleUpper: 'ESCAPE THE SHADOW',
+          gameTitle: 'Firefly: Last\u00a0Light', gameTitleUpper: 'FIREFLY: LAST LIGHT',
           menuSub: 'Guard your light, banish shadows, survive endless levels!',
           hudShop: '🛒 Shop', hudMenu: '🏠 Menu', menuShort: 'Menu', shopShort: 'Shop',
           navPlay: 'Play Game', navProfile: 'Profile', navChars: 'Heroes', navCharsTag: '10 Spirits',
