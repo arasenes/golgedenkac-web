@@ -1850,7 +1850,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v344</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v345</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2652,7 +2652,7 @@
       }
 
       let dprCap = (('ontouchstart' in window) || !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) ? 1.5 : 2;
-      const _radC = {};
+      const _radC = {}, _warmC = {};
       function radSpr(r, rgb) { const k = r + '|' + rgb; let c = _radC[k]; if (c) return c; c = document.createElement('canvas'); c.width = c.height = r * 2; const x = c.getContext('2d'), g = x.createRadialGradient(r, r, 0, r, r, r); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, r * 2, r * 2); return (_radC[k] = c); }
       function resize() {
         W = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 800);
@@ -2660,7 +2660,8 @@
         dpr = Math.min(window.devicePixelRatio || 1, dprCap);
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        darkCanvas.width = W; darkCanvas.height = H;
+        darkCanvas.width = Math.ceil(W / 2); darkCanvas.height = Math.ceil(H / 2); // karanlık maskesi yumuşak olduğu için yarı çözünürlük yeter (dolum maliyeti 1/4)
+        dctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
         paintForestEnvironment();
       }
       window.addEventListener('resize', resize);
@@ -6932,7 +6933,7 @@
       const SPR_NF = { goblin: 24, imp: 24, bat: 24 }; // animasyon karesi (yoksa 4)
       const SPR = {}, SPRA = {}, SPR_FR = { goblin: 2.55, imp: 2.55, bat: 1.1, spider: 0.6, comet: 1.0, boss0: 1.1, boss1: 1.1, boss2: 1.1, boss3: 1.1, boss4: 1.1, boss5: 1.1, boss6: 1.1, boss7: 1.1 };
       ['goblin', ...LORDS.map((_, i) => 'lord' + i), ...LORDS.map((_, i) => 'mini' + i)]
-        .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; const ia = new Image(); ia._anim = true; ia.src = 'img/spr_' + id + '_a.webp'; SPRA[id] = ia; });
+        .forEach(id => { const im = new Image(); im.src = 'img/spr_' + id + '.webp'; SPR[id] = im; if (id === 'goblin') { const ia = new Image(); ia._anim = true; ia._cols = 6; ia.src = 'img/spr_goblin_g.webp'; SPRA[id] = ia; } }); // animasyon karesi ızgarası (6 sütun)
       const SPR_K = { goblin: 4.3, imp: 4.6, bat: 4.6, wolf: 3.8, spider: 3.6, comet: 4.6, scarab: 3.5, bonelet: 3.4, golem: 3.4 }, SPR_FLY = { bat: 1, imp: 1, ember: 1, phantom: 1, frost: 1, comet: 1 };
       // Boss bölümlerinde o lordun minikleri (s.mini = lord sırası)
       const MINI_NF = 12, MINI_CACHE = [];
@@ -6947,8 +6948,11 @@
         return { cv: set.f[Math.floor(t * MINI_NF) % MINI_NF], pad: set.pad };
       }
       // Boss videolarından çıkarılmış döngü kareleri (yeşil perde silinmiş); yüklenene kadar eski kanat çırpma çizimi kullanılır
-      const LORD_V = [{ f: 20, w: 300, h: 215, cs: 283.4 }, { f: 22, w: 300, h: 190, cs: 255.2 }, { f: 36, w: 300, h: 173, cs: 216.4 }, { f: 18, w: 300, h: 178, cs: 235.5 }, { f: 20, w: 300, h: 218, cs: 276.1 }, { f: 27, w: 300, h: 223, cs: 239.9 }, { f: 16, w: 300, h: 182, cs: 249.9 }, { f: 23, w: 300, h: 283, cs: 272.1 }, { f: 28, w: 300, h: 230, cs: 217.5 }, { f: 23, w: 300, h: 225, cs: 198.4 }];
-      const LORD_VI = LORD_V.map((m, i) => { const im = new Image(); im.src = 'img/spr_lord' + i + '_v.webp'; return im; });
+      const LORD_V = [{ f: 20, w: 300, h: 215, cs: 283.4, c: 4 }, { f: 22, w: 300, h: 190, cs: 255.2, c: 4 }, { f: 36, w: 300, h: 173, cs: 216.4, c: 4 }, { f: 18, w: 300, h: 178, cs: 235.5, c: 4 }, { f: 20, w: 300, h: 218, cs: 276.1, c: 4 }, { f: 27, w: 300, h: 223, cs: 239.9, c: 4 }, { f: 16, w: 300, h: 182, cs: 249.9, c: 4 }, { f: 23, w: 300, h: 283, cs: 272.1, c: 4 }, { f: 28, w: 300, h: 230, cs: 217.5, c: 4 }, { f: 23, w: 300, h: 225, cs: 198.4, c: 4 }]; // boss kareleri: 4 sütunlu ızgara (şerit 4096 pikseli aşınca telefonlar yavaşlıyordu)
+      const MINI_V = [{ f: 20, w: 112, h: 80, cs: 105.8, c: 8 }, { f: 22, w: 112, h: 71, cs: 95.3, c: 8 }, { f: 36, w: 112, h: 65, cs: 80.8, c: 8 }, { f: 18, w: 112, h: 66, cs: 87.9, c: 8 }, { f: 20, w: 112, h: 81, cs: 103.1, c: 8 }, { f: 27, w: 112, h: 83, cs: 89.6, c: 8 }, { f: 16, w: 112, h: 68, cs: 93.3, c: 8 }, { f: 23, w: 112, h: 106, cs: 101.6, c: 8 }, { f: 28, w: 112, h: 86, cs: 81.2, c: 8 }, { f: 23, w: 112, h: 84, cs: 74.1, c: 8 }]; // minyonlar: aynı karelerin küçük (112 px) kopyası, bellekte ~1/7
+      const _gridIm = {};
+      function gridIm(pref, i) { const k = pref + i; let im = _gridIm[k]; if (!im) { im = _gridIm[k] = new Image(); im.src = 'img/spr_' + pref + i + '_g.webp'; } return im; } // ilk istendiğinde yüklenir (200 MB bellek yerine gerekeni)
+      function gridDraw(c, im, m, fi, k2) { const col = fi % m.c, row = (fi / m.c) | 0; c.drawImage(im, col * m.w, row * m.h, m.w, m.h, -m.w * k2 / 2, -m.h * k2 / 2, m.w * k2, m.h * k2); }
       function spriteFor(s) { const id = s.isBoss ? 'lord' + (s.bossKind | 0) : s.mini !== undefined ? 'mini' + s.mini : 'goblin', ia = SPRA[id]; if (ia && ia.complete && ia.naturalWidth) return ia; const im = SPR[id]; return im && im.complete && im.naturalWidth ? im : null; }
       // ===== İskeletli robot (Kabus Robotu): parçalı çizim, elle yazılmış yürüme animasyonu =====
       const ROBOT = { img: new Image(), ok: false, R: {"torso": [0, 0, 227, 175], "shL": [229, 0, 53, 120], "shR": [284, 0, 53, 119], "head": [339, 0, 97, 111], "uaR": [438, 0, 47, 108], "uaL": [0, 177, 49, 107], "faL": [51, 177, 53, 101], "faR": [106, 177, 50, 101], "thR": [158, 177, 44, 89], "thL": [204, 177, 44, 88], "handL": [250, 177, 65, 78], "handR": [317, 177, 66, 76], "neck": [385, 177, 51, 67], "hips": [0, 286, 87, 59], "ftL": [89, 286, 55, 55], "ftR": [146, 286, 77, 52]} };
@@ -6990,7 +6994,7 @@
       }
       function drawShadowSprite(s, im, c, ghost) {
         const mini = s.isBoss ? undefined : s.mini, k = s.isBoss ? 4.5 : mini !== undefined ? 5 : (SPR_K[s.type] || 3.3), md = s.r * k * (s.isBoss ? 1 : 0.8); // sıradan düşmanlar %20 küçük çizilir
-        const anim = !!im._anim, nf = (!s.isBoss && SPR_NF[s.type]) || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
+        const anim = !!im._anim, nf = (!s.isBoss && SPR_NF[s.type]) || 4, acols = im._cols || nf, iw = anim ? im.naturalWidth / acols : im.naturalWidth, ih = anim ? im.naturalHeight / Math.ceil(nf / acols) : im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
         const w = s.wobble || 0, fly = true, bob = Math.sin(w * (fly ? 1.4 : 2.2)) * (s.isBoss ? 6 : fly ? 3 : 1.6), sq = 1 + Math.sin(w * 2.4) * (s.isBoss || mini !== undefined ? 0 : anim ? 0.018 : 0.035), fi = anim ? Math.floor(Math.max(0, w) * (SPR_FR[s.isBoss ? 'boss' + (s.bossKind | 0) : s.type] || 1.25)) % nf : 0;
         const jit = s.charge > 0 ? (Math.random() - 0.5) * 5 : 0;
         // yürüme animasyonu: gerçek yer değiştirmeden hız ölçülür; yürürken adım adım zıplar, yalpalar, iner inmez ezilir
@@ -7007,14 +7011,14 @@
         if (ghost) c.globalAlpha *= 0.3;
         if (s.type === 'comet') c.rotate(Math.atan2(s.vy || 0, s.vx || 1)); else { c.scale(s.facing || 1, 1); c.rotate(Math.sin(w * 1.3) * 0.045); }
         c.scale(1 / sq, sq); if (walkSq !== 1) c.scale(1 / walkSq, walkSq); if (s.dashTime > 0) c.scale(1.12, 0.9);
-        const lvI = s.isBoss ? LORD_VI[(s.bossKind | 0) % LORD_VI.length] : null;
-        if (lvI && lvI.complete && lvI.naturalWidth) { const m = LORD_V[(s.bossKind | 0) % LORD_V.length], k2 = md / m.cs, fi2 = Math.floor(nowT / 1000 * 12) % m.f; c.drawImage(lvI, fi2 * m.w, 0, m.w, m.h, -m.w * k2 / 2, -m.h * k2 / 2, m.w * k2, m.h * k2); }
+        const lvI = s.isBoss ? gridIm('lord', (s.bossKind | 0) % LORD_V.length) : null;
+        if (lvI && lvI.complete && lvI.naturalWidth) { const m = LORD_V[(s.bossKind | 0) % LORD_V.length]; gridDraw(c, lvI, m, Math.floor(nowT / 1000 * 12) % m.f, md / m.cs); }
         else if (s.isBoss) drawFlap(c, im, LORDS[s.bossKind | 0], dw, dh, nowT / 1000 * LORDS[s.bossKind | 0].flap);
-        else if (mini !== undefined && LORD_VI[mini % LORD_VI.length].complete && LORD_VI[mini % LORD_VI.length].naturalWidth) { // mini: aynı lordun video karelerini kullanır, her mini farklı karede başlar
-          const m = LORD_V[mini % LORD_V.length], k2 = md / m.cs, fi2 = Math.floor(nowT / 1000 * 12 + w * 2.3) % m.f; c.drawImage(LORD_VI[mini % LORD_VI.length], ((fi2 % m.f) + m.f) % m.f * m.w, 0, m.w, m.h, -m.w * k2 / 2, -m.h * k2 / 2, m.w * k2, m.h * k2);
+        else if (mini !== undefined && gridIm('mini', mini % MINI_V.length).complete && gridIm('mini', mini % MINI_V.length).naturalWidth) { // mini: aynı lordun video kareleri (küçük sürüm), her mini farklı karede başlar
+          const mi = mini % MINI_V.length, m = MINI_V[mi], fi2 = Math.floor(nowT / 1000 * 12 + w * 2.3); gridDraw(c, gridIm('mini', mi), m, ((fi2 % m.f) + m.f) % m.f, md / m.cs);
         }
         else if (mini !== undefined) { const fr = miniFrame(mini, im, nowT / 1000 * LORDS[mini].flap * 1.35 + w); c.drawImage(fr.cv, -dw / 2, -dh / 2 - fr.pad * sc, dw, fr.cv.height * sc); }
-        else if (anim) c.drawImage(im, fi * iw, 0, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
+        else if (anim) c.drawImage(im, (fi % acols) * iw, ((fi / acols) | 0) * ih, iw, ih, -dw / 2, -dh / 2, dw, dh); else c.drawImage(im, -dw / 2, -dh / 2, dw, dh);
         c.restore();
         if (ghost) return;
         if (s.isBoss && s.isMega) { // mega boss: altın taç
@@ -7153,7 +7157,7 @@
 
       // Normal gölgelerin gözleri: karanlıkta da görünür, pembe ışık gözlerden yayılır
       function drawPinkEyes(s, im, c) {
-        const md = s.r * (SPR_K[s.type] || 3.3) * 0.8, anim = !!im._anim, nf = SPR_NF[s.type] || 4, iw = anim ? im.naturalWidth / nf : im.naturalWidth, ih = im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
+        const md = s.r * (SPR_K[s.type] || 3.3) * 0.8, anim = !!im._anim, nf = SPR_NF[s.type] || 4, acols = im._cols || nf, iw = anim ? im.naturalWidth / acols : im.naturalWidth, ih = anim ? im.naturalHeight / Math.ceil(nf / acols) : im.naturalHeight, sc = md / Math.max(iw, ih), dw = iw * sc, dh = ih * sc;
         const f = s.facing || 1, bob = Math.sin((s.wobble || 0) * 1.4) * 3, cy = s.y + bob + dh * 0.12, cx = s.x + f * dw * 0.2, sp = dw * 0.14, ew = dw * 0.07, eh = dw * 0.05;
         // sadece karanlıktaki gölgelerde (ışıktaki gölgenin zaten kendi gözleri var)
         let vis = curCutR > 0 ? Math.max(0, Math.min(1, (Math.hypot(s.x - player.x, s.y - player.y) - curCutR * 0.8) / (curCutR * 0.18))) : 0;
@@ -7328,9 +7332,10 @@
 
         // Warm character glow
         const chGlow = getChar();
-        const warmG = ctx.createRadialGradient(player.x, player.y, 8, player.x, player.y, cutR);
-        warmG.addColorStop(0, chGlow.glowInner); warmG.addColorStop(0.75, chGlow.glowMid); warmG.addColorStop(0.95, chGlow.glowEdge); warmG.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = warmG; ctx.beginPath(); ctx.arc(player.x, player.y, cutR, 0, Math.PI * 2); ctx.fill();
+        { const gk = chGlow.glowInner + chGlow.glowMid + chGlow.glowEdge; let gs = _warmC[gk]; // her karede gradyan üretmek yerine önbellekli sprite
+          if (!gs) { gs = _warmC[gk] = document.createElement('canvas'); gs.width = gs.height = 256; const gx = gs.getContext('2d'), wg = gx.createRadialGradient(128, 128, 5, 128, 128, 128);
+            wg.addColorStop(0, chGlow.glowInner); wg.addColorStop(0.75, chGlow.glowMid); wg.addColorStop(0.95, chGlow.glowEdge); wg.addColorStop(1, 'rgba(0,0,0,0)'); gx.fillStyle = wg; gx.fillRect(0, 0, 256, 256); }
+          ctx.drawImage(gs, player.x - cutR, player.y - cutR, cutR * 2, cutR * 2); }
         }
 
         if (perfMode < 3) {
