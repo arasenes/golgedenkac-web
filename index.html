@@ -1651,27 +1651,24 @@
     #lbCloseBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 6px auto !important; display: block; padding: 0 8px !important; animation: none !important; }
     #closeShopBtn { border: 18px solid transparent !important; border-image: url(img/ui_btn_gold.webp) 50 fill / 18px stretch !important; border-radius: 0 !important; background: transparent !important; color: #3a2204 !important; box-shadow: none !important; width: auto !important; min-width: 170px; margin: 0 auto 6px !important; display: block; padding: 0 8px !important; animation: none !important; }
 
-    /* Günlük giriş ödülü: oyunun taş levha / yaprak köşe teması */
-    .dl-card { font-family: var(--ui-font); border-radius: 6px 26px 6px 26px; border: 1.5px solid rgba(255, 233, 168, 0.28); padding: 20px 14px 14px;
-      background: linear-gradient(180deg, rgba(26, 31, 46, 0.97), rgba(10, 13, 22, 0.99)); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 36px rgba(245, 158, 11, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-    .dl-title { font-family: var(--font-title); font-weight: 400; font-size: 32px; letter-spacing: 1px; color: #fff4d6; text-shadow: 0 0 20px rgba(245, 158, 11, 0.4), 0 2px 0 rgba(0, 0, 0, 0.55); line-height: 1.05; }
-    .dl-sub { color: #a8b3c7; font-size: 12px; margin: 6px 6px 14px; }
-    .dl-grid { gap: 7px; }
-    .dl-day { position: relative; border-radius: 4px 14px 4px 14px; overflow: hidden; background: linear-gradient(180deg, rgba(34, 40, 58, 0.92), rgba(14, 18, 28, 0.94)); border: 1px solid rgba(255, 233, 168, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 3px 10px rgba(0, 0, 0, 0.35); padding: 8px 2px 9px; }
-    .dl-day::before { content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.55), transparent); }
-    .dl-day .dl-dn { display: block; font-family: var(--font-title); font-weight: 400; font-size: 17px; letter-spacing: 0.5px; color: #f6e7c1; }
-    .dl-day.big { background: linear-gradient(180deg, rgba(245, 180, 70, 0.3), rgba(120, 70, 10, 0.16)); border-color: #ffd978; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 18px rgba(245, 158, 11, 0.28); }
-    .dl-day.now { background: linear-gradient(180deg, rgba(255, 216, 107, 0.26), rgba(245, 158, 11, 0.08)); border-color: #ffd978; box-shadow: 0 0 16px rgba(255, 216, 107, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
-    .dl-day.now::before, .dl-day.big::before { background: linear-gradient(90deg, transparent, #ffd978, transparent); }
-    .dl-day.done { opacity: 0.55; filter: saturate(0.6); }
-    .dl-day.done::after { content: '✔'; top: 3px; right: 6px; color: #86efac; font-size: 12px; }
-    .dl-amt { color: #ffe9a8; font-weight: 800; }
-    .dl-btn { font-family: var(--font-title); font-weight: 400; font-size: 24px; letter-spacing: 0.8px; padding: 11px 18px; border-radius: 6px 20px 6px 20px; border: 1px solid #ffd978; color: #2a1403;
-      background: linear-gradient(180deg, #ffd978 0%, #f59e0b 55%, #c2670a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(120, 53, 15, 0.45), 0 8px 20px rgba(245, 158, 11, 0.28); transition: transform 0.14s, filter 0.14s; }
-    .dl-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.07); }
-    .dl-btn:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35); }
-    .dl-close { font-family: var(--ui-font); font-weight: 800; color: #a8b3c7; }
-    .dl-open { border-radius: 4px 14px 4px 14px; font-family: var(--font-title); font-weight: 400; font-size: 20px; letter-spacing: 0.5px; border: 1px solid rgba(255, 233, 168, 0.3); color: #ffe9a8; }
+    /* Günlük giriş ödülü: diğer ekranlarla aynı Gemini arayüz seti (panel, kutu, altın düğme, ayraç) */
+    #dailyModal .dl-card { width: min(92vw, 380px); border: 30px solid transparent; border-image: url(img/ui_panel_tall.webp) 60 fill / 30px stretch; border-radius: 0; background: transparent; box-shadow: none; padding: 0; font-family: var(--ui-font); }
+    .dl-title { font-family: var(--font-title); font-weight: 400; font-size: 32px; letter-spacing: 1px; color: #f6d98a; text-shadow: 0 2px 0 rgba(0,0,0,0.55), 0 0 16px rgba(245,180,70,0.35); line-height: 1.05; background: url(img/ui_divider.webp) center bottom / 70% auto no-repeat; padding-bottom: 20px; margin-bottom: 4px; }
+    .dl-sub { color: #cdbd98; font-size: 12px; margin: 4px 4px 12px; }
+    .dl-grid { gap: 4px; margin-bottom: 10px; }
+    .dl-day { border: 16px solid transparent; border-image: url(img/ui_tile.webp) 52 fill / 16px stretch; border-radius: 0; background: transparent; box-shadow: none; padding: 0; overflow: visible; color: #f6e7c1; }
+    .dl-day .dl-dn { display: block; font-family: var(--font-title); font-weight: 400; font-size: 16px; letter-spacing: 0.5px; color: #f6e7c1; margin-top: -6px; }
+    .dl-day .dl-ico { margin: 2px auto 0; width: 42px; height: 42px; }
+    .dl-day small { margin-top: 1px; }
+    .dl-amt { color: #fff2c8; }
+    .dl-day.big { background: transparent; box-shadow: none; filter: drop-shadow(0 0 8px rgba(245,180,70,0.45)); }
+    .dl-day.now { background: transparent; box-shadow: none; filter: brightness(1.25) drop-shadow(0 0 9px rgba(255,216,107,0.85)); }
+    .dl-day.done { opacity: 0.5; filter: saturate(0.55); }
+    .dl-day.done::after { top: -6px; right: -4px; font-size: 14px; color: #86efac; }
+    #dailyModal .dl-btn { border: 20px solid transparent; border-image: url(img/ui_btn_gold.webp) 50 fill / 20px stretch; border-radius: 0; background: transparent; box-shadow: none; padding: 0 4px; width: 100%; font-family: var(--font-title); font-weight: 400; font-size: 24px; letter-spacing: 0.8px; color: #3a2204; text-shadow: 0 1px 0 rgba(255,236,170,0.5); line-height: 1.1; }
+    #dailyModal .dl-btn:disabled { opacity: 0.5; filter: grayscale(0.4); }
+    .dl-close { font-family: var(--ui-font); font-weight: 800; color: #cdbd98; margin-top: 4px; }
+    .dl-open { border: 14px solid transparent; border-image: url(img/ui_tile.webp) 52 fill / 14px stretch; border-radius: 0; background: transparent; font-family: var(--font-title); font-weight: 400; font-size: 20px; letter-spacing: 0.5px; color: #ffe9a8; padding: 4px 6px; }
 </style>
 </head>
 <body>
@@ -1853,7 +1850,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v341</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v342</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
