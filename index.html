@@ -1302,6 +1302,8 @@
     .nav-btn:not(.play-main)::before, .nav-btn:not(.play-main)::after { display: none !important; }
     .nav-btn.play-main { border: 24px solid transparent !important; border-image: url(img/ui_gold_wide.webp) 62 fill / 24px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible !important; padding: 0 2px !important; }
     .nav-btn.play-main::before, .nav-btn.play-main::after { display: none !important; }
+    #adNeedOv .card { border: 30px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 30px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important; width: min(420px, 94vw); }
+    .buy-btn.poor { filter: grayscale(.55) brightness(.92); }
     #shopScreen .card { border: 34px solid transparent !important; border-image: url(img/ui_panel_tall.webp) 60 fill / 34px stretch !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 !important; }
     .shop-tab { border: 9px solid transparent !important; border-image: url(img/ui_pill.webp) 40 fill / 9px stretch !important; border-radius: 0 !important; background: transparent !important; color: #e8dfc4 !important; padding: 3px 0 !important; }
     .shop-tab.active { border-image-source: url(img/ui_btn_gold.webp) !important; border-image-slice: 50 fill !important; color: #fff6dc !important; }
@@ -1893,7 +1895,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v366</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v367</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -1986,6 +1988,7 @@
       </div>
       <button class="btn-revive hidden" id="reviveBtn">Diriliş Taşı Kullan — Kaldığın Yerden Devam Et!</button>
       <div class="shop-toast" id="overToast"></div>
+      <div id="overNote" style="display:none;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:rgba(239,68,68,.14);border:1px solid rgba(252,165,165,.45);color:#fecaca;font:700 14px system-ui;text-align:center;"></div>
       <div class="btn-row" style="margin-bottom:10px;flex-direction:column;">
         <button class="btn-revive" id="adLifeBtn" style="background:linear-gradient(135deg,#38bdf8,#2563eb);border-color:#93c5fd;box-shadow:0 8px 24px rgba(37,99,235,0.4);margin-bottom:0;">🎬 Reklam İzle: +1 Can ile Devam Et</button>
         <button class="btn-revive" id="essenceLifeBtn" style="background:linear-gradient(135deg,#f59e0b,#ea580c);border-color:#fde68a;box-shadow:0 8px 24px rgba(234,88,12,0.4);margin-bottom:0;">✨ Elmas Harca: Canlar Yenilensin</button>
@@ -4770,9 +4773,14 @@
       }
       function lifeRefillCost() { return Math.min(150, 25 + level * 5); }
       function updateLifeButtons() {
-        adLifeBtn.innerHTML = iconSvg('🎬') + '<span>' + tr('Reklam İzle: +1 Can ile Devam', 'Watch Ad: +1 Life & Continue') + '</span>';
-        essenceLifeBtn.innerHTML = iconSvg('✨') + '<span>' + tr(`${lifeRefillCost()} Elmas Harca: Canlar Yenilensin`, `Spend ${lifeRefillCost()} Diamonds: Refill Lives`) + '</span>';
-        essenceLifeBtn.style.opacity = save.essence >= lifeRefillCost() ? '1' : '0.55';
+        const need = lifeRefillCost(), poor = save.essence < need, two = (a, b) => '<span style="display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15"><span>' + a + '</span><span style="font-size:12px;opacity:.9;font-weight:600">' + b + '</span></span>';
+        const overNote = document.getElementById('overNote');
+        overNote.style.display = poor ? '' : 'none';
+        overNote.innerHTML = '💎 ' + tr('Yeterli Elmasın yok', 'Not enough Diamonds') + ' &nbsp;<b style="color:#fff">' + save.essence + ' / ' + need + '</b>';
+        adLifeBtn.innerHTML = iconSvg('🎬') + (poor ? two(tr('Reklam İzle: +1 Can ile Devam Et', 'Watch Ad: +1 Life & Continue'), tr('Ücretsiz', 'Free')) : '<span>' + tr('Reklam İzle: +1 Can ile Devam', 'Watch Ad: +1 Life & Continue') + '</span>');
+        adLifeBtn.style.boxShadow = poor ? '0 0 0 3px rgba(147,197,253,.55),0 8px 28px rgba(37,99,235,.6)' : '0 8px 24px rgba(37,99,235,0.4)';
+        essenceLifeBtn.innerHTML = iconSvg('✨') + (poor ? two('🔒 ' + tr(`${need} Elmas Harca: Canlar Yenilensin`, `Spend ${need} Diamonds: Refill Lives`), tr('Elmasın yetmiyor', 'Not enough Diamonds')) : '<span>' + tr(`${need} Elmas Harca: Canlar Yenilensin`, `Spend ${need} Diamonds: Refill Lives`) + '</span>');
+        essenceLifeBtn.style.opacity = poor ? '0.5' : '1';
       }
       adLifeBtn.addEventListener('click', () => {
         if (state !== 'over') return;
@@ -5018,6 +5026,35 @@
       }
 
       // Ödüllü reklam izlet; izlenirse onReward çağrılır, olmazsa notify(mesaj) ile kullanıcıya bilgi verilir
+      // --- Elmas yetmeyince reklamla ek hamle ---
+      function openAdNeed(item) {
+        let ov = document.getElementById('adNeedOv');
+        if (!ov) { ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'adNeedOv'; ov.style.zIndex = '9000'; document.body.appendChild(ov); }
+        const close = () => ov.classList.add('hidden');
+        ov.innerHTML = `<div class="card" style="text-align:center">
+          <div class="title" style="font-size:28px">${tr('Yeterli Elmasın Yok', 'Not Enough Diamonds')}</div>
+          <div class="subtitle" style="margin-bottom:12px">${tr('Bu ek hamleyi almak için elmas gerekiyor.', 'You need diamonds for this boost.')}</div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.35);margin:0 0 12px;text-align:left">
+            <img src="img/hm_${item.id}.webp" alt="" style="width:46px;height:46px;object-fit:contain">
+            <div style="flex:1"><div style="font:800 17px system-ui;color:#fde68a">${isEn() ? item.nameEn : item.name}</div><div style="font:600 13px system-ui;color:#cbd5e1">${isEn() ? item.descEn : item.desc}</div></div>
+            <div style="font:800 16px system-ui;color:#fff;white-space:nowrap">${OZ_ICON} ${item.cost}</div>
+          </div>
+          <div style="margin:0 0 10px;font:700 14px system-ui;color:#fecaca">${tr('Elmasın', 'You have')}: <b style="color:#fff">${save.essence}</b> / ${item.cost}</div>
+          <div id="adNeedMsg" style="min-height:18px;margin:0 0 6px;font:700 13px system-ui;color:#fde68a"></div>
+          <div class="btn-row" style="flex-direction:column;gap:10px;margin-bottom:10px">
+            <button class="btn-revive" data-a="ad" style="background:linear-gradient(135deg,#38bdf8,#2563eb);border-color:#93c5fd;box-shadow:0 0 0 3px rgba(147,197,253,.55),0 8px 28px rgba(37,99,235,.6);margin-bottom:0"><span style="display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15"><span style="font-size:17px">🎬 ${tr('Reklam İzle: Ücretsiz Al', 'Watch Ad: Get It Free')}</span><span style="font-size:12px;opacity:.9;font-weight:600">${tr('Sıradaki oyun için 1 adet kazan', 'Win 1 for your next run')}</span></span></button>
+            <button class="btn-revive" data-a="gems" style="background:linear-gradient(135deg,#f59e0b,#ea580c);border-color:#fde68a;box-shadow:0 8px 24px rgba(234,88,12,.4);margin-bottom:0">🛒 ${tr('Elmas Al (Mağaza)', 'Get Diamonds (Shop)')}</button>
+          </div>
+          <button class="btn-secondary" data-a="x" style="width:100%">${tr('Vazgeç', 'Cancel')}</button></div>`;
+        ov.classList.remove('hidden');
+        const msg = t => { const m = document.getElementById('adNeedMsg'); if (m) m.textContent = t; };
+        ov.querySelector('[data-a="x"]').onclick = close;
+        ov.querySelector('[data-a="gems"]').onclick = () => { close(); setShopTab('gems'); };
+        ov.querySelector('[data-a="ad"]').onclick = () => watchRewardedAd(() => {
+          save.consumables[item.id] = (save.consumables[item.id] || 0) + 1; persistSave(); playChime(4, true);
+          close(); renderShop(); showShopToast(tr('Kazandın: ', 'Got: ') + (isEn() ? item.nameEn : item.name) + ' 🎬');
+        }, msg);
+      }
       async function watchRewardedAd(onReward, notify) {
         const AdMob = monetPlugin('AdMob');
         if (!MONET.native || !AdMob) { notify(tr('Reklam yalnızca mobil uygulamada izlenebilir.', 'Ads are only available in the mobile app.')); return; }
@@ -5448,9 +5485,9 @@
             const btn = document.createElement('button');
             btn.className = 'buy-btn';
             btn.innerHTML = `${OZ_ICON} ${item.cost}`;
-            btn.disabled = save.essence < item.cost;
+            if (save.essence < item.cost) { btn.classList.add('poor'); btn.innerHTML = `${OZ_ICON} ${item.cost} 🎬`; }
             btn.addEventListener('click', () => {
-              if (save.essence < item.cost) return;
+              if (save.essence < item.cost) { openAdNeed(item); return; }
               save.essence -= item.cost;
               save.consumables[item.id] = qty + 1;
               persistSave(); playChime(4, true); renderShop();
