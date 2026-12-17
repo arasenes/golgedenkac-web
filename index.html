@@ -1027,6 +1027,9 @@
       text-shadow: none; animation: mnTitle 5s ease-in-out infinite;
     }
     .menu-brand-title { max-width: 6em; margin-left: auto; margin-right: auto; }
+    /* LOGO: başlık yazısı yerine altın logo görseli (gerekirse bu bloğu silmek yeterli) */
+    .menu-brand-title { background: url(img/title_logo.png) center / contain no-repeat !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; -webkit-text-fill-color: transparent; color: transparent !important; font-size: 0 !important; line-height: 0 !important; width: min(78vw, 330px) !important; max-width: none !important; aspect-ratio: 819 / 260; height: auto; margin: 0 auto !important; text-shadow: none !important; }
+    .menu-brand-title::after { display: none !important; }
     .menu-brand-title::after { -webkit-text-fill-color: #f59e0b; margin-top: 10px; }
     .menu-brand-sub { display: none !important; }
     .menu-stats-bar { justify-content: center; margin: 0; gap: 8px; }
@@ -1890,7 +1893,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v365</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v366</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
