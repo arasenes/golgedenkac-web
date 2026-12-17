@@ -1810,7 +1810,6 @@
           <button type="button" class="nav-btn c-amber" data-drawer="chars" style="display:none" hidden><span class="nb-left"><i class="nb-ico">✨</i><span data-i18n="navChars">Karakterler</span></span><span class="nav-tag" data-i18n="navCharsTag">10 Ruh</span></button>
           <button type="button" class="nav-btn c-violet" data-drawer="shadows" style="display:none" hidden><span class="nb-left"><i class="nb-ico">👾</i><span data-i18n="navShadows">Gölgeler</span></span><span class="nav-tag" data-i18n="navShadowsTag">6 Yaratık</span></button>
           <button type="button" class="nav-btn c-pink" id="openShopBtn"><span class="nb-left"><i class="nb-ico">🛒</i><span data-i18n="navShop">Mağaza</span></span><span class="nav-tag" data-i18n="navShopTag">Yükselt</span></button>
-          <button type="button" class="nav-btn c-amber" id="testLvBtn"><span class="nb-left"><i class="nb-ico">🧪</i><span>TEST: Bölüm Seç</span></span><span class="nav-tag">1-1000</span></button>
         </div>
       </div>
 
@@ -1891,7 +1890,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v362</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b>Sürüm v363</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -6056,7 +6055,7 @@
       // döngü süreleri (sn): [durma, uçuş]
       const CHR_SIZE = { lumi: 1, fox: 1.02, owl: 1, star: 1, sakura: 1.33, pumpkin: 1.23, phoenix: 1.17, shroom: 1.15, dragon: 1.21, coral: 1.21 }; // oyunda hepsi aynı görsel boyda
       // ===== Ateş böceği görünümleri (gerçek parayla; Solis'inki bedava). Alan kişi istediği an Normal'e dönebilir =====
-      const TEST_SKINS = true; // GEÇİCİ: satın alma çalışmayan yerde (web/test APK) ücretsiz açar (yayından önce false yap)
+      const TEST_SKINS = false; // GEÇİCİ: satın alma çalışmayan yerde (web/test APK) ücretsiz açar (yayından önce false yap)
       const FF_NAMES = { lumi: ['Güneş', 'Sun'], fox: ['Kıvılcım', 'Spark'], owl: ['Buz Kanadı', 'Frostwing'], shroom: ['Spor', 'Spore'], star: ['Yıldız Tozu', 'Stardust'], dragon: ['Şimşek', 'Bolt'], sakura: ['Taç Yaprağı', 'Petal'], pumpkin: ['Lav Ejderi', 'Lava Drake'], coral: ['Deniz Işığı', 'Sea Glow'], phoenix: ['Alev Kuşu', 'Emberwing'] };
       const FF_IDS = ['lumi', 'fox', 'owl', 'shroom', 'star', 'dragon', 'sakura', 'pumpkin', 'coral', 'phoenix'];
       const SKIN_IMG = {}, SKIN_FRAMES = {};
@@ -7425,7 +7424,7 @@
       const setPerf = m => { perfMode = m; dprCap = m === 4 ? 1 : 1.5; resize(); };
       perfBox.addEventListener('pointerdown', e => { e.stopPropagation(); if (benchDone || benchOn) { benchOn = false; benchDone = false; benchRes = []; } setPerf((perfMode + 1) % 5); });
       let benchOn = false, benchDone = false, benchT = 0, benchN = 0, benchTm = 0, benchRes = []; // otomatik ölçüm: her mod 7 sn (ilk 2 sn atılır)
-      perfBox.style.display = ''; // TEŞHİS: geçici, yayından önce kapat
+      perfBox.style.display = 'none'; // teşhis kutusu kapalı (gerekirse '' yap)
       document.body.appendChild(perfBox);
       let _fa = 0, _fn = 0, _qCool = 0;
       function loop(now) {
