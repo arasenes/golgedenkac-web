@@ -1901,7 +1901,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v374</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v375</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -6384,7 +6384,10 @@
           if (lookX < -0.15) c.scale(-1, 1);
           if (wlv) c.globalAlpha = ga * (1 - wlv);
           c.drawImage(im, fi * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
-          if (wlv) { c.globalAlpha = ga * wlv; c.drawImage(wimg, 0, 0, wimg.naturalWidth, wimg.naturalHeight, -dw / 2, -dh / 2, dw, dh); c.globalAlpha = ga; }
+          if (wlv) { // yukarı çıkarken burnu yukarı, aşağı inerken aşağı bakar (dik duruş); yatayda düz uçar
+            rs.tl = (rs.tl || 0) + ((moving ? Math.max(-1, Math.min(1, lookY)) : 0) - (rs.tl || 0)) * Math.min(1, dtS * 10);
+            c.globalAlpha = ga * wlv; c.rotate(rs.tl * 1.5708); c.drawImage(wimg, 0, 0, wimg.naturalWidth, wimg.naturalHeight, -dw / 2, -dh / 2, dw, dh); c.globalAlpha = ga;
+          }
           if (charFxOn) { const g = stripGeom(im); charBox = { dx: (lookX < -0.15 ? -1 : 1) * (g.cx - 0.5) * dw, dy: -(14 + fl * 4) * scale + bob + (g.cy - 0.5) * dh, r: g.r * dh }; }
           if (slow) { const mx = (rs.ph * N) % 1; if (mx > 0.01) { c.globalAlpha *= mx; c.drawImage(im, ((fi + 1) % N) * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh); } } // ağır çekimde kareler arası yumuşak geçiş
           c.restore();
