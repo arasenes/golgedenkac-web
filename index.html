@@ -1901,7 +1901,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v376</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v377</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -6346,8 +6346,9 @@
         } catch (_) {}
         return (im._sg = g);
       }
+      const WINGLESS_ON = false, TUCK_ON = false; // kapalı: kanat çırpan eski uçuş kalsın (kanatsız poz ve kanat kapatma denendi, geri alındı)
       const CHR_W = {}; // kanatsız uçuş pozu (hareket ederken kanatlar kaybolur); şimdilik yalnızca Solis
-      function getWingless(id) { if (id !== 'lumi') return null; let w = CHR_W[id]; if (!w) { w = CHR_W[id] = new Image(); w.src = 'img/chr_' + id + '_w.webp?v=1'; } return w.complete && w.naturalWidth ? w : null; }
+      function getWingless(id) { if (!WINGLESS_ON || id !== 'lumi') return null; let w = CHR_W[id]; if (!w) { w = CHR_W[id] = new Image(); w.src = 'img/chr_' + id + '_w.webp?v=1'; } return w.complete && w.naturalWidth ? w : null; }
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
         const idle = CHR_A[charId];
         if (idle && idle.complete && idle.naturalWidth) { // uçan ruhlar: durunca süzülme şeridi, hareket edince uçuş şeridi
@@ -6361,7 +6362,7 @@
           let per = (CHR_T[charId] || [1.3, .65])[moving ? 1 : 0];
           const NF = slow ? Math.round(slow.naturalWidth / (idle.naturalWidth / 16)) : 16; if (slow) per = (charId === 'shroom' || charId === 'dragon' ? 2 * 6.5 : 4.5); // menü ve harita: 4,5 sn'de bir kanat; Volt ve Moss geniş kanatlı, 6,5 sn (döngülerinde 2 vuruş var)
           // sağa-sola ya da aşağı uçarken kanatlar kapanır (uçuş şeridinde 4. ve 12. kare kapalı poz); yukarı çıkarken çırpar
-          const tuckT = moving && !slow && lookY > -0.35 ? 1 : 0;
+          const tuckT = TUCK_ON && moving && !slow && lookY > -0.35 ? 1 : 0;
           rs.tk = (rs.tk || 0) + (tuckT - (rs.tk || 0)) * Math.min(1, dtS * 8);
           if (tuckT) {
             const tp = rs.ph < 0.5 ? 0.28 : 0.78; let d = tp - rs.ph; if (d > 0.5) d -= 1; if (d < -0.5) d += 1;
