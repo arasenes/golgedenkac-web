@@ -1901,7 +1901,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v377</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v378</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -6384,7 +6384,11 @@
           c.save(); c.translate(x, y - (14 + fl * 4) * scale + bob);
           if (lookX < -0.15) c.scale(-1, 1);
           if (wlv) c.globalAlpha = ga * (1 - wlv);
-          c.drawImage(im, fi * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
+          if (!slow && !HERO_STILL && !wlv && fim && fim.complete && fim.naturalWidth && fl > 0.02 && fl < 0.98) { // süzülme ve uçuş şeritleri arasında yumuşak geçiş (poz sıçramasın)
+            const f2 = fi % 16;
+            for (const [img, al] of [[idle, 1], [fim, fl]]) { const w2 = img.naturalWidth / 16, h2 = img.naturalHeight; c.globalAlpha = ga * al; c.drawImage(img, f2 * w2, 0, w2, h2, -w2 * k / 2, -h2 * k / 2, w2 * k, h2 * k); }
+            c.globalAlpha = ga;
+          } else c.drawImage(im, fi * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
           if (wlv) { c.globalAlpha = ga * wlv; c.drawImage(wimg, 0, 0, wimg.naturalWidth, wimg.naturalHeight, -dw / 2, -dh / 2, dw, dh); c.globalAlpha = ga; }
           if (charFxOn) { const g = stripGeom(im); charBox = { dx: (lookX < -0.15 ? -1 : 1) * (g.cx - 0.5) * dw, dy: -(14 + fl * 4) * scale + bob + (g.cy - 0.5) * dh, r: g.r * dh }; }
           if (slow) { const mx = (rs.ph * N) % 1; if (mx > 0.01) { c.globalAlpha *= mx; c.drawImage(im, ((fi + 1) % N) * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh); } } // ağır çekimde kareler arası yumuşak geçiş
