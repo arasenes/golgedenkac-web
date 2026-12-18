@@ -1901,7 +1901,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v370</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v371</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -2179,6 +2179,27 @@
       }
       function tr(trTxt, enTxt) { return curLang() === 'tr' ? trTxt : L10N.apply(null, [enTxt].concat([].slice.call(arguments, 2))); }
       function loc(en, trk) { return curLang() === 'tr' ? trk : L10N(en); }
+      // Play'e bağlı değilken (web / test APK) fiyatı ülkenin para biriyle yaklaşık gösterir. Gerçek sürümde Play yerel fiyatı kendisi verir (MONET.prices).
+      const PRICE_RATE = { USD: 1, EUR: 0.92, GBP: 0.79, CHF: 0.88, CAD: 1.37, AUD: 1.5, MXN: 18, BRL: 5.2, JPY: 150, KRW: 1400, INR: 84, PLN: 4, SEK: 10.5 };
+      const REGION_CUR = { US: 'USD', GB: 'GBP', CH: 'CHF', CA: 'CAD', AU: 'AUD', MX: 'MXN', BR: 'BRL', JP: 'JPY', KR: 'KRW', IN: 'INR', PL: 'PLN', SE: 'SEK', DE: 'EUR', AT: 'EUR', FR: 'EUR', ES: 'EUR', IT: 'EUR', NL: 'EUR', BE: 'EUR', PT: 'EUR', IE: 'EUR', FI: 'EUR', GR: 'EUR' };
+      const LANG_REGION = { en: 'US', de: 'DE', es: 'ES', fr: 'FR', pt: 'BR', ja: 'JP', ko: 'KR' };
+      function priceLoc(en, trk) {
+        const lg = curLang();
+        if (lg === 'tr') return trk;
+        try {
+          const m = /([\d.]+)/.exec(String(en)); if (!m) return en;
+          const usd = parseFloat(m[1]);
+          const nav = String(navigator.language || '').split('-');
+          const region = (nav[0].toLowerCase() === lg && nav[1] && REGION_CUR[nav[1].toUpperCase()]) ? nav[1].toUpperCase() : LANG_REGION[lg];
+          const cur = REGION_CUR[region] || 'USD';
+          let v = usd * PRICE_RATE[cur];
+          const zero = cur === 'JPY' || cur === 'KRW';
+          if (cur === 'JPY') v = Math.round(v / 10) * 10;
+          else if (cur === 'KRW') v = Math.round(v / 100) * 100;
+          else v = v < 10 ? Math.max(0.49, Math.round(v * 2) / 2 - 0.01) : Math.round(v) - 0.01;
+          return new Intl.NumberFormat(lg + '-' + region, { style: 'currency', currency: cur, minimumFractionDigits: zero ? 0 : 2, maximumFractionDigits: zero ? 0 : 2 }).format(v);
+        } catch (e) { return en; }
+      }
       if (!save.settings.langSet && !(save.stats && save.stats.runs > 0) && !(save.bestLevel > 1)) {
         const nl = String(navigator.language || 'tr').slice(0, 2).toLowerCase();
         save.settings.lang = LANGS.indexOf(nl) >= 0 ? nl : 'en';
@@ -5387,7 +5408,7 @@
           rows.push(row(shopIco('⭐'), '253,224,71', tr('VIP rozeti', 'VIP badge'), tr('Profilinde altın VIP rozeti görünür', 'A golden VIP badge on your profile')));
         }
         if (pack.isAd) rows.push(row(shopIco('🎬'), '56,189,248', tr('Kısa bir reklam izle', 'Watch a short ad'), tr('Reklam bitince ödül otomatik verilir', 'The reward is granted when the ad ends')));
-        const price = (MONET.prices && MONET.prices[pack.id]) || (loc(pack.priceEn, pack.price)) || '';
+        const price = (MONET.prices && MONET.prices[pack.id]) || (priceLoc(pack.priceEn, pack.price)) || '';
         const once = pack.once ? `<div class="pk-note">${tr('Bu paket hesabına yalnızca bir kez alınabilir.', 'This pack can only be bought once.')}</div>` : '';
         card.innerHTML = `
           <button type="button" class="pk-x" id="pkClose" aria-label="Kapat">✕</button>
@@ -5482,7 +5503,7 @@
               mk(tr('Normal', 'Normal'), !on, () => setSkin(false));
               mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${(() => { const fn = FF_NAMES[ch.id] || ['Özel', 'Special']; return tr(fn[0], fn[1]); })()}</span>`, on, () => setSkin(true));
             } else {
-              const pk = ffPackList().find(x => x.ff === ch.id), price = (MONET.prices && MONET.prices[pk.id]) || (loc(pk.priceEn, pk.price));
+              const pk = ffPackList().find(x => x.ff === ch.id), price = (MONET.prices && MONET.prices[pk.id]) || (priceLoc(pk.priceEn, pk.price));
               mk(`<img src="img/ff_${ch.id}.webp" alt=""><span>${tr(pk.name, pk.nameEn)}</span><b>${price}</b>`, false, () => openPackModal(pk));
             }
             if (bar.children.length) row.appendChild(bar);
@@ -5557,7 +5578,7 @@
           GEM_PACKS.forEach(pk => {
             const t = document.createElement('button'); t.type = 'button'; t.className = 'pk-tile';
             const src = `img/gm_${pk.essence}.webp`;
-            t.innerHTML = `<img src="${src}" alt="${tr(pk.name, pk.nameEn)}"><i style="--fx:${pk.rgb};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></i><span class="pk-p">${MONET.prices[pk.id] || (loc(pk.priceEn, pk.price))}</span>`;
+            t.innerHTML = `<img src="${src}" alt="${tr(pk.name, pk.nameEn)}"><i style="--fx:${pk.rgb};-webkit-mask-image:url('${src}');mask-image:url('${src}')"></i><span class="pk-p">${MONET.prices[pk.id] || (priceLoc(pk.priceEn, pk.price))}</span>`;
             t.addEventListener('click', () => openPackModal(pk)); gg.appendChild(t);
           });
           shopList.appendChild(gg);
@@ -5587,7 +5608,7 @@
           });
         } else {
           const grid = document.createElement('div'); grid.className = 'pk-grid';
-          const priceOf = pk => MONET.prices[pk.id] || (loc(pk.priceEn, pk.price));
+          const priceOf = pk => MONET.prices[pk.id] || (priceLoc(pk.priceEn, pk.price));
           const tile = (pk, id) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'pk-tile';
             const have = !pk || ffOwned(id), src = `img/pk_${id}.webp`;
