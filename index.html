@@ -1901,7 +1901,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v371</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v372</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -5004,6 +5004,26 @@
       });
       // Uygulama arka plana gidince / sekme gizlenince otomatik duraklat
       document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+      // Arka planda müzik/ses tamamen sussun, geri gelince devam etsin (menü dahil)
+      let bgSuspended = false;
+      function bgSuspend() {
+        if (bgSuspended) return; bgSuspended = true;
+        try { pauseGame(); } catch {}
+        try { Object.values(bgmPlayers).forEach(pl => pl && pl.pause()); } catch {}
+        try { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend(); } catch {}
+      }
+      function bgResume() {
+        if (!bgSuspended) return; bgSuspended = false;
+        try { if (audioCtx && audioCtx.state === 'suspended' && state !== 'paused') audioCtx.resume(); } catch {}
+      }
+      window.__bgSuspend = bgSuspend; window.__bgResume = bgResume;
+      document.addEventListener('visibilitychange', () => { if (document.hidden) bgSuspend(); else bgResume(); });
+      window.addEventListener('pagehide', bgSuspend);
+      window.addEventListener('pageshow', bgResume);
+      try {
+        const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (CapApp && CapApp.addListener) CapApp.addListener('appStateChange', (st) => { if (st && st.isActive) bgResume(); else bgSuspend(); });
+      } catch {}
 
       function refreshExtraTexts() {
         const el = (id) => document.getElementById(id);
