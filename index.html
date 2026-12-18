@@ -1901,7 +1901,7 @@
               <div><div class="setting-lbl" data-i18n="setResetLbl">İlerlemeyi Sıfırla</div><div class="setting-sub" data-i18n="setResetSub">Rekor, Elmas ve mağaza kayıtlarını temizle</div></div>
               <button type="button" class="danger-btn" id="resetSaveBtn">Sıfırla</button>
             </div>
-            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v373</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+            <div style="text-align:center;font-size:9px;line-height:1.5;opacity:0.45;padding:6px 4px;"><b><span id="verLbl">Sürüm</span> v374</b><br>Music: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
           </div>
         </div>
       </div>
@@ -6346,6 +6346,8 @@
         } catch (_) {}
         return (im._sg = g);
       }
+      const CHR_W = {}; // kanatsız uçuş pozu (hareket ederken kanatlar kaybolur); şimdilik yalnızca Solis
+      function getWingless(id) { if (id !== 'lumi') return null; let w = CHR_W[id]; if (!w) { w = CHR_W[id] = new Image(); w.src = 'img/chr_' + id + '_w.webp?v=1'; } return w.complete && w.naturalWidth ? w : null; }
       function drawCharacterSprite0(c, charId, x, y, scale, t, lookX, lookY, walkPhase) {
         const idle = CHR_A[charId];
         if (idle && idle.complete && idle.naturalWidth) { // uçan ruhlar: durunca süzülme şeridi, hareket edince uçuş şeridi
@@ -6375,9 +6377,14 @@
             const gcol = CHR_GLOW[charId] || '200,255,200', g = c.createRadialGradient(x, y - 12 * scale, 2, x, y - 12 * scale, (34 + 6 * fl) * scale); g.addColorStop(0, `rgba(${gcol},${0.26 + 0.3 * fl})`); g.addColorStop(1, `rgba(${gcol},0)`);
             c.fillStyle = g; c.beginPath(); c.arc(x, y - 12 * scale, 40 * scale, 0, 6.2832); c.fill(); c.restore();
           }
+          const wimg = !slow && !HERO_STILL ? getWingless(charId) : null; // hareket edince kanatsız poz, durunca kanatlar geri gelir
+          rs.wl = (rs.wl || 0) + ((wimg && moving ? 1 : 0) - (rs.wl || 0)) * Math.min(1, dtS * 14);
+          const wlv = rs.wl > 0.01 ? rs.wl : 0, ga = c.globalAlpha;
           c.save(); c.translate(x, y - (14 + fl * 4) * scale + bob);
           if (lookX < -0.15) c.scale(-1, 1);
+          if (wlv) c.globalAlpha = ga * (1 - wlv);
           c.drawImage(im, fi * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh);
+          if (wlv) { c.globalAlpha = ga * wlv; c.drawImage(wimg, 0, 0, wimg.naturalWidth, wimg.naturalHeight, -dw / 2, -dh / 2, dw, dh); c.globalAlpha = ga; }
           if (charFxOn) { const g = stripGeom(im); charBox = { dx: (lookX < -0.15 ? -1 : 1) * (g.cx - 0.5) * dw, dy: -(14 + fl * 4) * scale + bob + (g.cy - 0.5) * dh, r: g.r * dh }; }
           if (slow) { const mx = (rs.ph * N) % 1; if (mx > 0.01) { c.globalAlpha *= mx; c.drawImage(im, ((fi + 1) % N) * fw, 0, fw, fh, -dw / 2, -dh / 2, dw, dh); } } // ağır çekimde kareler arası yumuşak geçiş
           c.restore();
